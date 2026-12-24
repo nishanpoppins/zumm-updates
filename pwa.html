@@ -1490,7 +1490,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.58-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.59-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1594,7 +1594,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.58-beta";
+const APP_VERSION="1.0.59-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2552,5 +2552,24 @@ function tpPay(){tpRender("processing");setTimeout(()=>{const amt=parseInt(tpAmt
 addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;edge=sx<28},{passive:true});
 addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy)<60){history.back()}edge=false},{passive:true});
 })();
+</script><script>
+let _scOrig=null;
+document.addEventListener('DOMContentLoaded',()=>{});
+(function(){const iv=setInterval(()=>{if(typeof startCharging==='function'&&!_scOrig){_scOrig=startCharging;window.startCharging=function(id){showPreCharge(id)};clearInterval(iv)}},300)})();
+function showPreCharge(id){
+ let m=document.getElementById('precharge');if(m)m.remove();
+ m=document.createElement('div');m.id='precharge';
+ m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end';
+ m.innerHTML=`<div style="background:#fff;width:100%;border-radius:28px 28px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom))">
+ <div style="font-size:20px;margin-bottom:6px">Before you start</div>
+ <div style="color:#777;font-size:14px;margin-bottom:18px">Please confirm these are done</div>
+ ${['Connector is properly connected to your vehicle','Correct connector is selected for your vehicle','Vehicle is parked and switched off','Charging port is clean and dry'].map((t,i)=>`<label style="display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #f0f0f0;font-size:15px"><input type="checkbox" class="pc-check" style="width:22px;height:22px;accent-color:#1DD562">${t}</label>`).join('')}
+ <button id="pc-start" disabled style="width:100%;margin-top:20px;padding:17px;border-radius:16px;background:#111;color:#fff;font-size:16px;opacity:.35">Start Charging</button>
+ <button onclick="document.getElementById('precharge').remove()" style="width:100%;margin-top:10px;padding:14px;border-radius:16px;background:#f3f3f3;font-size:15px">Cancel</button></div>`;
+ document.body.appendChild(m);
+ const btn=m.querySelector('#pc-start');
+ m.querySelectorAll('.pc-check').forEach(c=>c.onchange=()=>{const ok=[...m.querySelectorAll('.pc-check')].every(x=>x.checked);btn.disabled=!ok;btn.style.opacity=ok?1:.35});
+ btn.onclick=()=>{m.remove();_scOrig(id)};
+}
 </script></body>
 </html>
