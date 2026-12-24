@@ -1450,7 +1450,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.29-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.30-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1554,7 +1554,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.29-beta";
+const APP_VERSION="1.0.30-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1911,7 +1911,7 @@ function countUp(el,to,prefix){
 }
 let homeCounted=false;
 function renderHome(){
-  const hc=$("home-city"); if(hc) hc.textContent=state.area.label.replace(", Kerala","");
+  const hc=$("home-city"); if(hc) hc.textContent=state.area.label.split(",")[0];
   const ob=$("offer-bolt"); if(ob) ob.innerHTML=ICONS.bolt;
   const bal=$("home-balance");
   if(!homeCounted&&state.stations.length){ homeCounted=true; countUp(bal,state.wallet.balance,"₹"); }
