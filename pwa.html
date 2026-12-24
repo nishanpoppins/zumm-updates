@@ -1282,6 +1282,12 @@ img,svg,canvas{max-width:100%}
 .gw-opt.on{border-color:#1DD562;background:rgba(29,213,98,.07)}
 .pay-result{text-align:center;margin:auto 0}
 .pay-result .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
+.home-balance{background:linear-gradient(120deg,#0b0f0d 0%,#07301c 55%,#0d5c31 100%)!important;border-radius:30px!important;min-height:180px!important;padding:28px!important;box-shadow:none!important}
+.home-balance::after{content:"₹";position:absolute;right:8px;top:-38px;font-size:190px;color:rgba(255,255,255,.07);line-height:1;pointer-events:none}
+.home-balance::before{content:"ZUMM · INR";position:absolute;left:28px;top:24px;font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.55)}
+.home-balance .amt{font-size:46px!important}
+.home-balance .lbl{color:rgba(255,255,255,.65)!important;margin-top:6px}
+.home-balance .go{background:#1DD562!important;color:#062b14!important;padding:13px 22px!important;border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -1314,7 +1320,7 @@ img,svg,canvas{max-width:100%}
     <div id="home-session"></div>
     <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/></svg>
       <span><span class="amt" id="home-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
-      <span class="go"><span data-icon="plus" style="width:14px;height:14px;display:inline-flex;vertical-align:-2px;margin-right:4px"></span>Top Up</span>
+      <span class="go" onclick="event.stopPropagation();openTopupPage()"><span data-icon="plus" style="width:14px;height:14px;display:inline-flex;vertical-align:-2px;margin-right:4px"></span>Top Up</span>
     </button>
     <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
       Nearby Stations
@@ -1451,7 +1457,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.33-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.34-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1555,7 +1561,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.33-beta";
+const APP_VERSION="1.0.34-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
