@@ -1400,7 +1400,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.16-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.17-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1504,7 +1504,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.16-beta";
+const APP_VERSION="1.0.17-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1982,8 +1982,6 @@ function openStation(id){
       <h3 class="st-sec">Connectors</h3>
       ${connRows}
       <hr class="st-hr">
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
-        <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.postalAddress||s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
         <span><b>Max power</b><p>${s.maxKw?Math.round(s.maxKw)+" kW":"Not reported"}</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="plug"></span></span>
