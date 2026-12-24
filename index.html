@@ -469,6 +469,10 @@ img,svg,canvas{max-width:100%}
 .avail-big{display:flex;align-items:center;justify-content:center;gap:8px;flex:1.6!important}
 .avail-big b{font-size:44px!important;color:#22c55e;line-height:1}
 .avail-big span{color:#22c55e!important;font-size:15px!important;font-weight:600;text-align:left;margin-top:0!important}
+
+.cur-loc{display:flex;align-items:center;gap:5px;font-size:13px;color:#8a8f98;font-weight:600}
+.cur-loc .icon{width:14px;height:14px}
+.hey-name{margin-top:3px}
 </style>
 </head>
 <body>
@@ -482,10 +486,10 @@ img,svg,canvas{max-width:100%}
       <div class="xmas-inner">
         <div class="lights" id="xmas-lights"></div>
         <div class="xmas-head">
-          <div class="hey-name">Hey, Nishan KV</div>
+          <div class="cur-loc"><span class="icon" data-icon="nav2"></span>Current Location</div><div class="hey-name" id="home-city">Thrissur</div>
           <button class="xmas-avatar" onclick="event.stopPropagation();go('profile')" aria-label="Profile">N</button>
         </div>
-        <div class="xmas-greet" id="home-greet">Good Afternoon</div>
+        
         <div class="xmas-title">Merry Christmas 🎄</div>
         <div class="xmas-sub">Festive charging, zero waiting.<br>Charge. Zumm. Go.</div>
         
@@ -665,7 +669,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.6.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -677,7 +681,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.6.0-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.1-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -747,7 +751,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.6.0-beta";
+const APP_VERSION="0.6.1-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1098,8 +1102,7 @@ function countUp(el,to,prefix){
 }
 let homeCounted=false;
 function renderHome(){
-  const h=new Date().getHours();
-  $("home-greet").textContent=h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening";
+  const hc=$("home-city"); if(hc) hc.textContent=state.area.label.replace(", Kerala","");
   const ob=$("offer-bolt"); if(ob) ob.innerHTML=ICONS.bolt;
   const bal=$("home-balance");
   if(!homeCounted&&state.stations.length){ homeCounted=true; countUp(bal,state.wallet.balance,"₹"); }
