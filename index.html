@@ -473,6 +473,7 @@ img,svg,canvas{max-width:100%}
 .cur-loc{display:flex;align-items:center;gap:5px;font-size:13px;color:#8a8f98;font-weight:600}
 .cur-loc .icon{width:14px;height:14px}
 .hey-name{margin-top:3px}
+.nav-gif{width:28px;height:28px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -669,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.6.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -681,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.6.1-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.2-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -717,10 +718,10 @@ img,svg,canvas{max-width:100%}
 
 <!-- ================= BOTTOM NAV ================= -->
 <nav id="bottom-nav" aria-label="Main">
-  <button class="nav-item on" data-nav="home" onclick="go('home')"><span class="icon" data-icon="home"></span>Home</button>
-  <button class="nav-item" data-nav="charge" onclick="go('charge')"><span class="icon" data-icon="map"></span>Map<span class="nav-dot"></span></button>
-  <button class="nav-item" data-nav="history" onclick="go('history')"><span class="icon" data-icon="clock"></span>History</button>
-  <button class="nav-item" data-nav="profile" onclick="go('profile')"><span class="icon" data-icon="smiley"></span>Profile</button>
+  <button class="nav-item on" data-nav="home" onclick="go('home')"><img class="nav-gif" src="assets/icons/home.gif" alt="">Home</button>
+  <button class="nav-item" data-nav="charge" onclick="go('charge')"><img class="nav-gif" src="assets/icons/map.gif" alt="">Map<span class="nav-dot"></span></button>
+  <button class="nav-item" data-nav="history" onclick="go('history')"><img class="nav-gif" src="assets/icons/history.gif" alt="">History</button>
+  <button class="nav-item" data-nav="profile" onclick="go('profile')"><img class="nav-gif" src="assets/icons/profile.gif" alt="">Profile</button>
 </nav>
 
 <!-- Station detail sheet -->
@@ -751,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.6.1-beta";
+const APP_VERSION="0.6.2-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
