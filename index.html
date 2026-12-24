@@ -665,7 +665,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.5.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -677,7 +677,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.5.9-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.0-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -747,7 +747,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.5.9-beta";
+const APP_VERSION="0.6.0-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1111,22 +1111,15 @@ function renderHome(){
       <div class="live-station">${esc(sess.stationName)}</div>
       <div class="vehicle-row">
         <div class="vehicle-main">
-          <div class="live-main"><span class="live-pct">${Math.floor(sess.pct)}%</span></div>
-          <div class="live-left" style="margin-top:4px">${timeLeftText()}</div>
+          <div class="live-main"><span class="live-pct" id="live-pct">${Math.floor(sess.pct)}%</span></div>
+          <div class="live-left" id="live-left" style="margin-top:4px">${timeLeftText()}</div>
           <div class="vehicle-name">River Indie</div>
         </div>
         <img class="vehicle-img" src="assets/river-indie.webp" alt="River Indie charging">
       </div>
-      <div class="live-progress"><i style="width:${sess.pct}%"></i></div>
-      <div class="live-stats">
-        <div><b>${Math.round(sess.currentKw||sess.power)} kW</b><span>Power</span></div>
-        <div><b>${sess.energyKwh.toFixed(1)} kWh</b><span>Energy</span></div>
-        <div><b>${fmtRs(sessionCost())}</b><span>Cost</span></div>
-        <div><b>${sess.elapsedMin} min</b><span>Time spent</span></div>
-      </div>
+      <div class="live-progress"><i id="live-bar" style="width:${sess.pct}%"></i></div>
       <div class="btn-row">
         <button class="btn-grey" onclick="event.stopPropagation();go('charging')">See details</button>
-        <button class="btn-white" onclick="event.stopPropagation();completeCharging()">Complete &amp; Pay</button>
       </div>
     </div>`:"";
   const fastest=state.stations.reduce((m,x)=>Math.max(m,x.maxKw||0),0);
@@ -1381,7 +1374,8 @@ function tickSession(){
   const kw=s.power*(0.82+Math.random()*0.18)*(s.pct>85?0.45:1);
   s.currentKw=kw; s.energyKwh+=kw/60;
   s.pct=Math.min(100,s.pct+kw/60/40*100);
-  renderSession(); if(currentScreen==="charge") renderCard(); if(currentScreen==="home") renderHome();
+  renderSession(); if(currentScreen==="charge") renderCard();
+  if(currentScreen==="home"){ const lp=$("live-pct"); if(lp){ lp.textContent=Math.floor(s.pct)+"%"; $("live-left").textContent=timeLeftText(); $("live-bar").style.width=s.pct+"%"; } else renderHome(); }
   if(s.pct>=100) completeCharging(true);
 }
 function sessionCost(){ return state.session?state.session.energyKwh*state.settings.priceKwh:0; }
