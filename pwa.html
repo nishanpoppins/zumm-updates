@@ -1199,7 +1199,7 @@ img,svg,canvas{max-width:100%}
 @keyframes boltPop{0%{opacity:0;transform:scale(.4) rotate(-14deg)}60%{opacity:1;transform:scale(1.18) rotate(4deg)}100%{opacity:1;transform:scale(1)}}
 .splash-tag{margin-top:14px;color:#8a8f98;font-size:14px;letter-spacing:.14em;animation:splashIn .8s .8s both}
 .splash-bar{width:120px;height:3px;background:#eef0f2;border-radius:99px;margin:26px auto 0;overflow:hidden}
-.splash-bar i{display:block;height:100%;width:0;background:#1DD562;border-radius:99px;animation:splashLoad 1.5s .2s ease forwards}
+.splash-bar i{display:block;height:100%;width:0;background:#1DD562;border-radius:99px;animation:splashLoad 2s .2s ease forwards}
 @keyframes splashLoad{to{width:100%}}
 .av-steps{display:flex;gap:6px;margin:2px 0 20px}.av-steps i{flex:1;height:4px;border-radius:99px;background:#eef0f2}.av-steps i.on{background:#1DD562}
 .av-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -1385,7 +1385,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.10-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1489,7 +1489,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.9-beta";
+const APP_VERSION="1.0.10-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2262,7 +2262,7 @@ document.querySelectorAll(".nav-gif").forEach(img=>{img.src=window.NAV_ICONS[img
 /* onboarding + phone OTP login (testing only, OTP 2255 for any number) */
 const OB=[["⚡","Charge anywhere","Find EV charging stations near you, live on the map."],["🗺️","See live availability","Check connectors, power and prices before you go."],["💳","Pay and go","Top up your wallet and start charging in seconds."]];
 let obStep=0, obPhone="";
-function obShow(){ if(!store.get("loggedIn",false)) $("onboard").classList.add("show"); }
+function obShow(){ setTimeout(()=>{ if(!store.get("loggedIn",false)) $("onboard").classList.add("show"); },2450); }
 function obRender(){ const o=OB[obStep]; $("ob-art").textContent=o[0]; $("ob-title").textContent=o[1]; $("ob-sub").textContent=o[2];
   document.querySelectorAll("#ob-dots i").forEach((d,i)=>d.classList.toggle("on",i===obStep));
   $("ob-btn").textContent=obStep===2?"Get started":"Next"; }
@@ -2283,7 +2283,7 @@ function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i
 function logout(){ store.set("loggedIn",false); obStep=0; $("ob-form").innerHTML=""; $("ob-skip").style.display=""; $("ob-dots").style.display="";
   $("ob-btn").onclick=obNext; obRender(); $("onboard").classList.add("show"); }
 obShow();
-setTimeout(()=>{const sp=$("splash"); if(sp){sp.classList.add("hide"); setTimeout(()=>sp.remove(),500);}},1900);
+setTimeout(()=>{const sp=$("splash"); if(sp){sp.classList.add("hide"); setTimeout(()=>sp.remove(),450);}},2400);
 
 /* reviews: add only after charging 2+ times at station */
 const SEED_REVIEWS=[{n:"Arun K",r:5,t:"Fast charging, clean place. Connector worked first try.",d:"2 days ago"},{n:"Priya M",r:4,t:"Good speed. Parking is a bit tight in evening.",d:"1 week ago"},{n:"Rahul S",r:5,t:"My regular stop. Always available when I come.",d:"2 weeks ago"},{n:"Divya N",r:4,t:"Nice station, nearby tea shop is a plus.",d:"3 weeks ago"},{n:"Manoj T",r:5,t:"Charged my Nexon EV quickly, no waiting.",d:"1 month ago"},{n:"Sneha R",r:4,t:"Easy to find, staff was helpful.",d:"1 month ago"}];
