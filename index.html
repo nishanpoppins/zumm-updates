@@ -120,10 +120,11 @@ input,select,textarea{font-family:inherit}
 .home-greet{font-size:15px;color:var(--muted);margin-top:26px}
 .home-title{font-size:32px;font-weight:650;letter-spacing:-.6px;line-height:1.15;margin-top:5px}
 .home-search{margin-top:22px}
-.home-balance{display:flex;align-items:center;gap:14px;background:#111214;color:#fff;border-radius:20px;padding:20px;margin-top:18px;width:100%;text-align:left}
-.home-balance .amt{font-size:26px;font-weight:650}
+.home-balance{display:flex;align-items:flex-end;gap:14px;background:#111214;color:#fff;border-radius:24px;padding:28px 24px;margin-top:18px;width:100%;text-align:left;min-height:150px;position:relative;overflow:hidden}
+.home-balance .amt{font-size:36px;font-weight:650;line-height:1}
 .home-balance .lbl{font-size:12.5px;color:#b9bec7;margin-top:2px}
-.home-balance .go{margin-left:auto;background:#fff;color:#111214;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:999px}
+.wallet-lines{position:absolute;right:0;top:0;height:100%;width:220px;pointer-events:none}
+.home-balance .go{position:relative;z-index:1;margin-left:auto;background:#fff;color:#111214;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:999px}
 .home-session{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;width:100%;text-align:left}
 .nearby-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 2px;border-bottom:1px solid #f0f1f3}
 .nearby-row:last-child{border-bottom:none}
@@ -512,17 +513,10 @@ img,svg,canvas{max-width:100%}
     </div>
     </div>
     <div id="home-session"></div>
-    <div class="quick-row rise" style="animation-delay:.1s">
-      <button class="quick" onclick="quickAction('scan')"><span class="icon" data-icon="qr"></span>Scan QR</button>
-      <button class="quick" onclick="go('charge')"><span class="icon" data-icon="nav2"></span>Navigate</button>
-      <button class="quick" onclick="openSheet('topup-overlay')"><span class="icon" data-icon="plus"></span>Top Up</button>
-      <button class="quick" onclick="setHomeFilter('fav')"><span class="icon" data-icon="heart"></span>Favourites</button>
-    </div>
-    <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')">
+    <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/><path d="M150 96 l14-26 h-10 l16-30" stroke="rgba(29,213,98,.55)" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span><span class="amt" id="home-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
       <span class="go">Top Up</span>
     </button>
-    <div class="home-stats rise" style="animation-delay:.2s" id="home-stats"></div>
     <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
       Nearby Stations
       <button style="font-size:13.5px;font-weight:600" onclick="go('charge')">See all →</button>
@@ -676,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -688,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.4-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.5-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -758,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.4-beta";
+const APP_VERSION="0.7.5-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1135,11 +1129,6 @@ function renderHome(){
         <button class="btn-grey" onclick="event.stopPropagation();go('charging')">See details</button>
       </div>
     </div>`:"";
-  const fastest=state.stations.reduce((m,x)=>Math.max(m,x.maxKw||0),0);
-  $("home-stats").innerHTML=`
-    <div class="hstat"><b>${state.stations.length||"—"}</b><span>Stations near</span></div>
-    <div class="hstat"><b>${fastest?Math.round(fastest)+" kW":"—"}</b><span>Fastest charger</span></div>
-    <div class="hstat"><b>${state.stations[0]?fmtDist(state.stations[0].dist):"—"}</b><span>Nearest</span></div>`;
   $("home-filters").innerHTML=HOME_FILTERS.map(([f,label])=>
     `<button class="fchip${state.homeFilter===f?" on":""}" onclick="setHomeFilter('${f}')">${label}</button>`).join("");
   const list=$("home-list");
