@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>Zumm – EV Charging (Beta)</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{
+  --ink:#111214; --muted:#8a8f98; --faint:#b7bcc4; --line:#e7e9ec;
+  --grey-btn:#e9ebee; --green:#22c55e; --green-bg:#c9f2d8; --orange:#f59e0b;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+@font-face{font-family:"Circular Std";src:url("fonts/CircularStd-Medium.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+body{font-family:"Circular Std",-apple-system,Roboto,system-ui,sans-serif;background:#fff;color:var(--ink)}
+#app{width:100%;margin:0 auto;background:#fff;min-height:100dvh;position:relative;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+input,select,textarea{font-family:inherit}
+.icon{width:22px;height:22px;flex:none;display:inline-block}
+.icon svg{width:100%;height:100%;display:block}
+.screen{display:none;min-height:100dvh}
+.screen.active{display:block}
+
+/* ---------- Map (Charge) ---------- */
+.map-wrap{position:relative;height:100dvh}
+#map{position:absolute;inset:0;background:#f0f0ee;z-index:1}
+.leaflet-tile-pane{filter:grayscale(100%) brightness(1.06) contrast(.88)}
+.leaflet-control-attribution{font-size:8px!important;background:rgba(255,255,255,.6)!important;color:#999!important}
+.map-ui{position:absolute;top:0;left:0;right:0;z-index:500;padding:calc(14px + var(--safe-t)) 16px 0}
+.searchbar{background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.10);display:flex;align-items:center;gap:10px;padding:0 16px;height:54px}
+.searchbar .icon{width:20px;height:20px;color:var(--ink)}
+.searchbar input{flex:1;border:none;outline:none;font-size:16px;background:transparent;min-width:0;color:var(--ink)}
+.searchbar input::placeholder{color:var(--muted)}
+.searchbar .mic{color:var(--ink);display:grid;place-items:center}
+.chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:10px 14px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.chip .icon{width:16px;height:16px}
+.chip .heart{color:#e5484d}
+.chip .clock{color:var(--ink)}
+.pin{width:34px;height:34px;border-radius:50%;background:#111214;border:3px solid var(--green);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.pin svg{width:16px;height:16px;fill:#fff}
+.pin.selected{border-color:var(--orange);width:38px;height:38px}
+.pin.busy{border-color:#c9ccd1}
+.cluster{width:30px;height:30px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.locate-fab{position:absolute;right:16px;bottom:288px;z-index:500;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.14);display:grid;place-items:center}
+.locate-fab .icon{width:21px;height:21px}
+
+/* bottom station card */
+.station-card{position:absolute;left:14px;right:14px;bottom:calc(96px + var(--safe-b));z-index:500;background:#fff;border-radius:24px;box-shadow:0 16px 44px rgba(0,0,0,.16);padding:10px 20px 18px}
+.grab{width:38px;height:4.5px;border-radius:99px;background:#d8dbe0;margin:2px auto 14px}
+.station-head{display:flex;align-items:center;gap:10px}
+.bolt-badge{width:28px;height:28px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;flex:none}
+.bolt-badge svg{width:15px;height:15px;fill:#14532d}
+.station-head h2{font-size:20px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.heart-btn{color:var(--ink);display:grid;place-items:center}
+.heart-btn .icon{width:23px;height:23px}
+.heart-btn.fav{color:#e5484d}
+.progress{height:6px;border-radius:99px;background:#e4e6ea;margin-top:16px;overflow:hidden}
+.progress i{display:block;height:100%;background:#111214;border-radius:99px;transition:width .6s ease}
+.progress-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:11px}
+.progress-row b{font-size:15.5px;font-weight:600}
+.progress-row span{font-size:13.5px;color:var(--muted)}
+.card-sub{font-size:13.5px;color:var(--muted);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-grey{flex:1;background:var(--grey-btn);color:var(--ink);font-size:15.5px;font-weight:600;padding:15px 8px;border-radius:14px;text-align:center}
+.btn-grey:active{background:#dde0e5}
+.btn-black{flex:1;background:#111214;color:#fff;font-size:15.5px;font-weight:600;padding:15px 8px;border-radius:14px;text-align:center}
+
+/* floating bottom nav */
+#bottom-nav{position:fixed;bottom:calc(14px + var(--safe-b));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:402px;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.16);display:flex;padding:10px 8px;z-index:900}
+#bottom-nav.hide{display:none}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#9aa0a8;font-size:12px;font-weight:500;padding:4px 0 2px;position:relative}
+.nav-item .icon{width:24px;height:24px}
+.nav-item.on{color:var(--ink);font-weight:600}
+.nav-dot{position:absolute;top:2px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;background:var(--green);display:none}
+.nav-item.charging .nav-dot{display:block}
+
+/* ---------- Charging sheet ---------- */
+.charge-bg{position:relative;height:100dvh;background:#8f9296;overflow:hidden}
+.charge-bg-map{position:absolute;inset:0;filter:grayscale(100%) brightness(.72)}
+.charge-top{position:relative;z-index:3;display:flex;align-items:center;padding:18px 18px 0;color:#111214}
+.charge-top h1{flex:1;text-align:center;font-size:17px;font-weight:600;margin:0}
+.charge-top .icon{width:23px;height:23px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:118px;z-index:4;background:#fff;border-radius:28px 28px 0 0;padding:10px 22px calc(26px + var(--safe-b));overflow-y:auto}
+.sheet-head{display:flex;align-items:center;margin-top:6px}
+.sheet-head h2{flex:1;text-align:center;font-size:17px;font-weight:600;margin:0;margin-right:28px}
+.x-btn{display:grid;place-items:center}
+.x-btn .icon{width:22px;height:22px}
+.battery-row{display:flex;align-items:center;gap:26px;margin-top:30px}
+.battery{position:relative;width:150px;height:74px;flex:none}
+.battery-body{position:absolute;inset:0;border-radius:16px;background:#e8eaed;overflow:hidden}
+.battery-fill{position:absolute;left:0;top:0;bottom:0;background:#111214;border-radius:16px 0 0 16px;display:grid;place-items:center;transition:width .6s ease;min-width:44px}
+.battery-fill svg{width:20px;height:20px;fill:#fff}
+.battery-cap{position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:6px;height:30px;border-radius:3px;background:#dfe2e7}
+.battery-pct{font-size:34px;font-weight:650;letter-spacing:-.5px;line-height:1.05}
+.battery-left{font-size:14.5px;color:var(--muted);margin-top:5px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.stat-card{border:1px solid var(--line);border-radius:18px;padding:18px 12px 16px;text-align:center}
+.stat-card .lbl{font-size:13px;font-weight:500;color:var(--ink)}
+.stat-card .val{font-size:23px;font-weight:650;margin-top:12px;letter-spacing:-.3px}
+.stat-card .unit{font-size:13px;color:var(--muted);margin-top:5px}
+.station-name{font-size:17px;font-weight:600;margin-top:30px}
+.plug-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+.plug-row .icon{width:21px;height:21px}
+.plug-main{flex:1}
+.plug-main b{font-size:15px;font-weight:500;display:block}
+.plug-main span{font-size:13px;color:var(--muted);display:block;margin-top:3px;letter-spacing:.2px}
+.see-details{font-size:14.5px;color:#6b7078;font-weight:500}
+.btn-complete{width:100%;background:#111214;color:#fff;font-size:16px;font-weight:600;padding:18px;border-radius:16px;margin-top:32px}
+.demo-note{text-align:center;font-size:11px;color:#c3c8cf;margin-top:14px}
+
+/* ---------- Home ---------- */
+.home-head{display:flex;align-items:center;justify-content:space-between}
+.home-head img{height:27px;width:auto;display:block}
+.home-avatar{width:42px;height:42px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px}
+.home-greet{font-size:15px;color:var(--muted);margin-top:26px}
+.home-title{font-size:32px;font-weight:650;letter-spacing:-.6px;line-height:1.15;margin-top:5px}
+.home-search{margin-top:22px}
+.home-balance{display:flex;align-items:center;gap:14px;background:#111214;color:#fff;border-radius:20px;padding:20px;margin-top:18px;width:100%;text-align:left}
+.home-balance .amt{font-size:26px;font-weight:650}
+.home-balance .lbl{font-size:12.5px;color:#b9bec7;margin-top:2px}
+.home-balance .go{margin-left:auto;background:#fff;color:#111214;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:999px}
+.home-session{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;width:100%;text-align:left}
+.nearby-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 2px;border-bottom:1px solid #f0f1f3}
+.nearby-row:last-child{border-bottom:none}
+.nearby-main{flex:1;min-width:0}
+.nearby-main b{font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearby-main span{font-size:13px;color:var(--muted);display:block;margin-top:3px}
+.nearby-row .chev{color:var(--faint);font-size:20px}
+
+/* interactive home */
+.rise{animation:rise .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.quick-row{display:flex;gap:10px;margin-top:16px}
+.quick{flex:1;background:#f4f5f7;border-radius:18px;padding:15px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:600;transition:transform .15s,background .15s}
+.quick:active{transform:scale(.94);background:#e9ebee}
+.quick .icon{width:23px;height:23px}
+.quick .dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.home-stats{display:flex;gap:10px;margin-top:14px}
+.hstat{flex:1;border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center}
+.hstat b{font-size:19px;font-weight:650;display:block}
+.hstat span{font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.fchip{flex:none;padding:9px 16px;border-radius:999px;background:#f0f1f3;font-size:13.5px;font-weight:600;transition:.18s}
+.fchip.on{background:#111214;color:#fff;transform:scale(1.03)}
+.station-item{border:1px solid var(--line);border-radius:20px;margin-bottom:11px;overflow:hidden;transition:border-color .2s,box-shadow .2s;background:#fff}
+.station-item.open{border-color:#111214;box-shadow:0 12px 30px rgba(0,0,0,.09)}
+.station-item .nearby-row{border-bottom:none;padding:15px 16px}
+.station-item .chev{transition:transform .25s}
+.station-item.open .chev{transform:rotate(90deg)}
+.station-expand{max-height:0;overflow:hidden;transition:max-height .32s ease}
+.station-item.open .station-expand{max-height:190px}
+.expand-inner{padding:2px 16px 16px}
+.expand-inner p{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.55}
+.expand-inner .btn-row{margin-top:0}
+.expand-inner .btn-grey,.expand-inner .btn-black{padding:13px 6px;font-size:14.5px}
+.fav-mini{color:#c7ccd3;display:grid;place-items:center;padding:4px}
+.fav-mini .icon{width:20px;height:20px}
+.fav-mini.on{color:#e5484d;animation:pop .3s ease}
+@keyframes pop{40%{transform:scale(1.35)}}
+.offer-card{display:flex;align-items:center;gap:14px;background:#111214;color:#fff;border-radius:20px;padding:18px;margin-top:6px;width:100%;text-align:left;position:relative;overflow:hidden}
+.offer-card b{font-size:16px;display:block}
+.offer-card span{font-size:13px;color:#b9bec7;display:block;margin-top:3px}
+.offer-card .bolt-big{margin-left:auto;width:46px;height:46px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;flex:none;animation:pulse 2s infinite}
+.offer-card .bolt-big svg{width:24px;height:24px;fill:#14532d}
+.home-balance:active,.offer-card:active{transform:scale(.985)}
+.home-balance,.offer-card{transition:transform .15s}
+.search-clear{display:none;color:var(--muted);font-size:19px;line-height:1;padding:2px 4px}
+.search-clear.show{display:block}
+
+/* immersive christmas banner */
+.xmas{position:relative;margin:calc(-22px - var(--safe-t)) -20px 0;padding:calc(20px + var(--safe-t)) 20px 64px;min-height:300px;border-radius:0 0 30px 30px;overflow:hidden;
+  background:#ffffff;color:#111214}
+
+
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.xmas-inner{position:relative;z-index:3}
+.xmas-head{display:flex;align-items:center;justify-content:space-between}
+.xmas-logo{display:flex;align-items:center}
+.xmas-logo img{height:30px;width:auto;display:block}
+.xmas-avatar{width:42px;height:42px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-weight:650;font-size:16px}
+.lights{display:none;justify-content:space-between;padding:2px 6px 0}
+.lights i{width:7px;height:7px;border-radius:50%;animation:twinkle 1.1s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+.hey-name{font-size:21px;font-weight:600;letter-spacing:-.3px}
+.xmas-greet{font-size:15px;color:#8a8f98;margin-top:3px}
+.xmas-title{font-size:35px;font-weight:650;letter-spacing:-.7px;line-height:1.08;margin-top:4px;}
+.xmas-sub{font-size:14.5px;color:#6b7280;margin-top:7px}
+.xmas-pill{display:inline-flex;align-items:center;gap:7px;background:#e5484d;color:#fff;font-size:13px;font-weight:650;
+  padding:9px 15px;border-radius:999px;margin-top:14px;box-shadow:0 10px 24px rgba(229,72,77,.45);animation:bob 2.2s ease-in-out infinite}
+.xmas-pill svg{width:14px;height:14px;fill:#ffe08a}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.xmas-scene{display:block;width:100%;height:auto;margin-top:6px}
+.car-bob{animation:carb 3.2s cubic-bezier(.45,0,.35,1) infinite;transform-origin:50% 92%;transform-box:fill-box}
+.eye{animation:blink 4.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.hat-wiggle{animation:hatw 3.2s ease-in-out infinite;transform-origin:20% 90%;transform-box:fill-box}
+@keyframes hatw{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-4deg)}}
+.tree-sway{animation:trees 5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes trees{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.orn{animation:ornt 1.8s ease-in-out infinite alternate}
+@keyframes ornt{from{opacity:.55}to{opacity:1}}
+.spark{animation:sparkf 2.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes sparkf{0%,100%{transform:scale(.6) rotate(0deg);opacity:.35}50%{transform:scale(1.15) rotate(25deg);opacity:1}}
+.moon-glow{animation:moong 4s ease-in-out infinite}
+@keyframes moong{0%,100%{opacity:.5}50%{opacity:.85}}
+.shadow-soft{animation:shads 3.2s cubic-bezier(.45,0,.35,1) infinite;transform-origin:center;transform-box:fill-box}
+@keyframes shads{0%,100%{transform:scaleX(1);opacity:.28}50%{transform:scaleX(.93);opacity:.2}}
+@keyframes carb{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-4px) scale(.995,1.01)}55%{transform:translateY(0) scale(1.01,.985)}75%{transform:translateY(-2px) scale(1,1.005)}}
+.star-glow{animation:starg 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes starg{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.35);opacity:1}}
+.cable-flow{stroke-dasharray:5 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.bolt-glow{animation:boltg 1.4s ease-in-out infinite}
+@keyframes boltg{0%,100%{opacity:.75}50%{opacity:1}}
+.home-search-wrap{position:relative;z-index:5;margin-top:-26px}
+.home-search-wrap .searchbar{box-shadow:0 14px 34px rgba(17,18,20,.10);border:1px solid #eef0f2}
+
+.live-charge{background:#fff;color:#111214;border:1.5px solid #e8eaed;border-radius:24px;padding:20px;margin-top:16px;box-shadow:0 14px 30px rgba(17,18,20,.08)}
+.live-head{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase;color:#159947}
+.live-head .dot-live{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pulse 1.3s infinite}
+.live-station{font-size:17px;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-main{display:flex;align-items:baseline;gap:14px;margin-top:6px}
+.live-pct{font-size:46px;font-weight:650;letter-spacing:-1px;line-height:1}
+.live-left{font-size:14px;color:#6b7280}
+.live-progress{height:8px;border-radius:99px;background:#e8eaed;margin-top:15px;overflow:hidden}
+.live-progress i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .6s ease}
+.live-stats{display:flex;gap:8px;margin-top:16px}
+.live-stats div{flex:1;background:#f4f5f7;border-radius:14px;padding:11px 4px;text-align:center}
+.live-stats b{font-size:15px;display:block}
+.live-stats span{font-size:10.5px;color:#6b7280;display:block;margin-top:2px}
+.live-charge .btn-row{margin-top:16px}
+.live-charge .btn-grey{background:#eef0f2;color:#111214}
+.live-charge .btn-white{flex:1;background:#111214;color:#fff;font-size:15.5px;font-weight:600;padding:15px 8px;border-radius:14px}
+
+.vehicle-row{display:flex;align-items:center;gap:14px}
+.vehicle-row .vehicle-main{flex:1;min-width:0}
+.vehicle-img{width:46%;max-width:190px;filter:drop-shadow(0 12px 14px rgba(17,18,20,.18));animation:vehicleBob 2.6s ease-in-out infinite}
+@keyframes vehicleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.vehicle-name{font-size:13px;font-weight:600;color:#6b7280;margin-top:2px}
+.charge-vehicle{position:relative;margin-top:10px;text-align:center}
+.charge-vehicle img{width:88%;max-width:340px;filter:drop-shadow(0 18px 20px rgba(17,18,20,.18));animation:vehicleBob 2.6s ease-in-out infinite}
+.charge-vehicle .vehicle-name{font-size:15px;color:#111214}
+.charge-vehicle .vehicle-name span{color:#6b7280;font-weight:600}
+.plug-badge{position:absolute;right:2%;bottom:38px;width:42px;height:42px;border-radius:50%;background:#111214;color:#4ade80;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(17,18,20,.3);animation:pulse 1.3s infinite}
+.plug-badge .icon,.station-hero .bolt-badge .icon{display:flex}
+.plug-badge svg{width:22px;height:22px;fill:#4ade80}
+.station-hero .bolt-badge svg{width:32px;height:32px;fill:#4ade80}
+.station-hero{background:#f4f5f7;border-radius:24px;padding:22px;margin-top:16px;text-align:center}
+.station-hero .bolt-badge{width:64px;height:64px;border-radius:50%;background:#111214;color:#4ade80;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.station-hero .bolt-badge .icon{width:32px;height:32px}
+.station-hero h2{font-size:23px;font-weight:650;margin:14px 0 4px;letter-spacing:-.3px}
+.station-hero p{color:#6b7280;font-size:14px;margin:0;line-height:1.5}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.profile-vehicle{display:flex;align-items:center;gap:16px}
+.profile-vehicle img{width:46%;max-width:170px;filter:drop-shadow(0 10px 12px rgba(17,18,20,.16))}
+.profile-vehicle b{font-size:16px;font-weight:600;display:block}
+.profile-vehicle span{color:#6b7280;font-size:13.5px}
+.menu-card{margin-top:14px;border:1px solid #eef0f2;border-radius:20px;overflow:hidden}
+.menu-row{display:flex;align-items:center;gap:14px;width:100%;padding:18px;background:#fff;text-align:left}
+.menu-row+.menu-row{border-top:1px solid #eef0f2}
+.menu-row .menu-ic{width:44px;height:44px;border-radius:14px;background:#f4f5f7;display:flex;align-items:center;justify-content:center;flex:none}
+.menu-row .menu-ic svg{width:22px;height:22px}
+.menu-row b{font-size:15px;font-weight:550;display:block}
+.menu-row span.sub{color:#6b7280;font-size:13px}
+.menu-row .chev{margin-left:auto;color:#9aa0a8;font-size:20px}
+.saved-row{color:#111214;display:flex;align-items:center;gap:14px;width:100%;padding:16px 4px;border-bottom:1px solid #eef0f2;text-align:left;background:none}
+.saved-row b{font-size:16px;display:block}
+.saved-row span{color:#6b7280;font-size:13px}
+.vehicle-card{border:1.5px solid #e8eaed;border-radius:22px;padding:18px;margin-top:14px}
+.vehicle-card img{width:72%;max-width:260px;display:block;margin:0 auto}
+.live-pill{display:inline-flex;align-items:center;gap:8px;background:#e7f7ec;color:#159947;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:999px;margin-top:14px}
+.live-pill .dot-live{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 1.3s infinite}
+.charge-vehicle{margin:6px auto 0;width:fit-content;max-width:100%;position:relative}
+.charge-vehicle img{width:78%;max-width:300px}
+.charge-pct-wrap{text-align:center;margin-top:2px}
+.charge-pct-big{font-size:56px;font-weight:600;letter-spacing:-1.6px;line-height:1}
+.charge-left-txt{color:#6b7280;font-size:14.5px;margin-top:6px}
+.charge-progress{height:8px;border-radius:99px;background:#eef0f2;overflow:hidden;margin-top:18px}
+.charge-progress i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:99px;transition:width .6s ease}
+.charge-stats{display:flex;margin-top:22px;border:1px solid #eef0f2;border-radius:20px;overflow:hidden}
+.charge-stats>div{flex:1;padding:16px 6px;text-align:center}
+.charge-stats>div+div{border-left:1px solid #eef0f2}
+.charge-stats b{font-size:16px;font-weight:600;display:block}
+.charge-stats span{font-size:11.5px;color:#6b7280;display:block;margin-top:3px}
+.station-row{display:flex;align-items:center;gap:13px;margin-top:14px;border:1px solid #eef0f2;border-radius:20px;padding:16px;width:100%;text-align:left;background:#fff}
+.station-row .menu-ic{width:44px;height:44px;border-radius:14px;background:#f4f5f7;display:flex;align-items:center;justify-content:center;flex:none}
+.station-row .menu-ic svg{width:21px;height:21px}
+.station-row b{font-size:15px;font-weight:600;display:block}
+.station-row span.sub{color:#6b7280;font-size:13px;display:block;margin-top:2px}
+.station-row .chev{margin-left:auto;color:#9aa0a8;font-size:20px}
+.charge-actions{position:sticky;bottom:104px;margin-top:22px}
+.charge-page-head{display:flex;align-items:center;gap:6px}
+.charge-page-head h1{flex:1;font-size:24px;font-weight:650;margin:0;letter-spacing:-.4px}
+.charge-live-row{display:flex;align-items:center;gap:9px;margin-top:18px;font-size:12.5px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase;color:#159947}
+.charge-live-row .dot-live{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.3s infinite}
+.charge-hero{margin-top:8px}
+.charge-hero .progress{margin-top:22px}
+
+/* ---------- History / Profile ---------- */
+.page{padding:calc(22px + var(--safe-t)) 20px calc(120px + var(--safe-b))}
+.page h1{font-size:26px;font-weight:600;margin:6px 0 4px;letter-spacing:-.4px}
+.page .sub{color:var(--muted);font-size:14px}
+.balance{background:#111214;color:#fff;border-radius:22px;padding:24px;margin-top:20px;position:relative}
+.balance .amt{font-size:36px;font-weight:650}
+.balance .lbl{font-size:13.5px;color:#b9bec7;margin-top:3px}
+.balance .plus{position:absolute;right:18px;top:22px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111214;display:grid;place-items:center}
+.balance .plus .icon{width:20px;height:20px}
+.section-title{font-size:16px;font-weight:600;margin:26px 0 8px}
+.tx{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid #f0f1f3}
+.tx:last-child{border-bottom:none}
+.tx-ic{width:42px;height:42px;border-radius:50%;background:#eef0f2;display:grid;place-items:center;flex:none}
+.tx-ic svg{width:18px;height:18px;fill:#111214}
+.tx-main{flex:1;min-width:0}
+.tx-main b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-main span{font-size:12.5px;color:var(--muted)}
+.tx-amt{font-weight:600;font-size:15px}
+.tx-amt.pos{color:#159947}
+.btn-outline{width:100%;background:var(--grey-btn);color:var(--ink);font-size:15.5px;font-weight:600;padding:16px;border-radius:14px;margin-top:20px}
+.profile-card{display:flex;align-items:center;gap:14px;margin-top:18px;background:#f7f8f9;border-radius:22px;padding:18px}
+.avatar{width:52px;height:52px;flex:none;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:600}
+.profile-card b{font-size:17px;font-weight:600;display:block}
+.profile-card span{font-size:13.5px;color:var(--muted)}
+.set-card{border:1px solid #eef0f2;border-radius:20px;padding:18px;margin-top:14px}
+.set-card h3{font-size:14px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px}
+.set-card p{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 10px}
+.set-card label{font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin:12px 0 6px}
+.set-card input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;font-size:14.5px;outline:none;background:#fbfbfc;color:var(--ink)}
+.set-card input:focus{border-color:#111214}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid #f0f1f3}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--muted)} .kv b{font-weight:600;text-align:right}
+a.link{color:#111214;font-weight:600}
+
+/* ---------- Sheets / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,10,12,.45);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:#fff;width:100%;max-width:430px;border-radius:26px 26px 0 0;padding:12px 22px calc(24px + var(--safe-b));animation:up .28s ease;max-height:88dvh;overflow-y:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{font-size:20px;font-weight:650;margin:4px 0 0}
+.modal .addr{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.55}
+.amount-row{display:flex;gap:10px;margin-top:16px}
+.amount-btn{flex:1;padding:15px 0;border-radius:14px;border:1.5px solid var(--line);font-size:16px;font-weight:600;background:#fbfbfc}
+.amount-btn.on{border-color:#111214;background:#111214;color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,16px);background:#111214;color:#fff;font-size:14px;font-weight:500;padding:13px 20px;border-radius:999px;z-index:1200;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.spinner{width:24px;height:24px;border:3px solid var(--line);border-top-color:#111214;border-radius:50%;margin:0 auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- auto layout: all devices ---------- */
+img,svg,canvas{max-width:100%}
+.page{width:100%}
+.xmas-title{font-size:clamp(28px,8.5vw,38px)}
+.charge-pct-big{font-size:clamp(44px,13vw,60px)}
+.live-pct{font-size:clamp(36px,11vw,48px)}
+.home-title{font-size:clamp(26px,7.5vw,34px)}
+.page h1{font-size:clamp(22px,6vw,28px)}
+.quick-row,.home-stats,.live-stats,.charge-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.stat-grid,.info-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.vehicle-row,.profile-vehicle{flex-wrap:wrap}
+.kv{gap:16px}.kv b{text-align:right;overflow-wrap:anywhere}
+.station-row b,.saved-row b{overflow-wrap:anywhere}
+@media (max-width:360px){
+  .page{padding:calc(18px + var(--safe-t)) 14px calc(112px + var(--safe-b))}
+  .xmas{margin:calc(-18px - var(--safe-t)) -14px 0;padding:calc(16px + var(--safe-t)) 14px 64px}
+  .quick{font-size:11.5px;padding:12px 2px 10px}
+  .charge-stats b{font-size:13.5px}
+  .charge-stats span{font-size:10.5px}
+  .live-charge{padding:16px}
+  .btn-row{flex-wrap:wrap}
+  .menu-row,.station-row{padding:14px}
+  .profile-vehicle img{width:100%;max-width:220px}
+}
+@media (min-width:600px){
+  body{background:#e9eae6}
+  #app{max-width:640px;box-shadow:0 0 60px rgba(0,0,0,.12)}
+  #bottom-nav{max-width:560px}
+  .page{padding:calc(28px + var(--safe-t)) 28px calc(124px + var(--safe-b))}
+  .xmas{margin:calc(-28px - var(--safe-t)) -28px 0;padding:calc(24px + var(--safe-t)) 28px 64px}
+  .modal{max-width:640px}
+  .station-card{left:24px;right:24px}
+  .map-ui{padding:18px 24px 0}
+}
+@media (min-width:900px){
+  #app{max-width:760px}
+  #bottom-nav{max-width:640px}
+  .page{padding:calc(32px + var(--safe-t)) 36px calc(128px + var(--safe-b))}
+  .xmas{margin:calc(-32px - var(--safe-t)) -36px 0;padding:calc(26px + var(--safe-t)) 36px 64px}
+  .modal{max-width:760px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .map-wrap{height:100dvh}
+  .station-card{bottom:calc(84px + var(--safe-b))}
+  .charge-vehicle img{width:46%}
+  .xmas-scene{max-height:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+.hint{font-size:12.5px;color:#9aa0a8;margin:12px 0 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ================= HOME ================= -->
+<section class="screen active" id="screen-home">
+  <div class="page">
+    <div class="xmas" aria-label="Merry Christmas">
+      <canvas id="snow"></canvas>
+      <div class="xmas-inner">
+        <div class="lights" id="xmas-lights"></div>
+        <div class="xmas-head">
+          <div class="hey-name">Hey, Nishan KV</div>
+          <button class="xmas-avatar" onclick="event.stopPropagation();go('profile')" aria-label="Profile">N</button>
+        </div>
+        <div class="xmas-greet" id="home-greet">Good Afternoon</div>
+        <div class="xmas-title">Merry Christmas 🎄</div>
+        <div class="xmas-sub">Festive charging, zero waiting.<br>Charge. Zumm. Go.</div>
+        
+      </div>
+    </div>
+    <div class="home-search-wrap">
+    <div class="searchbar home-search rise" style="animation-delay:.05s">
+      <span class="icon" data-icon="search"></span>
+      <input id="home-search" type="search" placeholder="Search stations" autocomplete="off">
+      <button class="search-clear" id="home-search-clear" aria-label="Clear search">✕</button>
+      <button class="mic" onclick="useMyLocation()" aria-label="Use my location"><span class="icon" data-icon="mic"></span></button>
+    </div>
+    </div>
+    <div id="home-session"></div>
+    <div class="quick-row rise" style="animation-delay:.1s">
+      <button class="quick" onclick="quickAction('scan')"><span class="icon" data-icon="qr"></span>Scan QR</button>
+      <button class="quick" onclick="go('charge')"><span class="icon" data-icon="nav2"></span>Navigate</button>
+      <button class="quick" onclick="openSheet('topup-overlay')"><span class="icon" data-icon="plus"></span>Top Up</button>
+      <button class="quick" onclick="setHomeFilter('fav')"><span class="icon" data-icon="heart"></span>Favourites</button>
+    </div>
+    <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')">
+      <span><span class="amt" id="home-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
+      <span class="go">Top Up</span>
+    </button>
+    <div class="home-stats rise" style="animation-delay:.2s" id="home-stats"></div>
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+      Nearby Stations
+      <button style="font-size:13.5px;font-weight:600" onclick="go('charge')">See all →</button>
+    </div>
+    <div class="filter-row" id="home-filters"></div>
+    <div id="home-list"></div>
+  </div>
+</section>
+
+<!-- ================= CHARGE (MAP) ================= -->
+<section class="screen" id="screen-charge">
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-ui">
+      <div class="searchbar">
+        <span class="icon" data-icon="search"></span>
+        <input id="search-input" type="search" placeholder="Search" autocomplete="off">
+        <button class="mic" onclick="useMyLocation()" aria-label="Use my location"><span class="icon" data-icon="mic"></span></button>
+      </div>
+      <div class="chips" id="station-chips"></div>
+    </div>
+    <div class="station-card" id="station-card"></div>
+  </div>
+</section>
+
+<!-- ================= CHARGING (full page) ================= -->
+<section class="screen" id="screen-charging">
+  <div class="page">
+    <div class="charge-page-head">
+      <button onclick="go('home')" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
+      <h1>Charging</h1>
+      <button class="heart-btn" id="charge-heart" onclick="toggleFav()" aria-label="Favourite"><span class="icon" data-icon="heart"></span></button>
+    </div>
+    <div style="text-align:center"><span class="live-pill"><span class="dot-live"></span>Charging now · live</span></div>
+    <div class="charge-vehicle">
+      <img src="assets/river-indie.webp" alt="River Indie charging">
+      <div class="plug-badge"><span class="icon" data-icon="bolt"></span></div>
+      <div class="vehicle-name">River Indie</div>
+    </div>
+    <div class="charge-pct-wrap">
+      <div class="charge-pct-big" id="charge-pct">0%</div>
+      <div class="charge-left-txt" id="charge-left">— left</div>
+    </div>
+    <div class="charge-progress"><i id="charge-progress-bar" style="width:0%"></i></div>
+    <div class="charge-stats">
+      <div><b id="stat-power">0 kW</b><span>Power</span></div>
+      <div><b id="stat-energy">0 kWh</b><span>Energy</span></div>
+      <div><b id="stat-cost">₹0</b><span id="stat-rate">Cost · ₹18/kWh</span></div>
+      <div><b id="stat-time">0 min</b><span>Time spent</span></div>
+    </div>
+    <button class="station-row" onclick="openStation(state.session ? state.session.stationId : state.selectedId)">
+      <span class="menu-ic"><span class="icon" data-icon="plug"></span></span>
+      <span style="flex:1;min-width:0">
+        <b id="charge-station-name">—</b>
+        <span class="sub"><span id="charge-plug">Type 2 • 22 kW</span> · <span id="charge-id">—</span></span>
+      </span>
+      <span class="chev">›</span>
+    </button>
+    <div class="charge-actions">
+      <button class="btn-complete" onclick="completeCharging()">Complete Charging &amp; Pay</button>
+      <div class="demo-note">Demo session — simulated in-app, not connected to a real charger yet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="screen" id="screen-history">
+  <div class="page">
+    <h1>History</h1>
+    <div class="sub">Wallet and charging sessions</div>
+    <div class="balance">
+      <div class="amt" id="wallet-balance">₹250</div>
+      <div class="lbl">Available Balance</div>
+      <button class="plus" onclick="openSheet('topup-overlay')" aria-label="Top up"><span class="icon" data-icon="plus"></span></button>
+    </div>
+    <div class="section-title">Recent Transactions</div>
+    <div id="tx-list"></div>
+    <button class="btn-outline" onclick="openSheet('topup-overlay')">Top Up Wallet</button>
+    <div class="demo-note">Beta wallet — demo balance only. No real money moves in this version.</div>
+  </div>
+</section>
+
+<!-- ================= STATION ================= -->
+<section class="screen" id="screen-station">
+  <div class="page" id="station-page"></div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="screen" id="screen-profile">
+  <div class="page">
+    <h1>Profile</h1>
+    <div class="profile-card">
+      <div class="avatar">N</div>
+      <div><b>Nishan</b><span>Beta tester · Thrissur, Kerala</span></div>
+    </div>
+    <div class="menu-card">
+      <button class="menu-row" onclick="go('saved')">
+        <span class="menu-ic"><span class="icon" data-icon="heart"></span></span>
+        <span><b>Saved stations</b><span class="sub" id="menu-saved-sub">Your favourite chargers</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="menu-row" onclick="go('vehicles')">
+        <span class="menu-ic"><span class="icon" data-icon="bolt"></span></span>
+        <span><b>My vehicles</b><span class="sub" id="menu-vehicles-sub">River Indie</span></span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <div class="set-card">
+      <h3>Current vehicle</h3>
+      <div class="profile-vehicle">
+        <img src="assets/river-indie.webp" alt="River Indie">
+        <div><b>River Indie</b><span>Electric scooter · Type 2 charging</span></div>
+      </div>
+    </div>
+    <div class="set-card">
+      <h3>My data</h3>
+      <div class="kv"><span>Wallet balance</span><b id="pd-wallet">—</b></div>
+      <div class="kv"><span>Charging sessions</span><b id="pd-sessions">—</b></div>
+      <div class="kv"><span>Total spent on charging</span><b id="pd-spent">—</b></div>
+      <div class="kv"><span>Favourite stations</span><b id="pd-favs">—</b></div>
+      <div class="kv"><span>Stations near you</span><b id="pd-stations">—</b></div>
+      <div class="kv"><span>Nearest station</span><b id="pd-nearest">—</b></div>
+      <div class="kv"><span>Price per kWh</span><b id="pd-price">—</b></div>
+      <div class="kv"><span>Current session</span><b id="pd-session">Not charging</b></div>
+      <div class="btn-row">
+        <button class="btn-black" onclick="openSheet('topup-overlay')">Top up wallet</button>
+        <button class="btn-grey" onclick="go('history')">History</button>
+      </div>
+    </div>
+    <div class="set-card">
+      <h3>Live station data</h3>
+      <p>Stations load live for your area. Add a <b>Google Places API key</b> to switch to Google Maps data with live connector availability. Without a key, live OpenStreetMap data is used so the beta works immediately. Navigation always opens Google Maps.</p>
+      <div class="kv"><span>Current source</span><b id="kv-source">—</b></div>
+      <div class="kv"><span>Stations loaded</span><b id="kv-count">—</b></div>
+      <div class="kv"><span>Area</span><b id="kv-area">Thrissur, Kerala</b></div>
+      <label for="city-select">Area</label>
+      <select id="city-select" style="width:100%;border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;font-size:14.5px;background:#fbfbfc;color:var(--ink)"></select>
+      <label for="api-key">Google Places API key (optional)</label>
+      <input id="api-key" type="password" placeholder="AIza…" autocomplete="off">
+      <div class="btn-row">
+        <button class="btn-black" onclick="saveApiKey()">Save &amp; reload</button>
+        <button class="btn-grey" onclick="clearApiKey()">Remove</button>
+      </div>
+      <p style="margin-top:12px">Get a key: <a class="link" href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> → enable <b>Places API (New)</b>.</p>
+    </div>
+    <div class="set-card">
+      <h3>Charging preferences</h3>
+      <label for="price-kwh">Price per kWh (₹)</label>
+      <input id="price-kwh" type="number" min="1" max="100" step="0.5">
+      <label for="vehicle">Your vehicle</label>
+      <input id="vehicle" type="text" placeholder="e.g. Tata Nexon EV">
+      <button class="btn-outline" onclick="savePrefs()">Save preferences</button>
+    </div>
+    <div class="set-card">
+      <h3>App update</h3>
+      <div class="kv"><span>Current version</span><b id="app-version">0.4.5-beta</b></div>
+      <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
+        <button class="btn-black" id="update-btn" style="display:none" onclick="applyUpdate()">Update now</button>
+      </div>
+      <p class="hint">Updates install inside the app — no need to reinstall the APK.</p>
+    </div>
+    <div class="set-card">
+      <h3>About</h3>
+      <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
+      <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
+      <div class="kv"><span>Version</span><b>0.4.5-beta (Android)</b></div>
+      <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SAVED STATIONS ================= -->
+<section class="screen" id="screen-saved">
+  <div class="page">
+    <div class="charge-page-head">
+      <button onclick="history.back()" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
+      <h1>Saved stations</h1>
+    </div>
+    <div id="saved-list" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ================= MY VEHICLES ================= -->
+<section class="screen" id="screen-vehicles">
+  <div class="page">
+    <div class="charge-page-head">
+      <button onclick="history.back()" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
+      <h1>My vehicles</h1>
+    </div>
+    <div id="vehicles-list"></div>
+    <div class="set-card">
+      <h3>Add a vehicle</h3>
+      <label for="new-vehicle">Vehicle name</label>
+      <input id="new-vehicle" type="text" placeholder="e.g. Ather 450X">
+      <button class="btn-outline" onclick="addVehicle()">Add vehicle</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav id="bottom-nav" aria-label="Main">
+  <button class="nav-item on" data-nav="home" onclick="go('home')"><span class="icon" data-icon="home"></span>Home</button>
+  <button class="nav-item" data-nav="charge" onclick="go('charge')"><span class="icon" data-icon="map"></span>Map<span class="nav-dot"></span></button>
+  <button class="nav-item" data-nav="history" onclick="go('history')"><span class="icon" data-icon="clock"></span>History</button>
+  <button class="nav-item" data-nav="profile" onclick="go('profile')"><span class="icon" data-icon="smiley"></span>Profile</button>
+</nav>
+
+<!-- Station detail sheet -->
+<div class="overlay" id="station-overlay" onclick="if(event.target===this)closeSheet('station-overlay')">
+  <div class="modal" id="station-sheet"></div>
+</div>
+
+<!-- Top-up sheet -->
+<div class="overlay" id="topup-overlay" onclick="if(event.target===this)closeSheet('topup-overlay')">
+  <div class="modal">
+    <div class="grab"></div>
+    <h2>Top up wallet</h2>
+    <p class="addr">Demo top-up for the beta — no real payment is taken.</p>
+    <div class="amount-row" id="amount-row">
+      <button class="amount-btn" data-amt="100">₹100</button>
+      <button class="amount-btn on" data-amt="250">₹250</button>
+      <button class="amount-btn" data-amt="500">₹500</button>
+      <button class="amount-btn" data-amt="1000">₹1000</button>
+    </div>
+    <button class="btn-complete" onclick="confirmTopup()">Add to wallet</button>
+    <button class="btn-outline" onclick="closeSheet('topup-overlay')">Cancel</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+</div>
+
+<script src="vendor/leaflet.js">
+/* ---------- in-app updates ---------- */
+const APP_VERSION="0.4.5-beta";
+const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
+let pendingUpdate=null;
+function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
+function isNewer(a,b){const x=verParts(a),y=verParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false;}return false;}
+async function checkForUpdate(manual){
+  const st=$("update-status"),btn=$("update-btn");
+  if(st)st.textContent="Checking…";
+  try{
+    const r=await fetch(UPDATE_FEED+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("feed");
+    const d=await r.json();
+    if(isNewer(d.version,APP_VERSION)){
+      pendingUpdate=d;
+      if(st)st.textContent="v"+d.version+" available";
+      if(btn)btn.style.display="";
+      toast("Update available: v"+d.version+" — Profile → Update now");
+    }else{
+      if(st)st.textContent="You're up to date";
+      if(btn)btn.style.display="none";
+      if(manual)toast("You're on the latest version");
+    }
+  }catch(e){
+    if(st)st.textContent="Couldn't check right now";
+    if(manual)toast("Update check failed — try again later");
+  }
+}
+function applyUpdate(){
+  if(!pendingUpdate)return;
+  toast("Downloading update…");
+  if(window.ZummNative&&ZummNative.applyUpdate){ZummNative.applyUpdate(pendingUpdate.url);}
+  else toast("Open the Android app to install the update");
+}
+setTimeout(()=>checkForUpdate(false),2500);
+</script>
+<script>
+"use strict";
+const I = (p, fill) => `<svg viewBox="0 0 24 24" fill="${fill||"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>',
+  search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>'),
+  mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  heart:I('<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/>'),
+  heartFill:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/></svg>',
+  clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  locate:I('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/>'),
+  battery:I('<rect x="2.5" y="8" width="17" height="9" rx="2.5"/><path d="M22 11v3"/><path d="M11 9.8 8.6 13h2.2L9.6 15.6 13.4 12h-2.2z" fill="currentColor" stroke="none"/>'),
+  home:I('<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>'),
+  qr:I('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM20.5 17.5v3h-3"/>'),
+  nav2:I('<path d="M12 21s-6.5-5.3-6.5-10.3A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.7C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>'),
+  map:I('<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>'),
+  smiley:I('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8.5 14.5a5 5 0 0 0 7 0"/>'),
+  "chevron-left":I('<path d="m14.5 5-7 7 7 7"/>'),
+  x:I('<path d="M5 5l14 14M19 5 5 19"/>'),
+  plug:I('<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>'),
+  plus:I('<path d="M12 5v14M5 12h14"/>'),
+  nav:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>'
+};
+function paintIcons(root){ (root||document).querySelectorAll("[data-icon]").forEach(el=>{ el.innerHTML = ICONS[el.dataset.icon] || ""; }); }
+paintIcons();
+
+const CITIES = [
+  {label:"Thrissur, Kerala", lat:10.5276, lng:76.2144},
+  {label:"Kochi, Kerala", lat:9.9312, lng:76.2673},
+  {label:"Kozhikode, Kerala", lat:11.2588, lng:75.7804},
+  {label:"Thiruvananthapuram, Kerala", lat:8.5241, lng:76.9366},
+  {label:"Palakkad, Kerala", lat:10.7867, lng:76.6548},
+  {label:"Bengaluru, Karnataka", lat:12.9716, lng:77.5946},
+  {label:"Chennai, Tamil Nadu", lat:13.0827, lng:80.2707},
+  {label:"Mumbai, Maharashtra", lat:19.0760, lng:72.8777},
+  {label:"Delhi, NCR", lat:28.6139, lng:77.2090}
+];
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("zumm_"+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("zumm_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const state = {
+  area: store.get("area", CITIES[0]),
+  stations: [], source:"loading", query:"", selectedId:null, loading:false,
+  favs: store.get("favs", []),
+  vehicles: store.get("vehicles", [{name:"River Indie",type:"Electric scooter · Type 2 charging",img:"assets/river-indie.webp",primary:true}]),
+  wallet: store.get("wallet", { balance:250, tx:[
+    {id:"s1",type:"charge",title:"Charging Session",sub:"Today, 4:20 PM",amount:-124},
+    {id:"s2",type:"topup",title:"Wallet Top-up",sub:"Dec 15, 2026",amount:500},
+    {id:"s3",type:"charge",title:"Charging Session",sub:"Dec 12, 2026",amount:-98}
+  ]}),
+  settings: store.get("settings", { apiKey:"", priceKwh:18, vehicle:"" }),
+  session:null, tickTimer:null, homeFilter:"all", homeQuery:"", expandedId:null
+};
+const DEMO = [
+  {id:"demo1",name:"chargeMOD Thrissur",operator:"chargeMOD",lat:10.5385,lng:76.2200,address:"MG Road, Thrissur, Kerala",connectors:4,available:2,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true},
+  {id:"demo2",name:"Zeon Charging",operator:"Zeon",lat:10.5120,lng:76.1980,address:"NH 544, Thrissur, Kerala",connectors:3,available:1,maxKw:120,types:["CCS2"],dc:true,open24:true,demo:true},
+  {id:"demo3",name:"KSEB Charging Station",operator:"KSEB",lat:10.5450,lng:76.2450,address:"Civil Station Rd, Thrissur, Kerala",connectors:2,available:0,maxKw:60,types:["CCS2","Type 2"],dc:true,open24:false,demo:true}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function haversine(a,b,c,d){ const R=6371,t=x=>x*Math.PI/180;
+  const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h)); }
+const fmtDist = km => km<1 ? Math.round(km*1000)+" m" : km.toFixed(1)+" km";
+const fmtRs = n => "₹"+Math.round(n).toLocaleString("en-IN");
+let toastTimer;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3400); }
+function timeLeftText(){
+  const s=state.session; if(!s) return "— left";
+  const remainKwh = Math.max(0,(100-s.pct)/100*40);
+  const mins = Math.round(remainKwh/Math.max(1,s.currentKw||s.power)*60);
+  return mins>=60 ? `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,"0")}mins left` : `${mins} mins left`;
+}
+
+/* ---------- navigation ---------- */
+let currentScreen="home", map=null, chargeMap=null, markers=[], userMarker=null;
+function go(screen, fromHistory){
+  if(!fromHistory && screen!==currentScreen){ try{ history.pushState({screen},"","#"+screen); }catch(e){} }
+  currentScreen=screen;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("screen-"+screen).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("on",n.dataset.nav===screen));
+
+  window.scrollTo(0,0);
+  if(screen==="profile"){ renderProfileData(); }
+  if(screen==="saved"){ renderSaved(); }
+  if(screen==="vehicles"){ renderVehicles(); }
+  if(screen==="charge"){ initMap(); setTimeout(()=>{ if(map){ map.invalidateSize(); renderMap(); } },60); }
+
+}
+window.addEventListener("popstate",e=>go((e.state&&e.state.screen)||"home",true));
+function openSheet(id){ $(id).classList.add("show"); }
+function closeSheet(id){ $(id).classList.remove("show"); }
+
+/* ---------- live data ---------- */
+async function fetchGoogleStations(){
+  const body={ includedTypes:["electric_vehicle_charging_station"], maxResultCount:20, rankPreference:"DISTANCE",
+    locationRestriction:{circle:{center:{latitude:state.area.lat,longitude:state.area.lng},radius:20000}} };
+  const res=await fetch("https://places.googleapis.com/v1/places:searchNearby",{method:"POST",
+    headers:{"Content-Type":"application/json","X-Goog-Api-Key":state.settings.apiKey.trim(),
+      "X-Goog-FieldMask":"places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.currentOpeningHours.openNow,places.regularOpeningHours,places.googleMapsUri,places.evChargeOptions,places.nationalPhoneNumber"},
+    body:JSON.stringify(body)});
+  if(!res.ok) throw new Error("Google Places HTTP "+res.status);
+  const places=(await res.json()).places||[];
+  if(!places.length) throw new Error("No Google stations here");
+  return places.map(p=>{
+    const agg=(p.evChargeOptions&&p.evChargeOptions.connectorAggregation)||[];
+    let total=0,avail=0,hasAvail=false,maxKw=0; const types=new Set();
+    agg.forEach(a=>{ total+=a.count||0;
+      if(typeof a.availableCount==="number"){avail+=a.availableCount;hasAvail=true;}
+      maxKw=Math.max(maxKw,a.maxChargeRateKw||0);
+      if(a.type) types.add(prettyConnector(a.type)); });
+    return { id:"g_"+p.id, name:(p.displayName&&p.displayName.text)||"EV Charging Station", operator:"",
+      lat:p.location.latitude, lng:p.location.longitude, address:p.formattedAddress||"",
+      rating:p.rating||null, phone:p.nationalPhoneNumber||"", googleMapsUri:p.googleMapsUri||"",
+      connectors:total||(p.evChargeOptions&&p.evChargeOptions.connectorCount)||null,
+      available:hasAvail?avail:null, maxKw:maxKw||null, types:[...types], dc:maxKw>=40,
+      open24:false, openNow:p.currentOpeningHours?!!p.currentOpeningHours.openNow:null };
+  });
+}
+function prettyConnector(t){
+  return {"EV_CONNECTOR_TYPE_CCS_COMBO_2":"CCS2","EV_CONNECTOR_TYPE_CCS_COMBO_1":"CCS1",
+    "EV_CONNECTOR_TYPE_TYPE_2":"Type 2","EV_CONNECTOR_TYPE_CHADEMO":"CHAdeMO",
+    "EV_CONNECTOR_TYPE_TESLA":"Tesla","EV_CONNECTOR_TYPE_J1772":"J1772"}[t]
+    || t.replace("EV_CONNECTOR_TYPE_","").replace(/_/g," ");
+}
+const OVERPASS=[
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter"
+];
+async function fetchOsmStations(){
+  const {lat,lng}=state.area;
+  const q=`[out:json][timeout:25];(node["amenity"="charging_station"](around:20000,${lat},${lng});way["amenity"="charging_station"](around:20000,${lat},${lng}););out center tags 60;`;
+  let lastErr;
+  for(const url of OVERPASS){
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),18000);
+      const res=await fetch(url,{method:"POST",signal:ctl.signal,
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)});
+      clearTimeout(to);
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const els=((await res.json()).elements||[]).filter(e=>e.tags);
+      if(!els.length) throw new Error("No stations here");
+      return els.map(e=>{
+        const t=e.tags, la=e.lat??(e.center&&e.center.lat), lo=e.lon??(e.center&&e.center.lon);
+        const types=[]; let maxKw=null, dc=false;
+        Object.keys(t).forEach(k=>{
+          if(k.startsWith("socket:")&&!k.includes(":output")&&!k.includes(":current")&&!k.includes(":voltage")){
+            const n=k.slice(7).replace(/_/g," ").toUpperCase();
+            if(t[k]&&t[k]!=="0") types.push(n==="TYPE2"?"Type 2":n);
+            if(/ccs|chademo/i.test(k)) dc=true;
+          }
+          if(k.endsWith(":output")){ const kw=parseFloat(t[k]); if(kw) maxKw=Math.max(maxKw||0,kw); }
+        });
+        if(maxKw&&maxKw>=40) dc=true;
+        return { id:"osm_"+e.type+"_"+e.id, name:t.name||t.operator||t.brand||"EV Charging Station",
+          operator:t.operator||t.brand||"", lat:la, lng:lo,
+          address:[t["addr:street"],t["addr:city"]||state.area.label.split(",")[0]].filter(Boolean).join(", ")||state.area.label,
+          connectors:parseInt(t.capacity)||null, available:null, maxKw, types:[...new Set(types)], dc,
+          open24:t.opening_hours==="24/7", openNow:null, phone:t.phone||t["contact:phone"]||"" };
+      }).filter(s=>typeof s.lat==="number"&&typeof s.lng==="number");
+    }catch(err){ lastErr=err; }
+  }
+  throw lastErr||new Error("Live sources unreachable");
+}
+async function refreshStations(manual){
+  if(state.loading) return;
+  state.loading=true; renderCard(); renderChips();
+  let stations=null, source=null, googleError=null;
+  if(state.settings.apiKey.trim()){
+    try{ stations=await fetchGoogleStations(); source="google"; }catch(e){ googleError=e.message; }
+  }
+  if(!stations){ try{ stations=await fetchOsmStations(); source="osm"; }catch(e){} }
+  if(!stations){ stations=DEMO.map(s=>({...s})); source="demo"; }
+  stations.forEach(s=>{ s.dist=haversine(state.area.lat,state.area.lng,s.lat,s.lng); });
+  stations.sort((a,b)=>a.dist-b.dist);
+  state.stations=stations; state.source=source; state.loading=false;
+  if(!stations.find(s=>s.id===state.selectedId)) state.selectedId=stations[0]?stations[0].id:null;
+  renderCard(); renderChips(); renderMap(); renderHome();
+  $("kv-source").textContent=sourceLabel();
+  $("kv-count").textContent=stations.length+" stations";
+  $("kv-area").textContent=state.area.label;
+  if(manual) toast(googleError
+    ? "Google Places failed ("+googleError+"). Showing live OpenStreetMap data."
+    : source==="demo" ? "Live data unreachable — showing demo stations."
+    : "Live stations updated · "+stations.length+" found");
+}
+function sourceLabel(){
+  return state.source==="google"?"Live · Google Places":
+         state.source==="osm"?"Live · OpenStreetMap":
+         state.source==="demo"?"Demo data (offline)":"Loading…";
+}
+function visibleStations(){
+  const q=state.query.trim().toLowerCase();
+  if(!q) return state.stations;
+  return state.stations.filter(s=>(s.name+" "+s.operator+" "+s.address).toLowerCase().includes(q));
+}
+function selectedStation(){ return state.stations.find(s=>s.id===state.selectedId)||visibleStations()[0]||state.stations[0]; }
+function isFav(id){ return state.favs.includes(id); }
+function toggleFav(id){
+  id=id||(state.session?state.session.stationId:state.selectedId); if(!id) return;
+  state.favs=isFav(id)?state.favs.filter(f=>f!==id):[...state.favs,id];
+  store.set("favs",state.favs); renderCard(); renderChips(); renderSession(); renderHome();
+}
+
+/* ---------- map ---------- */
+function tileLayer(){ return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19 }); }
+function initMap(){
+  if(map||typeof L==="undefined") return;
+  map=L.map("map",{zoomControl:false}).setView([state.area.lat,state.area.lng],14);
+  tileLayer().addTo(map);
+}
+function initChargeMap(){
+  if(chargeMap||typeof L==="undefined") return;
+  const s=selectedStation();
+  chargeMap=L.map("charge-map",{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false})
+    .setView(s?[s.lat,s.lng]:[state.area.lat,state.area.lng],15);
+  tileLayer().addTo(chargeMap);
+}
+function pinIcon(s){
+  const sel=s.id===state.selectedId;
+  const busy=typeof s.available==="number"&&s.available===0;
+  return L.divIcon({className:"",iconSize:sel?[38,38]:[34,34],iconAnchor:sel?[19,19]:[17,17],
+    html:`<div class="pin${sel?" selected":busy?" busy":""}">${ICONS.bolt}</div>`});
+}
+function renderMap(){
+  if(!map) return;
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  if(userMarker) map.removeLayer(userMarker);
+  userMarker=L.circleMarker([state.area.lat,state.area.lng],
+    {radius:7,color:"#fff",weight:3,fillColor:"#111214",fillOpacity:1}).addTo(map);
+  const vis=visibleStations();
+  vis.slice(0,14).forEach((s,i)=>{
+    if(i>=10){ // cluster-style count badge for the rest, like the reference
+      const rest=vis.length-10;
+      const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],
+        html:`<div class="cluster">${rest}</div>`})}).addTo(map);
+      m.on("click",()=>{ state.selectedId=s.id; renderCard(); renderMap(); });
+      markers.push(m); return;
+    }
+    const m=L.marker([s.lat,s.lng],{icon:pinIcon(s)}).addTo(map);
+    m.on("click",()=>{ state.selectedId=s.id; renderCard(); renderChips(); renderMap(); });
+    markers.push(m);
+  });
+  const sel=selectedStation();
+  if(sel) map.panTo([sel.lat,sel.lng],{animate:true});
+}
+function renderChips(){
+  const el=$("station-chips");
+  const vis=visibleStations().slice(0,8);
+  if(state.loading&&!state.stations.length){ el.innerHTML=`<span class="chip">Finding chargers…</span>`; return; }
+  el.innerHTML=vis.map((s,i)=>`<button class="chip" onclick="selectStation('${s.id}')">
+    <span class="icon ${i===0||isFav(s.id)?"heart":"clock"}">${i===0||isFav(s.id)?ICONS.heartFill:ICONS.clock}</span>${esc(shortName(s.name))}</button>`).join("");
+}
+function shortName(n){ return n.length>15?n.slice(0,14).trim()+"…":n; }
+function selectStation(id){ state.selectedId=id; renderCard(); renderChips(); renderMap(); }
+
+function renderCard(){
+  const el=$("station-card");
+  if(state.loading&&!state.stations.length){
+    el.innerHTML=`<div class="grab"></div><div style="padding:18px 0 8px"><div class="spinner"></div>
+      <p style="text-align:center;color:var(--muted);font-size:14px;margin:12px 0 4px">Finding chargers near ${esc(state.area.label)}…</p></div>`;
+    return;
+  }
+  const s=selectedStation();
+  if(!s){ el.innerHTML=`<div class="grab"></div><p style="text-align:center;color:var(--muted);padding:10px 0">No stations found here. Try another area in Profile.</p>`; return; }
+  const sess=state.session;
+  const chargingHere=sess&&sess.stationId===s.id;
+  el.innerHTML=`
+    <div class="grab"></div>
+    <div class="station-head">
+      <span class="bolt-badge">${ICONS.bolt}</span>
+      <h2>${esc(s.name)}</h2>
+      <button class="heart-btn${isFav(s.id)?" fav":""}" onclick="toggleFav('${s.id}')" aria-label="Favourite">
+        <span class="icon">${isFav(s.id)?ICONS.heartFill:ICONS.heart}</span></button>
+    </div>
+    ${chargingHere?`
+      <div class="progress"><i style="width:${sess.pct}%"></i></div>
+      <div class="progress-row"><b>Charging ${Math.floor(sess.pct)}%</b><span>${timeLeftText()}</span></div>
+      <div class="btn-row">
+        <button class="btn-grey" onclick="event.stopPropagation();go('charging')">See details</button>
+        <button class="btn-grey" onclick="completeCharging()">Complete &amp; Pay</button>
+      </div>`
+    :`
+      <div class="card-sub">${fmtDist(s.dist)} away${s.maxKw?` · ${Math.round(s.maxKw)} kW`:""}${s.types&&s.types.length?` · ${esc(s.types.join(", "))}`:""}${typeof s.available==="number"&&s.connectors?` · ${s.available}/${s.connectors} available`:""}</div>
+      <div class="btn-row">
+        <button class="btn-grey" onclick="openStation('${s.id}')">See details</button>
+        <button class="btn-black" onclick="startCharging('${s.id}')">Start Charging</button>
+      </div>`}`;
+}
+
+/* ---------- home ---------- */
+const HOME_FILTERS=[["all","All"],["dc","DC Fast"],["near","Under 5 km"],["fav","Favourites"],["open","Open 24×7"]];
+function setHomeFilter(f){ state.homeFilter=f; renderHome();
+  document.getElementById("home-filters").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+function toggleExpand(id){ state.expandedId=state.expandedId===id?null:id; renderHome(); }
+function quickAction(kind){
+  if(kind==="scan"){ const s=state.stations[0];
+    if(s){ toast("QR scanned — "+s.name); startCharging(s.id); } else toast("No station nearby yet."); }
+  if(kind==="offer") toast("20% off applied to your next demo charge ⚡");
+}
+function countUp(el,to,prefix){
+  const t0=performance.now(),dur=700;
+  (function step(t){ const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=(prefix||"")+Math.round(to*e).toLocaleString("en-IN");
+    if(k<1) requestAnimationFrame(step); })(t0);
+}
+let homeCounted=false;
+function renderHome(){
+  const h=new Date().getHours();
+  $("home-greet").textContent=h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening";
+  const ob=$("offer-bolt"); if(ob) ob.innerHTML=ICONS.bolt;
+  const bal=$("home-balance");
+  if(!homeCounted&&state.stations.length){ homeCounted=true; countUp(bal,state.wallet.balance,"₹"); }
+  else bal.textContent="₹"+state.wallet.balance.toLocaleString("en-IN");
+  const sess=state.session;
+  $("home-session").innerHTML=sess?`
+    <div class="live-charge rise" onclick="go('charging')" role="button" aria-label="Open live charging data" style="cursor:pointer">
+      <div class="live-head"><span class="dot-live"></span>Charging now<span style="margin-left:auto;letter-spacing:0;text-transform:none;color:#6b7280;font-weight:600">Live data ›</span></div>
+      <div class="live-station">${esc(sess.stationName)}</div>
+      <div class="vehicle-row">
+        <div class="vehicle-main">
+          <div class="live-main"><span class="live-pct">${Math.floor(sess.pct)}%</span></div>
+          <div class="live-left" style="margin-top:4px">${timeLeftText()}</div>
+          <div class="vehicle-name">River Indie</div>
+        </div>
+        <img class="vehicle-img" src="assets/river-indie.webp" alt="River Indie charging">
+      </div>
+      <div class="live-progress"><i style="width:${sess.pct}%"></i></div>
+      <div class="live-stats">
+        <div><b>${Math.round(sess.currentKw||sess.power)} kW</b><span>Power</span></div>
+        <div><b>${sess.energyKwh.toFixed(1)} kWh</b><span>Energy</span></div>
+        <div><b>${fmtRs(sessionCost())}</b><span>Cost</span></div>
+        <div><b>${sess.elapsedMin} min</b><span>Time spent</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-grey" onclick="event.stopPropagation();go('charging')">See details</button>
+        <button class="btn-white" onclick="event.stopPropagation();completeCharging()">Complete &amp; Pay</button>
+      </div>
+    </div>`:"";
+  const fastest=state.stations.reduce((m,x)=>Math.max(m,x.maxKw||0),0);
+  $("home-stats").innerHTML=`
+    <div class="hstat"><b>${state.stations.length||"—"}</b><span>Stations near</span></div>
+    <div class="hstat"><b>${fastest?Math.round(fastest)+" kW":"—"}</b><span>Fastest charger</span></div>
+    <div class="hstat"><b>${state.stations[0]?fmtDist(state.stations[0].dist):"—"}</b><span>Nearest</span></div>`;
+  $("home-filters").innerHTML=HOME_FILTERS.map(([f,label])=>
+    `<button class="fchip${state.homeFilter===f?" on":""}" onclick="setHomeFilter('${f}')">${label}</button>`).join("");
+  const list=$("home-list");
+  if(state.loading&&!state.stations.length){
+    list.innerHTML=`<div style="padding:22px 0"><div class="spinner"></div>
+      <p style="text-align:center;color:var(--muted);font-size:14px;margin:12px 0 0">Finding chargers near ${esc(state.area.label)}…</p></div>`;
+    return;
+  }
+  let items=state.stations.slice();
+  const q=state.homeQuery.trim().toLowerCase();
+  if(q) items=items.filter(x=>(x.name+" "+x.operator+" "+x.address).toLowerCase().includes(q));
+  if(state.homeFilter==="dc") items=items.filter(x=>x.dc||(x.maxKw&&x.maxKw>=40));
+  if(state.homeFilter==="near") items=items.filter(x=>x.dist<=5);
+  if(state.homeFilter==="fav") items=items.filter(x=>isFav(x.id));
+  if(state.homeFilter==="open") items=items.filter(x=>x.open24);
+  if(!items.length){
+    list.innerHTML=`<div style="text-align:center;padding:26px 10px;color:var(--muted)">
+      <p style="font-size:15px;font-weight:600;color:var(--ink);margin:0 0 6px">No stations match</p>
+      <p style="font-size:13.5px;margin:0 0 14px">${state.homeFilter==="fav"?"Tap the heart on a station to save it here.":"Try another search or filter."}</p>
+      <button class="fchip on" onclick="state.homeQuery='';document.getElementById('home-search').value='';setHomeFilter('all')">Show all stations</button></div>`;
+    return;
+  }
+  list.innerHTML=items.slice(0,8).map((x,i)=>`
+    <div class="station-item rise${state.expandedId===x.id?" open":""}" style="animation-delay:${i*0.05}s">
+      <div class="nearby-row" onclick="toggleExpand('${x.id}')" role="button">
+        <span class="bolt-badge">${ICONS.bolt}</span>
+        <span class="nearby-main"><b>${esc(x.name)}</b>
+        <span>${fmtDist(x.dist)} away${x.maxKw?` · ${Math.round(x.maxKw)} kW`:""}${typeof x.available==="number"&&x.connectors?` · ${x.available}/${x.connectors} available`:""}</span></span>
+        <button class="fav-mini${isFav(x.id)?" on":""}" onclick="event.stopPropagation();toggleFav('${x.id}')" aria-label="Favourite"><span class="icon">${isFav(x.id)?ICONS.heartFill:ICONS.heart}</span></button>
+        <span class="chev">›</span>
+      </div>
+      <div class="station-expand"><div class="expand-inner">
+        <p>${esc(x.address||state.area.label)}${x.types&&x.types.length?` · ${esc(x.types.join(", "))}`:""}${x.open24?" · Open 24×7":""}</p>
+        <div class="btn-row">
+          <button class="btn-grey" onclick="navigateTo('${x.id}')">Navigate</button>
+          <button class="btn-black" onclick="startCharging('${x.id}')">Start Charging</button>
+        </div>
+      </div></div>
+    </div>`).join("");
+}
+/* ---------- station detail ---------- */
+function openStation(id){
+  const s=state.stations.find(x=>x.id===id); if(!s) return;
+  state.selectedId=id;
+  const avail=(typeof s.available==="number"&&s.connectors)
+    ? s.available+" of "+s.connectors+" available"
+    : "Not reported";
+  $("station-page").innerHTML=`
+    <div class="charge-page-head">
+      <button onclick="history.back()" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
+      <h1>Station</h1>
+      <button class="heart-btn${isFav(s.id)?" on":""}" onclick="toggleFav('${s.id}');openStation('${s.id}')" aria-label="Favourite"><span class="icon" data-icon="heart"></span></button>
+    </div>
+    <div class="station-hero">
+      <div class="bolt-badge"><span class="icon" data-icon="bolt"></span></div>
+      <h2>${esc(s.name)}</h2>
+      <p>${esc(s.address||state.area.label)}${s.operator?`<br>by ${esc(s.operator)}`:""}${s.demo?`<br><b>Demo station</b>`:""}</p>
+    </div>
+    <div class="info-grid">
+      <div class="stat-card"><div class="lbl">Distance</div><div class="val">${fmtDist(s.dist)}</div><div class="unit">from ${esc(state.area.label)}</div></div>
+      <div class="stat-card"><div class="lbl">Max power</div><div class="val">${s.maxKw?Math.round(s.maxKw):"—"}</div><div class="unit">kW</div></div>
+      <div class="stat-card"><div class="lbl">Connectors</div><div class="val" style="font-size:19px">${esc((s.types&&s.types.length)?s.types.join(", "):"Type 2")}</div><div class="unit">${s.connectors?s.connectors+" charger"+(s.connectors>1?"s":""):"count not reported"}</div></div>
+      <div class="stat-card"><div class="lbl">Availability</div><div class="val" style="font-size:19px">${avail}</div><div class="unit">${state.source==="google"?"Live · Google Places":"Live · OpenStreetMap"}</div></div>
+      <div class="stat-card"><div class="lbl">Hours</div><div class="val" style="font-size:19px">${esc(s.hours||(s.openNow===true?"Open now":s.openNow===false?"Closed now":"Not reported"))}</div><div class="unit">${s.rating?"★ "+s.rating+" rating":""}</div></div>
+      <div class="stat-card"><div class="lbl">Price</div><div class="val">₹${state.settings.priceKwh}</div><div class="unit">per kWh · demo rate</div></div>
+    </div>
+    <button class="btn-complete" onclick="startCharging('${s.id}')">Start Charging</button>
+    <button class="btn-outline" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
+    ${s.phone?`<button class="btn-outline" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
+    <div class="demo-note">Charging is simulated in this beta — not connected to a real charger yet.</div>`;
+  paintIcons($("station-page"));
+  go("station");
+}
+function renderSaved(){
+  const saved=state.stations.filter(x=>isFav(x.id));
+  $("saved-list").innerHTML=saved.length?saved.map(x=>`
+    <button class="saved-row" onclick="openStation('${x.id}')">
+      <span class="menu-ic" style="width:44px;height:44px;border-radius:14px;background:#f4f5f7;display:flex;align-items:center;justify-content:center;flex:none">${ICONS.bolt}</span>
+      <span style="flex:1"><b>${esc(x.name)}</b><span>${fmtDist(x.dist)} away${x.maxKw?" · "+Math.round(x.maxKw)+" kW":""}${x.types&&x.types.length?" · "+esc(x.types.join(", ")):""}</span></span>
+      <span style="color:#9aa0a8;font-size:20px">›</span>
+    </button>`).join("")
+  :`<div style="text-align:center;padding:44px 20px">
+      <div style="font-size:17px;font-weight:600">No saved stations yet</div>
+      <p style="color:#6b7280;font-size:14px;line-height:1.5">Tap the heart on any station and it will be saved here.</p>
+      <button class="btn-black" style="margin-top:8px" onclick="go('charge')">Find stations</button>
+    </div>`;
+}
+function renderVehicles(){
+  $("vehicles-list").innerHTML=state.vehicles.map((v,i)=>`
+    <div class="vehicle-card">
+      ${v.img?`<img src="${v.img}" alt="${esc(v.name)}">`:""}
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+        <div style="flex:1"><b style="font-size:18px">${esc(v.name)}</b><div style="color:#6b7280;font-size:13.5px">${esc(v.type||"Electric vehicle")}</div></div>
+        ${v.primary?`<span style="background:#e7f7ec;color:#159947;font-weight:600;font-size:12px;padding:6px 10px;border-radius:99px">Primary</span>`
+                   :`<button class="btn-grey" style="flex:none;padding:10px 14px" onclick="setPrimaryVehicle(${i})">Make primary</button>`}
+      </div>
+    </div>`).join("");
+}
+function addVehicle(){
+  const name=$("new-vehicle").value.trim(); if(!name){ toast("Enter a vehicle name."); return; }
+  state.vehicles.push({name,type:"Electric vehicle"});
+  store.set("vehicles",state.vehicles); $("new-vehicle").value="";
+  renderVehicles(); toast(name+" added to My vehicles.");
+}
+function setPrimaryVehicle(i){
+  state.vehicles.forEach((v,j)=>v.primary=(i===j));
+  store.set("vehicles",state.vehicles); renderVehicles();
+  toast(state.vehicles[i].name+" is now your primary vehicle.");
+}
+function renderProfileData(){
+  const tx=state.wallet.tx||[];
+  const sessions=tx.filter(t=>t.amount<0);
+  const spent=sessions.reduce((a,t)=>a+Math.abs(t.amount),0);
+  const near=state.stations[0];
+  $("pd-wallet").textContent="₹"+state.wallet.balance.toLocaleString("en-IN");
+  $("pd-sessions").textContent=sessions.length;
+  $("pd-spent").textContent="₹"+spent.toLocaleString("en-IN");
+  $("pd-favs").textContent=state.favs.length;
+  $("pd-stations").textContent=state.stations.length+" in "+state.area.label;
+  $("pd-nearest").textContent=near?near.name+" · "+fmtDist(near.dist):"—";
+  $("pd-price").textContent="₹"+state.settings.priceKwh+"/kWh";
+  $("menu-saved-sub").textContent=state.favs.length?state.favs.length+" saved":"Your favourite chargers";
+  const pv=state.vehicles.find(v=>v.primary)||state.vehicles[0];
+  $("menu-vehicles-sub").textContent=pv?pv.name:"Add your EV";
+  $("pd-session").textContent=state.session?Math.floor(state.session.pct)+"% · "+state.session.stationName:"Not charging";
+}
+function navigateTo(id){
+  const s=state.stations.find(x=>x.id===id); if(!s) return;
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`,"_blank");
+}
+
+/* ---------- location ---------- */
+function buildCitySelect(){
+  const sel=$("city-select");
+  sel.innerHTML=CITIES.map(c=>`<option value="${esc(c.label)}">${esc(c.label)}</option>`).join("")+
+    `<option value="__mine">📍 My location</option>`;
+  sel.value=CITIES.some(c=>c.label===state.area.label)?state.area.label:"__mine";
+  sel.addEventListener("change",()=>{
+    if(sel.value==="__mine"){ useMyLocation(); return; }
+    const city=CITIES.find(c=>c.label===sel.value); if(!city) return;
+    state.area={...city}; store.set("area",state.area);
+    state.stations=[]; refreshStations(true);
+    if(map) map.setView([city.lat,city.lng],14);
+  });
+}
+async function useMyLocation(){
+  toast("Getting your location…");
+  try{
+    let lat,lng;
+    const Cap=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+    if(Cap){
+      const perm=await Cap.requestPermissions();
+      if(perm.location!=="granted"&&perm.coarseLocation!=="granted") throw new Error("denied");
+      const pos=await Cap.getCurrentPosition({enableHighAccuracy:true,timeout:12000});
+      lat=pos.coords.latitude; lng=pos.coords.longitude;
+    }else{
+      const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:12000}));
+      lat=pos.coords.latitude; lng=pos.coords.longitude;
+    }
+    state.area={label:"My location",lat,lng}; store.set("area",state.area);
+    $("city-select").value="__mine";
+    state.stations=[]; refreshStations(true);
+    if(map) map.setView([lat,lng],15);
+    toast("Showing chargers near you.");
+  }catch(e){
+    toast("Location permission denied — showing "+state.area.label+" instead.");
+  }
+}
+
+/* ---------- charging session (simulated beta) ---------- */
+function startCharging(id){
+  const s=state.stations.find(x=>x.id===id); if(!s) return;
+  if(state.session&&state.session.stationId!==id){ toast("Finish the current session first."); go("charging"); return; }
+  if(!state.session){
+    if(state.wallet.balance<50){ toast("Wallet balance is low ("+fmtRs(state.wallet.balance)+"). Top up first."); go("history"); return; }
+    state.session={ stationId:s.id, stationName:s.name, pct:32, power:Math.min(s.maxKw||22,60),
+      elapsedMin:0, energyKwh:0, currentKw:0,
+      plug:(s.types&&s.types[0]?s.types[0]:"Type 2")+" • "+Math.round(s.maxKw||22)+" kW",
+      chargerId:"ZUMM-"+String(Math.abs([...s.id].reduce((a,c)=>a*31+c.charCodeAt(0),7))%900000000+100000000) };
+    clearInterval(state.tickTimer);
+    state.tickTimer=setInterval(tickSession,1000); // 1s real = 1 demo minute
+    toast("Demo charging started at "+s.name);
+  }
+  go("charging"); renderSession(); renderCard();
+}
+function tickSession(){
+  const s=state.session; if(!s) return;
+  s.elapsedMin+=1;
+  const kw=s.power*(0.82+Math.random()*0.18)*(s.pct>85?0.45:1);
+  s.currentKw=kw; s.energyKwh+=kw/60;
+  s.pct=Math.min(100,s.pct+kw/60/40*100);
+  renderSession(); if(currentScreen==="charge") renderCard(); if(currentScreen==="home") renderHome();
+  if(s.pct>=100) completeCharging(true);
+}
+function sessionCost(){ return state.session?state.session.energyKwh*state.settings.priceKwh:0; }
+function renderSession(){
+  const s=state.session;
+  document.querySelector('[data-nav="charge"]').classList.toggle("charging",!!s);
+  if(!s) return;
+  const bf=$("battery-fill"); if(bf) bf.style.width=Math.max(12,s.pct)+"%";
+  const pb=$("charge-progress-bar"); if(pb) pb.style.width=s.pct+"%";
+  if(bf) bf.innerHTML=ICONS.bolt;
+  $("charge-pct").textContent=Math.floor(s.pct)+"%";
+  $("charge-left").textContent=s.pct>=100?"Fully charged":timeLeftText();
+  $("stat-energy").textContent=s.energyKwh.toFixed(1).replace(/\.0$/,"")+" kWh";
+  $("stat-cost").textContent=fmtRs(sessionCost());
+  $("stat-rate").textContent="Cost · ₹"+state.settings.priceKwh+"/kWh";
+  $("stat-power").textContent=Math.round(s.currentKw||s.power)+" kW";
+  $("stat-time").textContent=s.elapsedMin+" min";
+  $("charge-station-name").textContent=s.stationName;
+  $("charge-plug").textContent=s.plug;
+  $("charge-id").textContent=s.chargerId;
+  const heart=$("charge-heart");
+  heart.classList.toggle("fav",isFav(s.stationId));
+  heart.innerHTML=`<span class="icon">${isFav(s.stationId)?ICONS.heartFill:ICONS.heart}</span>`;
+}
+function completeCharging(auto){
+  const s=state.session; if(!s){ go("charge"); return; }
+  clearInterval(state.tickTimer);
+  const cost=Math.max(1,Math.round(sessionCost()));
+  state.wallet.balance-=cost;
+  state.wallet.tx.unshift({id:"tx"+Date.now(),type:"charge",title:"Charging · "+s.stationName,
+    sub:"Today, "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+" · "+s.energyKwh.toFixed(1)+" kWh",
+    amount:-cost});
+  store.set("wallet",state.wallet);
+  state.session=null;
+  renderWallet(); renderCard();
+  document.querySelector('[data-nav="charge"]').classList.remove("charging");
+  toast((auto?"Fully charged. ":"Charging complete. ")+fmtRs(cost)+" paid from wallet. Balance "+fmtRs(state.wallet.balance)+".");
+  go("history");
+}
+
+/* ---------- wallet / history ---------- */
+function renderWallet(){
+  $("wallet-balance").textContent="₹"+state.wallet.balance.toLocaleString("en-IN");
+  $("tx-list").innerHTML=state.wallet.tx.length?state.wallet.tx.map(t=>`
+    <div class="tx">
+      <span class="tx-ic">${ICONS.bolt}</span>
+      <span class="tx-main"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span>
+      <span class="tx-amt${t.amount>=0?" pos":""}">${t.amount>=0?"+":"-"}₹${Math.abs(t.amount).toLocaleString("en-IN")}</span>
+    </div>`).join("")
+    :`<p style="color:var(--muted);font-size:14px">No transactions yet.</p>`;
+}
+let topupAmount=250;
+document.querySelectorAll("#amount-row .amount-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#amount-row .amount-btn").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); topupAmount=parseInt(b.dataset.amt);
+  });
+});
+function confirmTopup(){
+  state.wallet.balance+=topupAmount;
+  state.wallet.tx.unshift({id:"tx"+Date.now(),type:"topup",title:"Wallet Top-up",
+    sub:"Today, "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}),amount:topupAmount});
+  store.set("wallet",state.wallet);
+  closeSheet("topup-overlay"); renderWallet();
+  toast(fmtRs(topupAmount)+" added. Balance "+fmtRs(state.wallet.balance)+".");
+}
+
+/* ---------- settings ---------- */
+function saveApiKey(){
+  state.settings.apiKey=$("api-key").value.trim(); store.set("settings",state.settings);
+  toast(state.settings.apiKey?"Google Places key saved — reloading…":"Key cleared.");
+  state.stations=[]; refreshStations(true);
+}
+function clearApiKey(){
+  $("api-key").value=""; state.settings.apiKey=""; store.set("settings",state.settings);
+  state.stations=[]; refreshStations(true);
+  toast("Google key removed — using live OpenStreetMap data.");
+}
+function savePrefs(){
+  const price=parseFloat($("price-kwh").value);
+  if(price>0) state.settings.priceKwh=price;
+  state.settings.vehicle=$("vehicle").value.trim();
+  store.set("settings",state.settings); toast("Preferences saved.");
+}
+
+/* ---------- init ---------- */
+$("home-search").addEventListener("input",e=>{
+  state.homeQuery=e.target.value;
+  $("home-search-clear").classList.toggle("show",!!e.target.value);
+  renderHome();
+});
+$("home-search-clear").addEventListener("click",()=>{
+  $("home-search").value=""; state.homeQuery="";
+  $("home-search-clear").classList.remove("show"); renderHome();
+});
+$("search-input").addEventListener("input",e=>{
+  state.query=e.target.value;
+  const vis=visibleStations();
+  if(vis.length) state.selectedId=vis[0].id;
+  renderCard(); renderChips(); renderMap();
+});
+(function xmasFx(){
+  const cols=["#e5484d","#ffd166","#4ade80","#7dd3fc","#ffffff"];
+  const lights=$("xmas-lights");
+  if(lights) lights.innerHTML=Array.from({length:18},(_,i)=>
+    `<i style="background:${cols[i%cols.length]};box-shadow:0 0 9px ${cols[i%cols.length]};animation-delay:${(i%6)*0.18}s"></i>`).join("");
+  const cv=$("snow"); if(!cv) return;
+  const ctx=cv.getContext("2d"); let W,H,flakes=[];
+  function size(){ const r=cv.parentElement.getBoundingClientRect();
+    W=cv.width=r.width*2; H=cv.height=r.height*2;
+    flakes=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,
+      r:1.4+Math.random()*3.4,s:.5+Math.random()*1.4,ph:Math.random()*6.28,sw:.4+Math.random()*.9})); }
+  size(); window.addEventListener("resize",size);
+  (function draw(t){ ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(148,178,205,.75)";
+    flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(t/900+f.ph)*f.sw*.6;
+      if(f.y>H+8){ f.y=-8; f.x=Math.random()*W; }
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.29); ctx.fill(); });
+    requestAnimationFrame(draw); })(0);
+})();
+buildCitySelect();
+$("api-key").value=state.settings.apiKey||"";
+$("price-kwh").value=state.settings.priceKwh;
+$("vehicle").value=state.settings.vehicle||"";
+renderWallet(); renderHome();
+initMap();
+refreshStations(false);
+</script>
+</body>
+</html>
