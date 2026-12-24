@@ -670,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.6.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.6.3-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.4-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -718,10 +718,10 @@ img,svg,canvas{max-width:100%}
 
 <!-- ================= BOTTOM NAV ================= -->
 <nav id="bottom-nav" aria-label="Main">
-  <button class="nav-item on" data-nav="home" onclick="go('home')"><img class="nav-gif" src="assets/icons/home.gif" alt="">Home</button>
-  <button class="nav-item" data-nav="charge" onclick="go('charge')"><img class="nav-gif" src="assets/icons/map.gif" alt="">Map<span class="nav-dot"></span></button>
-  <button class="nav-item" data-nav="history" onclick="go('history')"><img class="nav-gif" src="assets/icons/history.gif" alt="">History</button>
-  <button class="nav-item" data-nav="profile" onclick="go('profile')"><img class="nav-gif" src="assets/icons/profile.gif" alt="">Profile</button>
+  <button class="nav-item on" data-nav="home" onclick="go('home')"><img class="nav-gif" src="assets/icons/home.gif" data-icon-name="home" alt="">Home</button>
+  <button class="nav-item" data-nav="charge" onclick="go('charge')"><img class="nav-gif" src="assets/icons/map.png" data-icon-name="map" alt="">Map<span class="nav-dot"></span></button>
+  <button class="nav-item" data-nav="history" onclick="go('history')"><img class="nav-gif" src="assets/icons/history.png" data-icon-name="history" alt="">History</button>
+  <button class="nav-item" data-nav="profile" onclick="go('profile')"><img class="nav-gif" src="assets/icons/profile.png" data-icon-name="profile" alt="">Profile</button>
 </nav>
 
 <!-- Station detail sheet -->
@@ -752,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.6.3-beta";
+const APP_VERSION="0.6.4-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -872,7 +872,8 @@ function go(screen, fromHistory){
   currentScreen=screen;
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   $("screen-"+screen).classList.add("active");
-  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("on",n.dataset.nav===screen));
+  document.querySelectorAll(".nav-item").forEach(n=>{ const on=n.dataset.nav===screen; n.classList.toggle("on",on);
+    const img=n.querySelector(".nav-gif"); if(img) img.src="assets/icons/"+img.dataset.iconName+(on?".gif":".png"); });
   $("bottom-nav").style.display=(screen==="station")?"none":"flex";
 
   window.scrollTo(0,0);
