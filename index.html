@@ -620,6 +620,12 @@ img,svg,canvas{max-width:100%}
 .home-balance .go{background:#1DD562!important;color:#062b14!important;padding:13px 22px!important;border-radius:999px!important}
 .home-balance{align-items:flex-start!important}.home-balance>span:first-of-type{display:flex;flex-direction:column}.home-balance .lbl{order:-1;margin:0 0 8px!important;font-size:13px;letter-spacing:.4px}.home-balance .go{align-self:flex-end}
 .home-balance .go{background:#1DD562!important;color:#062b14!important}.home-balance .lbl{margin:0 0 8px!important}
+.home-balance{background:#fff!important;color:#111!important;border:1px solid rgba(0,0,0,.06)!important;border-radius:28px!important;min-height:170px!important;align-items:flex-start!important}
+.home-balance::after{content:none!important}
+.home-balance .wallet-lines{display:none!important}
+.home-balance .lbl{color:#8a8a8a!important;text-transform:uppercase;letter-spacing:2px;font-size:12px!important;margin:0 0 14px!important}
+.home-balance .amt{color:#111!important;font-size:44px!important;text-shadow:none!important}
+.home-balance .go{align-self:flex-end;background:#1DD562!important;color:#062b14!important}
 </style>
 </head>
 <body>
@@ -789,7 +795,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.39-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.40-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -888,7 +894,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.39-beta";
+const APP_VERSION="1.0.40-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
