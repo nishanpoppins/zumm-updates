@@ -579,6 +579,7 @@ img,svg,canvas{max-width:100%}
 #screen-profile .home-balance .lbl{color:rgba(255,255,255,.65);letter-spacing:1.6px;text-transform:uppercase;font-size:11px;margin-top:6px}
 #screen-profile .home-balance .go{background:#1DD562;color:#062b14;font-weight:600;border-radius:999px;padding:12px 20px;box-shadow:0 10px 24px rgba(29,213,98,.4)}
 #screen-profile .wallet-lines{opacity:.5}
+.xmas,.xmas img{border:none!important;outline:none!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -747,7 +748,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.19-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.20-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -846,7 +847,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.19-beta";
+const APP_VERSION="1.0.20-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
