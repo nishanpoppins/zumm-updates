@@ -507,6 +507,11 @@ img,svg,canvas{max-width:100%}
 .cat-btn span{display:block;font-size:34px;margin-bottom:8px}
 .ev-row{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid #f0f1f3;font-size:15.5px;background:#fff}
 .ev-row b{font-weight:600}.ev-row span{color:#8a8f98;font-size:13px}
+.rev-row{padding:16px 0;border-bottom:1px solid #f0f1f3}
+.rev-head{display:flex;gap:12px;align-items:center}.rev-av{width:42px;height:42px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-weight:600}
+.rev-stars{color:#f59e0b;letter-spacing:2px}
+.star-pick{font-size:34px;color:#d8dbe0;background:none;padding:2px}.star-pick.on{color:#f59e0b}
+.rev-lock{background:#f6f7f8;border-radius:16px;padding:18px;color:#6b7280;font-size:14px;line-height:1.5;margin:18px 0}
 </style>
 </head>
 <body>
@@ -675,7 +680,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -732,6 +737,7 @@ img,svg,canvas{max-width:100%}
   <p class="ob-sub" id="av-sub">What type of vehicle do you drive?</p>
   <div id="av-body"></div>
 </div>
+<div id="reviews" style="position:fixed;inset:0;background:#fff;z-index:2300;display:none;flex-direction:column;padding:calc(24px + var(--safe-t)) 24px calc(28px + var(--safe-b));overflow:auto"></div>
 <nav id="bottom-nav" aria-label="Main">
   <button class="nav-item on" data-nav="home" onclick="go('home')"><img class="nav-gif" src="assets/icons/home.gif" data-icon-name="home" alt="">Home</button>
   <button class="nav-item" data-nav="charge" onclick="go('charge')"><img class="nav-gif" src="assets/icons/map.png" data-icon-name="map" alt="">Map<span class="nav-dot"></span></button>
@@ -767,7 +773,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.4-beta";
+const APP_VERSION="1.0.5-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1237,7 +1243,7 @@ function openStation(id){
       <h2 class="st-title">${esc(s.name)}</h2>
       <div class="st-sub"><span id="st-address">${esc(s.postalAddress||s.address||state.area.label)}</span><br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
       <div class="st-stats">
-        <div><b>${dispRating}</b><span>★★★★★</span></div>
+        <div onclick="openReviews('${s.id}')" style="cursor:pointer"><b>${dispRating}</b><span>★★★★★</span></div>
         <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
@@ -1262,8 +1268,8 @@ function openStation(id){
       <div class="fav-card">
         <div class="fav-badge"><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg><span>Driver<br>favourite</span><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8" style="transform:scaleX(-1)"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg></div>
         <div class="fav-txt">One of the most loved stations on Zumm, according to drivers</div>
-        <div class="fav-rate"><b>${dispRating}</b><span>★★★★★</span></div>
-        <div class="fav-rev"><b>6</b><span>Reviews</span></div>
+        <div class="fav-rate" onclick="openReviews('${s.id}')" style="cursor:pointer"><b>${dispRating}</b><span>★★★★★</span></div>
+        <div class="fav-rev" onclick="openReviews('${s.id}')" style="cursor:pointer"><b>6</b><span>Reviews</span></div>
       </div>
       <div class="demo-note" style="margin-top:18px">Charging is simulated in this beta — not connected to a real charger yet.</div>
     </div>
@@ -1436,6 +1442,7 @@ function completeCharging(auto){
     sub:"Today, "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+" · "+s.energyKwh.toFixed(1)+" kWh",
     amount:-cost});
   store.set("wallet",state.wallet);
+  const cc=store.get("chargeCounts",{})||{}; const cid=s.stationId||s.id||s.stationName; cc[cid]=(cc[cid]||0)+1; store.set("chargeCounts",cc);
   state.session=null;
   renderWallet(); renderCard();
   document.querySelector('[data-nav="charge"]').classList.remove("charging");
@@ -1560,6 +1567,30 @@ function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i
 function logout(){ store.set("loggedIn",false); obStep=0; $("ob-form").innerHTML=""; $("ob-skip").style.display=""; $("ob-dots").style.display="";
   $("ob-btn").onclick=obNext; obRender(); $("onboard").classList.add("show"); }
 obShow();
+
+/* reviews: add only after charging 2+ times at station */
+const SEED_REVIEWS=[{n:"Arun K",r:5,t:"Fast charging, clean place. Connector worked first try.",d:"2 days ago"},{n:"Priya M",r:4,t:"Good speed. Parking is a bit tight in evening.",d:"1 week ago"},{n:"Rahul S",r:5,t:"My regular stop. Always available when I come.",d:"2 weeks ago"},{n:"Divya N",r:4,t:"Nice station, nearby tea shop is a plus.",d:"3 weeks ago"},{n:"Manoj T",r:5,t:"Charged my Nexon EV quickly, no waiting.",d:"1 month ago"},{n:"Sneha R",r:4,t:"Easy to find, staff was helpful.",d:"1 month ago"}];
+let revStation=null, revStars=5;
+function chargeCount(id){ return (store.get("chargeCounts",{})||{})[id]||0; }
+function openReviews(id){ revStation=state.stations.find(x=>x.id===id)||selectedStation(); haptic();
+  const mine=(store.get("myReviews",{})||{})[revStation.id]||[];
+  const all=[...mine,...SEED_REVIEWS]; const cnt=chargeCount(revStation.id); const can=cnt>=2;
+  $("reviews").innerHTML='<button class="ob-skip" onclick="closeReviews()" style="align-self:flex-start;padding:0 0 14px">‹ Back</button>'
+   +'<h2 class="ob-title">Reviews</h2><p class="ob-sub">'+esc(revStation.name)+' · '+(revStation.rating||4.5)+' ★ · '+all.length+' reviews</p>'
+   +(can?'<div><div style="font-weight:600;margin-bottom:4px">Your review</div><div id="star-pick">'
+     +[1,2,3,4,5].map(i=>'<button class="star-pick'+(i<=revStars?" on":"")+'" onclick="pickStars('+i+')">★</button>').join("")
+     +'</div><textarea class="ob-input" id="rev-text" rows="3" placeholder="How was charging here?"></textarea>'
+     +'<button class="ob-btn" onclick="submitReview()">Post review</button></div>'
+    :'<div class="rev-lock">🔒 You can add a review after charging at this station at least <b>2 times</b>.<br>You have charged here <b>'+cnt+' time'+(cnt===1?"":"s")+'</b> so far.</div>')
+   +all.map(r=>'<div class="rev-row"><div class="rev-head"><div class="rev-av">'+esc(r.n[0])+'</div><div><b>'+esc(r.n)+'</b><div style="color:#8a8f98;font-size:12.5px">'+esc(r.d)+'</div></div></div>'
+     +'<div class="rev-stars" style="margin:10px 0 6px">'+"★".repeat(r.r)+"☆".repeat(5-r.r)+'</div><div style="color:#374151;line-height:1.55">'+esc(r.t)+'</div></div>').join("");
+  $("reviews").style.display="flex"; }
+function pickStars(i){ revStars=i; document.querySelectorAll(".star-pick").forEach((b,j)=>b.classList.toggle("on",j<i)); }
+function submitReview(){ const t=$("rev-text").value.trim(); if(!t){toast("Write something first");return;}
+  const all=store.get("myReviews",{})||{}; (all[revStation.id]=all[revStation.id]||[]).unshift({n:"Nishan KV",r:revStars,t,d:"Just now"});
+  store.set("myReviews",all); haptic(); toast("Review posted ⭐"); openReviews(revStation.id); }
+function closeReviews(){ $("reviews").style.display="none"; }
+
 
 /* add vehicle: category -> brand/model */
 const EV_CATALOG={
