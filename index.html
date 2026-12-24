@@ -585,9 +585,6 @@ img,svg,canvas{max-width:100%}
   <div class="page">
     <h1>History</h1>
     <div class="sub">Wallet and charging sessions</div>
-      <div class="lbl">Available Balance</div>
-      <button class="plus" onclick="openSheet('topup-overlay')" aria-label="Top up"><span class="icon" data-icon="plus"></span></button>
-    </div>
     <div class="filter-row" id="tx-filters" style="margin-top:18px">
       <button class="fchip on" onclick="setTxFilter('all',this)">All</button>
       <button class="fchip" onclick="setTxFilter('topup',this)">Wallet top-up</button>
@@ -673,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -685,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.0-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.1-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -755,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.0-beta";
+const APP_VERSION="0.7.1-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
