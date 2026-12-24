@@ -1223,6 +1223,15 @@ img,svg,canvas{max-width:100%}
 .done-check{width:84px;height:84px;border-radius:50%;background:#e9fbeF;background:#e9fbef;color:#16a34a;display:grid;place-items:center;font-size:42px;margin:0 auto 20px;animation:boltPop .6s cubic-bezier(.2,.9,.3,1.5) both}
 .done-card{background:#fff;border:1.5px solid #eceef0;border-radius:24px;padding:24px;text-align:center;margin:22px 0}
 .done-card .big{font-size:56px}.done-card b{font-size:20px;display:block;margin:10px 0 6px}
+/* add vehicle: black 5% surfaces, only next button black */
+.av-hero,.av-hero.white{background:rgba(0,0,0,.05);color:#111214;border:none}
+.av-hero small,.av-hero.white small{color:#8a8f98}
+.av-tile.sel{background:rgba(0,0,0,.05);color:#111214;border-color:rgba(0,0,0,.08)}
+.av-tile .av-ic{background:rgba(0,0,0,.05);color:#111214}
+.av-tile.sel .av-ic{background:#1DD562;color:#062b14}
+.av-chip.sel{background:rgba(0,0,0,.05);color:#111214;border-color:rgba(0,0,0,.08)}
+.av-card.sel{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
+.done-card{background:rgba(0,0,0,.05);border:none}
 </style>
 </head>
 <body>
@@ -1391,7 +1400,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.13-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.14-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1495,7 +1504,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.13-beta";
+const APP_VERSION="1.0.14-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
