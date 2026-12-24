@@ -1,44 +1,364 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zumm Console — Super Admin</title>
-<style>*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}body{margin:0;background:#dfe3e1;color:#111}.shell{margin:18px;background:#f4f4f2;border-radius:28px;min-height:calc(100vh - 36px);display:flex;overflow:hidden}aside{width:225px;background:#fff;border-radius:22px;margin:10px;padding:22px;display:flex;flex-direction:column}aside img{width:125px}nav{margin-top:26px;flex:1}nav a{display:block;padding:10px 12px;border-radius:10px;color:#333;text-decoration:none;cursor:pointer}nav a.on{background:#f1f1f1}main{flex:1;padding:30px;min-width:0}h1{font-size:30px;font-weight:600;margin:4px 0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{background:#fff;border-radius:20px;padding:20px}.card small{color:#888}.num{font-size:32px;margin:8px 0}.pill{background:#dcffe8;color:#087a35;border-radius:99px;padding:3px 9px;font-size:12px;float:right}.page{display:none}.page.on{display:block}table{width:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}td,th{padding:13px 16px;border-bottom:1px solid #f0f0f0;text-align:left;font-weight:400}input,select{padding:12px;border:1px solid #e4e4e4;border-radius:12px;width:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;background:#fff}button{background:#111;color:#fff;border:0;padding:12px 18px;border-radius:12px;cursor:pointer}.green{background:#1DD562;color:#062b18}.dark{background:#111;color:#fff}.dark .card{background:#1c1c1c;color:#fff}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
-/* login */
-#login{position:fixed;inset:0;background:linear-gradient(135deg,#eaf7ff,#ffeef2);z-index:99;padding:22px}#login .box{background:#fff;border-radius:28px;height:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;display:flex;overflow:hidden}.lleft{flex:1;padding:34px;position:relative}.lleft img{width:130px}.formwrap{max-width:430px;margin:9vh auto}.badge{width:54px;height:54px;background:#1DD562;border-radius:15px;display:grid;place-items:center;font-size:26px;margin:auto}.lright{flex:1;background:linear-gradient(180deg,#dff3ff,#eafff1);border-radius:24px;margin:14px;padding:38px;text-align:center;position:relative;overflow:hidden}.orbit{width:360px;height:360px;border:1px solid #fff;border-radius:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;margin:55px auto;position:relative}.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #fff;border-radius:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;inset:55px}.orbit:after{inset:110px}.oi{position:absolute;width:52px;height:52px;background:#fff;border-radius:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:2}.centre{position:absolute;left:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;top:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;transform:translate(-50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>,-50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>);width:92px;height:92px;background:#111;color:#1DD562;border-radius:50<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;display:grid;place-items:center;font-size:44px;z-index:2}
-@media(max-width:800px){aside{display:none}.lright{display:none}main{padding:18px}.shell{margin:0;border-radius:0}}
-</style><style>*{font-family:Inter,system-ui!important;font-weight:400!important}h1{letter-spacing:-.5px}.oi svg{width:30px;height:30px;margin:0}.centre svg{width:48px;height:48px;margin:0}.badge svg{width:32px;height:32px;margin:0}.oi{width:64px;height:64px}.centre{width:110px;height:110px}.badge{width:64px;height:64px;border-radius:18px}nav a{font-size:15px;padding:12px 14px;margin:2px 0}nav a:hover{background:#f6f6f6}nav a.on{background:#eafff1;color:#087a35}.card{box-shadow:0 1px 2px rgba(0,0,0,.03);border:1px solid #f0f0ee}input{padding:15px 16px;border-radius:14px;font-size:15px}button{padding:15px;border-radius:14px;font-size:15px}.lleft img{width:150px}aside img{width:140px}.orbit{width:430px;height:430px}.num{letter-spacing:-1px}</style></head><body>
-<div id="login"><div class="box"><div class="lleft"><img src="zumm-logo.svg"><div class="formwrap"><div class="badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#1DD562" stroke="#1DD562"/></svg></div><h1 style="text-align:center">Login to your account!</h1><p style="text-align:center;color:#777">Super Admin · enter your user ID and password</p>
-<label>User ID</label><input id="uid" placeholder="nishan" style="margin:7px 0 16px"><label>Password</label><input id="pwd" type="password" placeholder="••••••••" style="margin:7px 0 12px">
-<div style="display:flex;justify-content:space-between"><label><input type="checkbox" checked style="width:auto"> Remember me</label><a href="#" style="color:#087a35">Forgot Password?</a></div>
-<button class="green" style="width:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>;margin:20px 0" onclick="doLogin()">Login</button><p id="err" style="color:#e11;text-align:center"></p>
-</div></div>
-<div class="lright"><h1>Charge Better <span style="color:#087a35">Everywhere</span></h1><div class="orbit"><div class="centre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#1DD562" stroke="#1DD562"/></svg></div><div class="oi" style="left:150px;top:-20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M5 16l2-7h10l2 7M5 16h14M5 16v4M19 16v4"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg></div><div class="oi" style="left:-15px;top:120px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h7l3-8h3"/></svg></div><div class="oi" style="right:-15px;top:130px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg></div><div class="oi" style="left:45px;bottom:25px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></div><div class="oi" style="right:45px;bottom:25px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></div><div class="oi" style="left:155px;bottom:-20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3"/></svg></div></div>
-<p>Manage <b>stations, banners, revenue and users</b> for a smooth charging experience anywhere.</p><p>● ○ ○</p></div></div></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zumm Console — Super Admin</title><link rel="icon" href="zumm-logo.svg">
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:400}
+body{margin:0;background:#dde2df;color:#111}
+button{cursor:pointer}input,select,textarea{font:inherit}
+.shell{margin:16px;background:#f4f4f2;border-radius:28px;min-height:calc(100vh - 32px);display:flex;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.08)}
+aside{width:232px;flex:0 0 232px;background:#fff;border-radius:22px;margin:10px;padding:24px 18px;display:flex;flex-direction:column}
+aside img.logo{width:138px}.role{color:#888;font-size:13px;margin:10px 4px 0}
+nav{margin-top:24px;flex:1}nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;color:#333;text-decoration:none;cursor:pointer;font-size:15px;margin:2px 0}
+nav a:hover{background:#f6f6f6}nav a.on{background:#eafff1;color:#067a34}
+nav a svg,.ic{width:19px;height:19px;flex:0 0 19px}
+.sidefoot{color:#999;font-size:13px;line-height:2}.sidefoot a{color:#555;cursor:pointer;text-decoration:none}
+main{flex:1;padding:28px 30px 90px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;letter-spacing:-.6px;margin:4px 0 6px}.sub{color:#888;margin:0 0 20px;font-size:14px}
+.pillbtn{background:#fff;border:1px solid #eee;border-radius:99px;padding:9px 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #f0f0ee;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card small{color:#888;font-size:13px}.num{font-size:33px;letter-spacing:-1px;margin:9px 0 5px}
+.pill{background:#dcffe8;color:#067a34;border-radius:99px;padding:3px 9px;font-size:12px;float:right}
+.pill.grey{background:#f1f1f1;color:#777}.pill.red{background:#ffe3e3;color:#c0392b}
+.tag{display:inline-block;background:#fff3d6;color:#8a6d00;border-radius:6px;padding:2px 7px;font-size:11px;letter-spacing:.6px}
+.tag.live{background:#dcffe8;color:#067a34}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:180px}
+input,select,textarea{padding:13px 15px;border:1px solid #e5e5e5;border-radius:13px;background:#fff;width:100%;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid #1DD562;border-color:transparent}
+.btn{background:#111;color:#fff;border:0;padding:13px 19px;border-radius:13px;font-size:15px}
+.btn.green{background:#1DD562;color:#062b18}.btn.ghost{background:#fff;color:#111;border:1px solid #e5e5e5}
+.btn.small{padding:8px 13px;font-size:13px;border-radius:10px}.btn.danger{background:#fff;color:#c0392b;border:1px solid #f3caca}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #f0f0ee;border-radius:18px;overflow:hidden}
+th,td{padding:13px 16px;border-bottom:1px solid #f3f3f3;text-align:left;font-size:14.5px;vertical-align:middle}
+th{color:#888;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}.rowbtns{white-space:nowrap}.rowbtns button{margin-left:6px}
+.empty{background:#fff;border:1px dashed #ddd;border-radius:20px;padding:44px 20px;text-align:center;color:#888}
+.dark{background:#111;color:#fff;border-color:#111}.dark small{color:#aaa}
+.bar{height:10px;border-radius:99px;background:#1DD562}.barwrap{background:#f1f1f1;border-radius:99px;overflow:hidden}
+.seg{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:14px 0}
+.legend{display:flex;justify-content:space-between;font-size:13.5px;color:#666;padding:5px 0}
+.modal{position:fixed;inset:0;background:rgba(20,25,22,.45);display:none;place-items:center;z-index:60;padding:16px}
+.modal.open{display:grid}.sheet{background:#fff;border-radius:24px;padding:26px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 16px;font-size:21px;letter-spacing:-.4px}
+.frow{margin-bottom:12px}.frow label{display:block;font-size:13px;color:#888;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:13px 22px;border-radius:99px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.note{background:#eafff1;border:1px solid #c8f5d8;border-radius:16px;padding:15px 18px;font-size:14px;color:#14532d;margin:14px 0;line-height:1.55}
+pre{background:#111;color:#b8f5cd;border-radius:16px;padding:16px;overflow:auto;font-size:12.5px;max-height:260px}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#e8f6ff,#ffeef2);z-index:99;padding:20px}
+#login .box{background:#fff;border-radius:28px;height:100%;display:flex;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.10)}
+.lleft{flex:1;padding:34px;overflow:auto}.lleft img.logo{width:150px}
+.formwrap{max-width:430px;margin:7vh auto 0}
+.badge{width:64px;height:64px;background:#1DD562;border-radius:18px;display:grid;place-items:center;margin:0 auto}
+.badge svg{width:34px;height:34px}
+.lright{flex:1;background:linear-gradient(180deg,#dff3ff,#eafff1);border-radius:24px;margin:14px;padding:40px 30px;text-align:center;position:relative;overflow:hidden}
+.lright h1{font-size:34px}.lright .accent{color:#067a34}
+.orbit{width:430px;height:430px;max-width:88%;aspect-ratio:1;border:1px solid rgba(255,255,255,.9);border-radius:50%;margin:48px auto 34px;position:relative}
+.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.9);border-radius:50%;inset:16%}
+.orbit:after{inset:32%}
+.oi{position:absolute;width:66px;height:66px;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.09);z-index:2;color:#111}
+.oi svg{width:31px;height:31px}
+.centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:112px;height:112px;background:#111;border-radius:50%;display:grid;place-items:center;z-index:2}
+.centre svg{width:52px;height:52px}
+.dots{letter-spacing:8px;font-size:13px}
+.bottomnav{display:none}
+@media(max-width:860px){
+ aside{display:none}.shell{margin:0;border-radius:0;min-height:100vh}main{padding:20px 16px 110px}
+ .lright{display:none}#login{padding:0}#login .box{border-radius:0}.formwrap{margin-top:5vh}
+ .bottomnav{display:flex;position:fixed;left:12px;right:12px;bottom:12px;background:#111;border-radius:22px;padding:9px 6px;z-index:50;justify-content:space-around}
+ .bottomnav a{color:#bbb;text-decoration:none;font-size:10.5px;text-align:center;cursor:pointer;padding:4px 2px}
+ .bottomnav a svg{width:21px;height:21px;display:block;margin:0 auto 3px}
+ .bottomnav a.on{color:#1DD562}
+ th:nth-child(n+5),td:nth-child(n+5){display:none}
+}
+</style></head><body>
 
-<div class="shell"><aside><img src="zumm-logo.svg"><p style="color:#888"> Super Admin</p><nav id="nav"></nav><a onclick="logout()" style="cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg> Logout</a><p style="color:#999;font-size:12px">Help & Support<br>Settings</p></aside>
-<main id="main"></main></div>
+<div id="login"><div class="box">
+ <div class="lleft"><img class="logo" src="zumm-logo.svg" alt="zumm">
+  <div class="formwrap">
+   <div class="badge" id="badgeIc"></div>
+   <h1 style="text-align:center;margin-top:18px">Login to your account!</h1>
+   <p style="text-align:center;color:#888">Super Admin · enter your user ID and password</p>
+   <div class="frow"><label>User ID</label><input id="uid" placeholder="nishan" autocomplete="username"></div>
+   <div class="frow"><label>Password</label>
+    <div style="position:relative"><input id="pwd" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button type="button" onclick="pwd.type=pwd.type==='password'?'text':'password'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#888;font-size:13px">Show</button></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:14.5px">
+    <label><input type="checkbox" checked style="width:auto"> Remember me</label>
+    <a href="#" onclick="toast('Sample login — User ID nishan, password zumm@123');return false" style="color:#067a34">Forgot Password?</a></div>
+   <button class="btn green" style="width:100%;margin:20px 0 8px" onclick="doLogin()">Login</button>
+   <p id="err" style="color:#d33;text-align:center;min-height:20px"></p>
+   <p style="text-align:center;color:#aaa;font-size:13px">Sample / testing login</p>
+  </div></div>
+ <div class="lright">
+  <h1>Charge Better <span class="accent">Everywhere</span></h1>
+  <div class="orbit" id="orbit"></div>
+  <p style="font-size:16.5px;line-height:1.6">Manage <b>stations, banners, revenue and users</b> for a smooth charging experience anywhere.</p>
+  <p class="dots">● ○ ○</p>
+ </div>
+</div></div>
+
+<div class="shell">
+ <aside><img class="logo" src="zumm-logo.svg" alt="zumm">
+  <p class="role">Super Admin · Nishan</p>
+  <nav id="nav"></nav>
+  <div class="sidefoot"><a onclick="go('settings')">Help &amp; Support</a><br><a onclick="go('settings')">Settings</a><br><a onclick="logout()">Logout</a></div>
+ </aside>
+ <main id="main"></main>
+</div>
+<div class="bottomnav" id="bottomnav"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
 <script>
-const pages=[["home","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M3 11l9-8 9 8v10H14v-6H10v6H3z"/></svg> Home"],["stations","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#1DD562" stroke="#1DD562"/></svg> Stations"],["banners","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg> Banners"],["revenue","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg> Revenue"],["users","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 5-6 8-6s7 2 8 6"/></svg> Users"],["vehicles","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M5 16l2-7h10l2 7M5 16h14M5 16v4M19 16v4"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg> Vehicles"],["coupons","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg> Coupons"],["reviews","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg> Reviews"],["settings","<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Settings"]];
-nav.innerHTML=pages.map(p=>`<a data-p="${p[0]}" onclick="go('${p[0]}')">${p[1]}</a>`).join('');
-let stations=[],banners=[],ver='—';
-function doLogin(){if(uid.value.trim()==='nishan'&&pwd.value==='zumm@123'){sessionStorage.zummAdmin=1;login.style.display='none'}else err.textContent='Wrong User ID or password'}
+"use strict";
+const P={
+home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#1DD562" stroke="#1DD562"/>',
+banner:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.4"/>',
+rupee:'<path d="M6 3h12M6 8h12M9.5 13c5.5 0 5.5-5 0-5H6m3.5 5L6 21l7-8"/>',
+users:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+car:'<path d="M5 16l2-7h10l2 7M4 16h16v4h-2.5M4 20h2.5"/><circle cx="8" cy="18" r="1.7"/><circle cx="16" cy="18" r="1.7"/>',
+scooter:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h6l3-8h3M9 10h4"/>',
+plug:'<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+battery:'<rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3M14 11v3"/>',
+coupon:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v2M13 11v2M13 16v2"/>',
+star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.3 1.1 6.1L12 17.2 6.4 20.1 7.5 14 3 9.7l6.2-.9z"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'};
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';
+badgeIc.innerHTML=ic('bolt');
+orbit.innerHTML='<div class="centre">'+ic('bolt')+'</div>'+
+ [['car','left:50%;top:-33px;transform:translateX(-50%)'],['scooter','left:-33px;top:34%'],
+  ['plug','right:-33px;top:34%'],['map','left:9%;bottom:4%'],['card','right:9%;bottom:4%'],
+  ['battery','left:50%;bottom:-33px;transform:translateX(-50%)']]
+ .map(x=>'<div class="oi" style="'+x[1]+'">'+ic(x[0])+'</div>').join('');
+
+const SEED={
+ stations:[
+  {id:'demo-ola',name:'Ola Hypercharger',city:'Thrissur',address:'SH69, Chembukkavu, Thrissur 680022',lat:10.53,lng:76.21,connectors:2,available:2,maxKw:60,types:'Type 2',price:18,operator:'OLA Electric',active:true,demo:true},
+  {id:'demo-zeon',name:'Zeon Charging Station',city:'Thrissur',address:'Thrissur, Kerala',lat:10.55,lng:76.23,connectors:4,available:3,maxKw:120,types:'CCS2, Type 2',price:18,operator:'Zeon',active:true,demo:true},
+  {id:'demo-kseb',name:'KSEB Charging Station',city:'Thrissur',address:'Thrissur, Kerala',lat:10.50,lng:76.20,connectors:2,available:1,maxKw:50,types:'CCS2',price:18,operator:'KSEB',active:true,demo:true}],
+ banners:[{id:'demo-xmas',title:'Merry Christmas',subtitle:'Charge. Zumm. Go.',image:'',active:true,demo:true}],
+ users:[{id:'u-nishan',name:'Nishan KV',city:'Thrissur',vehicle:'River Indie',wallet:250,spent:222,sessions:2,active:true,demo:true}],
+ vehicles:[
+  {id:'v-river',owner:'Nishan KV',name:'River Indie',type:'Scooter',reg:'',connector:'Type 2',primary:true,demo:true},
+  {id:'v-ola',owner:'Nishan KV',name:'Ola S1 Pro',type:'Scooter',reg:'KL71F1164',connector:'Type 2',primary:false,demo:true}],
+ coupons:[{id:'c-zumm50',code:'ZUMM50',bonus:50,redeemed:0,active:true,demo:true}],
+ reviews:[{id:'r-1',station:'Ola Hypercharger',user:'Nishan KV',stars:5,text:'Fast and easy to use.',demo:true}],
+ transactions:[
+  {id:'t-1',user:'Nishan KV',type:'Charging',station:'Ola Hypercharger',kwh:6.9,amount:-124,date:'2026-12-24'},
+  {id:'t-2',user:'Nishan KV',type:'Top-up',station:'',kwh:0,amount:500,date:'2026-12-24'},
+  {id:'t-3',user:'Nishan KV',type:'Charging',station:'Zeon Charging Station',kwh:5.4,amount:-98,date:'2026-12-25'}]};
+let DB;
+try{DB=JSON.parse(localStorage.getItem('zummConsoleDB'))||null}catch(e){DB=null}
+if(!DB||!DB.stations){DB=JSON.parse(JSON.stringify(SEED));save()}
+function save(){try{localStorage.setItem('zummConsoleDB',JSON.stringify(DB))}catch(e){}}
+let feedVersion='—',feedStations=[],feedBanners=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+function doLogin(){
+ if(uid.value.trim()==='nishan'&&pwd.value==='zumm@123'){sessionStorage.zummAdmin='1';login.style.display='none';toast('Welcome back, Nishan')}
+ else err.textContent='Wrong User ID or password';}
+pwd.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 function logout(){sessionStorage.removeItem('zummAdmin');location.reload()}
 if(sessionStorage.zummAdmin)login.style.display='none';
-const kpi=(t,v,d)=>`<div class="card"><small>${t}</small><span class="pill">${d}</span><div class="num">${v}</div><small>Up this week</small></div>`;
-function go(p){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));render(p)}
-function render(p){
- if(p==='home')main.innerHTML=`<h1>General metrics</h1><div class="grid">${kpi('Revenue','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>222','+38<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}${kpi('Sessions','2','+11<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}${kpi('Users','1','+7<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}${kpi('App version','v'+ver,'LIVE')}</div>
- <div class="card" style="margin-top:14px"><small>Charging & Top-ups</small><span style="float:right">● Total <b style="font-size:28px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>722</b> <span class="pill">+7<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span></span><p style="color:#777">Charging up, refunds down.</p><svg viewBox="0 0 600 180" style="width:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>"><polyline fill="none" stroke="#ccc" stroke-width="3" points="0,150 90,135 180,145 270,110 360,120 450,85 600,95"/><polyline fill="none" stroke="#1DD562" stroke-width="4" points="0,130 90,105 180,118 270,75 360,88 450,45 600,28"/></svg></div>
- <div class="grid" style="margin-top:14px"><div class="card"><small>Sessions gauge</small><svg viewBox="0 0 200 110" style="width:100<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#eee" stroke-width="14"/><path d="M20 100 A80 80 0 0 1 155 38" fill="none" stroke="#1DD562" stroke-width="14"/></svg><div class="num" style="text-align:center">2</div></div>
- <div class="card dark"><small>Conversion</small><div class="num">4<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div><p>Opens → Station → Start → Paid</p><div style="display:flex;gap:4px;align-items:end;height:90px">${[90,82,75,60,45,38,25,18,12].map((h,i)=>`<div style="flex:1;height:${h}px;background:${i<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>3?'#444':'#1DD562'};border-radius:6px"></div>`).join('')}</div></div>
- <div class="card"><small>Revenue by city</small><p>Thrissur <b style="float:right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>222</b></p><p>Kozhikode <b style="float:right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>0</b></p><p>Kochi <b style="float:right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>0</b></p></div></div>`;
- if(p==='stations')main.innerHTML=`<h1>Stations</h1><table><tr><th>Name</th><th>City</th><th>Connectors</th><th>Power</th><th>Status</th></tr>${stations.map(s=>`<tr><td>${s.name}</td><td>${s.city||''}</td><td>${s.connectors||''}</td><td>${s.maxKw||''} kW</td><td>Live</td></tr>`).join('')||'<tr><td colspan="5">No console stations — live OpenStreetMap stations show in app. Add below.</td></tr>'}</table><h2>Add station</h2><div class="form"><input id="n" placeholder="Name"><input id="city" placeholder="City"><input id="addr" placeholder="Address"><input id="lat" placeholder="Lat"><input id="lng" placeholder="Lng"><input id="kw" placeholder="kW" type="number"></div><button class="green" onclick="addStation()">Add station</button><pre id="out"></pre>`;
- if(p==='banners')main.innerHTML=`<h1>Banners</h1>${banners.map(b=>`<div class="card" style="margin:10px 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 2l6 8h-4l5 7H5l5-7H6zM12 17v5"/></svg> <b>${b.title||'Banner'}</b> · ${b.active===false?'Off':'Active'}</div>`).join('')||'No banners'}`;
- if(p==='revenue')main.innerHTML=`<h1>Revenue</h1><div class="grid">${kpi('Charging revenue','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>222','+38<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}${kpi('Top-ups','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>500','+11<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}${kpi('Wallet liability','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>250','')}${kpi('kWh sold','12.3','+7<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>')}</div><h2>All transactions</h2><table><tr><th>User</th><th>Type</th><th>Amount</th></tr><tr><td>Nishan</td><td>Charging</td><td>-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>124</td></tr><tr><td>Nishan</td><td>Top-up</td><td>+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>500</td></tr><tr><td>Nishan</td><td>Charging</td><td>-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>98</td></tr></table>`;
- if(p==='users')main.innerHTML=`<h1>Users</h1><table><tr><th>User</th><th>Vehicle</th><th>Wallet</th><th>Spent</th></tr><tr><td>Nishan KV </td><td>River Indie</td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>250</td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>222</td></tr></table>`;
- if(p==='vehicles')main.innerHTML=`<h1>Vehicles</h1><div class="grid"><div class="card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h7l3-8h3"/></svg><div class="num">River Indie</div>Primary · Type 2</div><div class="card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h7l3-8h3"/></svg><div class="num">Ola S1 Pro</div>KL71F1164</div></div>`;
- if(p==='coupons')main.innerHTML=`<h1>Coupons</h1><div class="card"><b>ZUMM50</b> · <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>50 bonus · Active</div>`;
- if(p==='reviews')main.innerHTML=`<h1>Reviews</h1><div class="card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M12 3l3 6 6 1-4.5 4L18 21l-6-3-6 3 1.5-7L3 10l6-1z"/></svg> 4.5 · Driver favourite stations</div>`;
- if(p==='settings')main.innerHTML=`<h1>Settings</h1><div class="card"><p>App v${ver}</p><p><a href="pwa.html">Open PWA</a> · <a href="https://github.com/nishanpoppins/zumm-updates">GitHub repo</a></p><p>Login: nishan / zumm@123 (sample)</p></div>`;
+
+const PAGES=[['home','Home','home'],['stations','Stations','bolt'],['banners','Banners','banner'],
+ ['revenue','Revenue','rupee'],['users','Users','users'],['vehicles','Vehicles','car'],
+ ['coupons','Coupons','coupon'],['reviews','Reviews','star'],['settings','Settings','gear']];
+nav.innerHTML=PAGES.map(p=>'<a data-p="'+p[0]+'" onclick="go(\''+p[0]+'\')">'+ic(p[2])+p[1]+'</a>').join('');
+bottomnav.innerHTML=PAGES.filter(p=>['home','stations','revenue','users','settings'].includes(p[0]))
+ .map(p=>'<a data-p="'+p[0]+'" onclick="go(\''+p[0]+'\')">'+ic(p[2])+p[1]+'</a>').join('');
+let cur='home',query='';
+function go(p){cur=p;query='';
+ document.querySelectorAll('[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+ render();window.scrollTo(0,0)}
+function head(t,s,extra){return '<div class="topbar"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div><div>'+(extra||'')+'</div></div>'}
+function searchBar(ph,addLabel,addFn){
+ return '<div class="toolbar"><input type="search" placeholder="'+ph+'" value="'+esc(query)+'" oninput="query=this.value;render(true)">'+
+ (addLabel?'<button class="btn green" onclick="'+addFn+'">+ '+addLabel+'</button>':'')+'</div>'}
+const match=o=>!query||JSON.stringify(o).toLowerCase().includes(query.toLowerCase());
+const demoTag=o=>o&&o.demo?' <span class="tag">DEMO</span>':'';
+
+const SCHEMAS={
+ stations:{title:'Station',fields:[['name','Name','text'],['city','City','text'],['address','Address','text'],['lat','Latitude','number'],['lng','Longitude','number'],['connectors','Connectors','number'],['available','Available','number'],['maxKw','Max kW','number'],['types','Connector types','text'],['price','Price ₹/kWh','number'],['operator','Operator','text'],['active','Active','checkbox']]},
+ banners:{title:'Banner',fields:[['title','Title','text'],['subtitle','Subtitle','text'],['image','Image URL','text'],['active','Active','checkbox']]},
+ users:{title:'User',fields:[['name','Name','text'],['city','City','text'],['vehicle','Vehicle','text'],['wallet','Wallet ₹','number'],['spent','Spent ₹','number'],['sessions','Sessions','number'],['active','Active','checkbox']]},
+ vehicles:{title:'Vehicle',fields:[['owner','Owner','text'],['name','Vehicle name','text'],['type','Type','text'],['reg','Registration','text'],['connector','Connector','text'],['primary','Primary','checkbox']]},
+ coupons:{title:'Coupon',fields:[['code','Code','text'],['bonus','Bonus ₹','number'],['redeemed','Redeemed','number'],['active','Active','checkbox']]},
+ reviews:{title:'Review',fields:[['station','Station','text'],['user','User','text'],['stars','Stars (1-5)','number'],['text','Review','text']]},
+ transactions:{title:'Transaction',fields:[['user','User','text'],['type','Type (Charging/Top-up/Refund)','text'],['station','Station','text'],['kwh','kWh','number'],['amount','Amount ₹ (+/-)','number'],['date','Date','date']]}};
+function openForm(coll,id){
+ const sch=SCHEMAS[coll],item=id?DB[coll].find(x=>x.id===id):{};
+ sheet.innerHTML='<h2>'+(id?'Edit ':'Add ')+sch.title+'</h2>'+sch.fields.map(f=>{
+  const v=item[f[0]]==null?'':item[f[0]];
+  if(f[2]==='checkbox')return '<div class="frow"><label><input type="checkbox" id="f_'+f[0]+'" style="width:auto" '+(id?(v?'checked':''):'checked')+'> '+f[1]+'</label></div>';
+  return '<div class="frow"><label>'+f[1]+'</label><input id="f_'+f[0]+'" type="'+f[2]+'" value="'+esc(v)+'"></div>'}).join('')+
+ '<div style="display:flex;gap:10px;margin-top:18px"><button class="btn green" style="flex:1" onclick="saveForm(\''+coll+'\',\''+(id||'')+'\')">Save</button>'+
+ '<button class="btn ghost" onclick="closeModal()">Cancel</button></div>';
+ modal.classList.add('open')}
+function saveForm(coll,id){
+ const sch=SCHEMAS[coll];let item=id?DB[coll].find(x=>x.id===id):{id:coll.slice(0,2)+'-'+Date.now()};
+ sch.fields.forEach(f=>{const el=document.getElementById('f_'+f[0]);
+  item[f[0]]=f[2]==='checkbox'?el.checked:f[2]==='number'?(parseFloat(el.value)||0):el.value.trim()});
+ if(!id)DB[coll].unshift(item);delete item.demo;save();closeModal();render(true);
+ toast(sch.title+(id?' updated':' added'))}
+function delItem(coll,id){
+ const item=DB[coll].find(x=>x.id===id);
+ if(!confirm('Delete '+((item&&(item.name||item.title||item.code||item.user))||'this item')+'?'))return;
+ DB[coll]=DB[coll].filter(x=>x.id!==id);save();render(true);toast('Deleted')}
+function closeModal(){modal.classList.remove('open')}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+function table(coll,cols,rows){
+ if(!rows.length)return '<div class="empty">Nothing here yet.<br><br><button class="btn green" onclick="openForm(\''+coll+'\')">+ Add '+SCHEMAS[coll].title+'</button></div>';
+ return '<div style="overflow:auto"><table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'<th></th></tr>'+
+ rows.map(r=>'<tr>'+r.cells.map(c=>'<td>'+c+'</td>').join('')+
+ '<td class="rowbtns"><button class="btn ghost small" onclick="openForm(\''+coll+'\',\''+r.id+'\')">Edit</button>'+
+ '<button class="btn danger small" onclick="delItem(\''+coll+'\',\''+r.id+'\')">Delete</button></td></tr>').join('')+'</table></div>'}
+
+function download(name,text,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportJSON(){download('zumm-console-export.json',JSON.stringify(DB,null,2));toast('JSON exported')}
+function exportCSV(coll){
+ const rows=DB[coll];if(!rows.length)return toast('Nothing to export');
+ const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+ const csv=[keys.join(',')].concat(rows.map(r=>keys.map(k=>'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"').join(','))).join('\n');
+ download('zumm-'+coll+'.csv',csv,'text/csv');toast('CSV exported')}
+function publishJSON(kind){
+ const data=kind==='stations'
+  ?DB.stations.filter(s=>s.active!==false).map(s=>({id:s.id,name:s.name,city:s.city,address:s.address,lat:+s.lat,lng:+s.lng,connectors:+s.connectors,available:+s.available,maxKw:+s.maxKw,types:String(s.types||'').split(',').map(x=>x.trim()).filter(Boolean),price:+s.price||18,operator:s.operator,active:true}))
+  :DB.banners.map(b=>({id:b.id,title:b.title,subtitle:b.subtitle,image:b.image,active:b.active!==false}));
+ const text=JSON.stringify(data,null,2);
+ sheet.innerHTML='<h2>Publish '+kind+'.json</h2><div class="note">Copy or download this exact file. Stations/banners added in the Muse Space console auto-sync to the app within ~5 minutes. From this GitHub page, commit the file to the <b>zumm-updates</b> repo to publish.</div><pre>'+esc(text)+'</pre>'+
+ '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="copyText()">Copy JSON</button>'+
+ '<button class="btn" onclick="download(\''+kind+'.json\',window._pub)">Download '+kind+'.json</button>'+
+ '<button class="btn ghost" onclick="closeModal()">Close</button></div>';
+ window._pub=text;modal.classList.add('open')}
+function copyText(){if(navigator.clipboard)navigator.clipboard.writeText(window._pub).then(()=>toast('Copied'));else toast('Copy not available — use Download')}
+
+function kpi(t,v,d){return '<div class="card"><small>'+t+'</small><span class="pill">'+d+'</span><div class="num">'+v+'</div><small>Up this week</small></div>'}
+function render(keepFocus){
+ const main=document.getElementById('main');
+ const charging=DB.transactions.filter(t=>t.type==='Charging');
+ const revenue=Math.abs(charging.reduce((a,t)=>a+(+t.amount||0),0));
+ const topups=DB.transactions.filter(t=>t.type==='Top-up').reduce((a,t)=>a+(+t.amount||0),0);
+ const kwh=charging.reduce((a,t)=>a+(+t.kwh||0),0);
+ const liability=DB.users.reduce((a,u)=>a+(+u.wallet||0),0);
+ if(cur==='home'){
+  const cities={};DB.stations.forEach(s=>cities[s.city]=(cities[s.city]||0)+1);
+  const top=[...DB.stations].sort((a,b)=>(b.available||0)-(a.available||0)).slice(0,4);
+  main.innerHTML=head('General metrics','Super Admin overview · app v'+esc(feedVersion)+' <span class="tag live">LIVE FEED</span> · revenue/users <span class="tag">DEMO</span>',
+   '<button class="pillbtn" onclick="loadFeed(true)">Refresh live data</button>')+
+  '<div class="grid">'+kpi('Revenue',inr(revenue),'+38%')+kpi('Sessions',charging.length,'+11%')+
+   kpi('Users',DB.users.length,'+7%')+kpi('Stations',DB.stations.length,'LIVE')+'</div>'+
+  '<div class="card" style="margin-top:14px"><small>Charging &amp; Top-ups</small>'+
+   '<span style="float:right"><small>Total</small> <b style="font-size:27px">'+inr(revenue+topups)+'</b> <span class="pill">+7%</span></span>'+
+   '<p style="color:#888">Charging revenue up, refunds down.</p>'+
+   '<svg viewBox="0 0 600 180" style="width:100%">'+[30,75,120,165].map(y=>'<line x1="0" y1="'+y+'" x2="600" y2="'+y+'" stroke="#eee" stroke-dasharray="4 5"/>').join('')+
+   '<polyline fill="none" stroke="#c9c9c9" stroke-width="3" points="0,150 90,135 180,145 270,110 360,120 450,85 600,95"/>'+
+   '<polyline fill="none" stroke="#1DD562" stroke-width="4" stroke-linecap="round" points="0,130 90,105 180,118 270,75 360,88 450,45 600,28"/>'+
+   '<circle cx="594" cy="29" r="6" fill="#1DD562"/></svg>'+
+   '<div style="display:flex;justify-content:space-between;color:#aaa;font-size:12.5px"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>'+
+  '<div class="grid" style="margin-top:14px">'+
+   '<div class="card"><small>Sessions</small><svg viewBox="0 0 200 112" style="width:100%"><path d="M20 102 A82 82 0 0 1 180 102" fill="none" stroke="#eee" stroke-width="14" stroke-linecap="round"/><path d="M20 102 A82 82 0 0 1 152 40" fill="none" stroke="#1DD562" stroke-width="14" stroke-linecap="round"/></svg><div class="num" style="text-align:center;margin-top:-38px">'+charging.length+'</div><p style="text-align:center;color:#888;margin:0">Charging sessions · '+kwh.toFixed(1)+' kWh</p></div>'+
+   '<div class="card"><small>Revenue sources</small><div class="seg"><div style="background:#1DD562;width:'+(revenue+topups?Math.round(revenue/(revenue+topups)*100):50)+'%"></div><div style="background:#111;flex:1"></div></div>'+
+    '<div class="legend"><span>Charging</span><b>'+inr(revenue)+'</b></div><div class="legend"><span>Top-ups</span><b>'+inr(topups)+'</b></div>'+
+    '<div class="legend"><span>Wallet liability</span><b>'+inr(liability)+'</b></div></div>'+
+   '<div class="card dark"><small>Conversion</small><span class="pillbtn" style="float:right;background:#222;color:#fff;border-color:#333">Last 7 days</span><div class="num">4%</div><p style="color:#aaa;font-size:13.5px">Opens → Station view → Start → Paid</p>'+
+    '<div style="display:flex;gap:4px;align-items:flex-end;height:92px">'+[92,84,76,62,47,39,26,18,12].map((h,i)=>'<div style="flex:1;height:'+h+'px;background:'+(i%3?'#3a3a3a':'#1DD562')+';border-radius:6px"></div>').join('')+'</div></div>'+
+   '<div class="card"><small>Stations by city</small>'+Object.entries(cities).map(e=>'<div class="legend"><span>'+esc(e[0])+'</span><b>'+e[1]+'</b></div>').join('')+
+    '<small style="display:block;margin-top:14px">Revenue by city</small><div class="legend"><span>Thrissur</span><b>'+inr(revenue)+'</b></div></div>'+
+   '<div class="card"><small>Top stations</small>'+top.map(s=>'<p style="margin:12px 0 5px;font-size:14px">'+esc(s.name)+'</p><div class="barwrap"><div class="bar" style="width:'+Math.min(100,(s.available||0)*30+20)+'%"></div></div>').join('')+'</div>'+
+  '</div>';
+ }
+ if(cur==='stations'){
+  const rows=DB.stations.filter(match).map(s=>({id:s.id,cells:['<b>'+esc(s.name)+'</b>'+demoTag(s),esc(s.city),esc(s.address),(s.available||0)+'/'+(s.connectors||0)+' free',(s.maxKw||0)+' kW',inr(s.price||18)+'/kWh',s.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
+  main.innerHTML=head('Stations','Console stations publish to the app · live feed has '+feedStations.length+' station(s)',
+   '<button class="btn ghost" onclick="exportCSV(\'stations\')">Export CSV</button> <button class="btn" onclick="publishJSON(\'stations\')">Publish to App</button>')+
+   searchBar('Search stations, city, operator…','Add Station',"openForm('stations')")+
+   table('stations',['Name','City','Address','Connectors','Power','Price','Status'],rows)+
+   '<div class="note">Add a station here, then <b>Publish to App</b> to copy/download <b>stations.json</b>. Stations added in the Muse Space console auto-sync to the app within ~5 minutes.</div>';
+ }
+ if(cur==='banners'){
+  const rows=DB.banners.filter(match).map(b=>({id:b.id,cells:['<b>'+esc(b.title)+'</b>'+demoTag(b),esc(b.subtitle),b.image?'<a href="'+esc(b.image)+'" target="_blank">Image</a>':'—',b.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
+  main.innerHTML=head('Banners','Home banner shown in the app · live feed has '+feedBanners.length+' banner(s)',
+   '<button class="btn" onclick="publishJSON(\'banners\')">Publish to App</button>')+
+   searchBar('Search banners…','Add Banner',"openForm('banners')")+
+   table('banners',['Title','Subtitle','Image','Status'],rows);
+ }
+ if(cur==='revenue'){
+  const rows=DB.transactions.filter(match).map(t=>({id:t.id,cells:[esc(t.date),esc(t.user),esc(t.type),esc(t.station||'—'),(t.kwh||0)+' kWh','<b style="color:'+(t.amount<0?'#111':'#067a34')+'">'+(t.amount>0?'+':'')+inr(t.amount)+'</b>']}));
+  main.innerHTML=head('Revenue','All money movement <span class="tag">DEMO</span> until payments backend is connected',
+   '<button class="btn ghost" onclick="exportCSV(\'transactions\')">Export CSV</button>')+
+   '<div class="grid" style="margin-bottom:14px">'+kpi('Charging revenue',inr(revenue),'+38%')+kpi('Top-ups',inr(topups),'+11%')+
+   kpi('Wallet liability',inr(liability),'')+kpi('Energy sold',kwh.toFixed(1)+' kWh','+7%')+'</div>'+
+   searchBar('Search transactions…','Add Transaction',"openForm('transactions')")+
+   table('transactions',['Date','User','Type','Station','Energy','Amount'],rows);
+ }
+ if(cur==='users'){
+  const rows=DB.users.filter(match).map(u=>({id:u.id,cells:['<b>'+esc(u.name)+'</b>'+demoTag(u),esc(u.city),esc(u.vehicle),inr(u.wallet),u.sessions||0,inr(u.spent),u.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
+  main.innerHTML=head('Users','Everyone on Zumm <span class="tag">DEMO</span>','<button class="btn ghost" onclick="exportCSV(\'users\')">Export CSV</button>')+
+   searchBar('Search users…','Add User',"openForm('users')")+
+   table('users',['User','City','Vehicle','Wallet','Sessions','Spent','Status'],rows);
+ }
+ if(cur==='vehicles'){
+  const rows=DB.vehicles.filter(match).map(v=>({id:v.id,cells:['<b>'+esc(v.name)+'</b>'+demoTag(v),esc(v.owner),esc(v.type),esc(v.reg||'—'),esc(v.connector),v.primary?'<span class="pill">Primary</span>':'']}));
+  main.innerHTML=head('Vehicles','Registered EVs','<button class="btn ghost" onclick="exportCSV(\'vehicles\')">Export CSV</button>')+
+   searchBar('Search vehicles…','Add Vehicle',"openForm('vehicles')")+
+   table('vehicles',['Vehicle','Owner','Type','Registration','Connector',''],rows);
+ }
+ if(cur==='coupons'){
+  const rows=DB.coupons.filter(match).map(c=>({id:c.id,cells:['<b>'+esc(c.code)+'</b>'+demoTag(c),inr(c.bonus)+' bonus',c.redeemed||0,c.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
+  main.innerHTML=head('Coupons','Wallet bonus codes')+searchBar('Search coupons…','Add Coupon',"openForm('coupons')")+
+   table('coupons',['Code','Bonus','Redeemed','Status'],rows);
+ }
+ if(cur==='reviews'){
+  const rows=DB.reviews.filter(match).map(r=>({id:r.id,cells:[esc(r.station),esc(r.user),'★'.repeat(Math.max(1,Math.min(5,r.stars||5))),esc(r.text)+demoTag(r)]}));
+  main.innerHTML=head('Reviews','Station reviews — users can review after 2 charges at a station')+
+   searchBar('Search reviews…','Add Review',"openForm('reviews')")+
+   table('reviews',['Station','User','Stars','Review'],rows);
+ }
+ if(cur==='settings'){
+  main.innerHTML=head('Settings','App, feed and console')+
+  '<div class="grid">'+
+   '<div class="card"><small>App version</small><div class="num">v'+esc(feedVersion)+'</div><span class="tag live">LIVE FEED</span></div>'+
+   '<div class="card"><small>Live feed stations</small><div class="num">'+feedStations.length+'</div><small>stations.json</small></div>'+
+   '<div class="card"><small>Live feed banners</small><div class="num">'+feedBanners.length+'</div><small>banners.json</small></div>'+
+   '<div class="card"><small>Login</small><div class="num" style="font-size:22px">nishan</div><small>Sample / testing password</small></div></div>'+
+  '<div class="card" style="margin-top:14px"><small>Links</small>'+
+   '<p><a href="pwa.html">Open Zumm PWA</a> · <a href="https://github.com/nishanpoppins/zumm-updates" target="_blank">GitHub repo</a></p>'+
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
+   '<button class="btn ghost" onclick="loadFeed(true)">Refresh live data</button>'+
+   '<button class="btn ghost" onclick="exportJSON()">Export all JSON</button>'+
+   '<button class="btn danger" onclick="resetDemo()">Reset demo data</button>'+
+   '<button class="btn" onclick="logout()">Logout</button></div>'+
+   '<div class="note">Data edited here is saved in this browser (localStorage). Publish stations/banners to push them to the app feed. Real users, revenue and login security need the backend + payments + operator APIs.</div></div>';
+ }
+ if(keepFocus){const s=main.querySelector('input[type=search]');
+  if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}
 }
-function ask(t){ans.innerHTML='<p>'+(/station/i.test(t)?'Top station: <b>Ola Hypercharger</b>, Thrissur. Console stations: <b>'+stations.length+'</b>.':/user/i.test(t)?'Users: <b>1</b> (Nishan, Super Admin). Wallet liability <b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>250</b>.':'Revenue last 30 days: <b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>222</b> charging, <b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M6 3h12M6 8h12M9 13c6 0 6-5 0-5M6 21l7-8"/></svg>500</b> top-ups, <b>2</b> sessions.')+'</p>'}
-function addStation(){stations.push({id:'st-'+Date.now(),name:n.value,city:city.value,address:addr.value,lat:+lat.value||10.5276,lng:+lng.value||76.2144,connectors:2,available:2,maxKw:+kw.value||60,types:['CCS2','Type 2'],active:true});out.textContent=JSON.stringify(stations,null,2);navigator.clipboard&&navigator.clipboard.writeText(out.textContent);alert('Copied — add in Muse Console for auto-sync to app, or paste into stations.json')}
-(async()=>{try{ver=(await(await fetch('version.json?t='+Date.now())).json()).version}catch(e){} try{stations=await(await fetch('stations.json?t='+Date.now())).json()}catch(e){} try{banners=await(await fetch('banners.json?t='+Date.now())).json()}catch(e){} go('home')})();
+function resetDemo(){if(!confirm('Reset console to demo seed data?'))return;
+ DB=JSON.parse(JSON.stringify(SEED));save();render(true);toast('Demo data restored')}
+
+async function loadFeed(announce){
+ const bust='?t='+Date.now();
+ try{const v=await(await fetch('version.json'+bust)).json();feedVersion=v.version||v.appVersion||'—'}catch(e){}
+ try{const s=await(await fetch('stations.json'+bust)).json();if(Array.isArray(s))feedStations=s}catch(e){}
+ try{const b=await(await fetch('banners.json'+bust)).json();if(Array.isArray(b))feedBanners=b}catch(e){}
+ let changed=false;
+ feedStations.forEach(s=>{if(s&&s.name&&!DB.stations.some(x=>x.id===s.id||x.name===s.name)){
+  DB.stations.push(Object.assign({},s,{types:Array.isArray(s.types)?s.types.join(', '):(s.types||'')}));changed=true}});
+ feedBanners.forEach(b=>{if(b&&b.title&&!DB.banners.some(x=>x.id===b.id||x.title===b.title)){
+  DB.banners.push(b);changed=true}});
+ if(changed)save();
+ render(true);if(announce)toast('Live data refreshed · app v'+feedVersion)}
+go('home');loadFeed(false);
 </script></body></html>
