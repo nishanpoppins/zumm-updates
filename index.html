@@ -645,7 +645,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.9.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.9.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -725,7 +725,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.9.3-beta";
+const APP_VERSION="0.9.4-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1472,7 +1472,7 @@ $("search-input").addEventListener("input",e=>{
   function size(){ const r=cv.parentElement.getBoundingClientRect();
     W=cv.width=r.width*2; H=cv.height=r.height*2;
     flakes=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,
-      r:1.4+Math.random()*3.4,s:.25+Math.random()*.7,ph:Math.random()*6.28,sw:.4+Math.random()*.9})); }
+      r:.8+Math.random()*1.6,s:.25+Math.random()*.7,ph:Math.random()*6.28,sw:.4+Math.random()*.9})); }
   size(); window.addEventListener("resize",size);
   (function draw(t){ ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,255,255,.9)";
     flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(t/900+f.ph)*f.sw*.6;
