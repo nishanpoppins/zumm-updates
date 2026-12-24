@@ -764,7 +764,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.24-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.25-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -863,7 +863,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.24-beta";
+const APP_VERSION="1.0.25-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1749,6 +1749,26 @@ function closeAddVehicle(){ $("addveh").classList.remove("show"); }
 </script><div id="ticket-overlay" onclick="this.classList.remove('show')"></div>
 <script>
 function showTicket(){haptic();var o=document.getElementById("ticket-overlay");o.innerHTML='<div class="ev-ticket"><div class="dots"></div><span class="bolt">⚡</span><small>EV USER</small><b>NISHAN</b><small>VEHICLE</small><b>RIVER INDIE</b><small>MEMBER SINCE</small><b>DEC 2026</b><div class="foot"><span><b style="font-size:15px;margin:0">nishan</b><small style="letter-spacing:0">Charge. Zumm. Go.</small></span><span class="tag">#ZUMMEV</span></div></div>';o.innerHTML+='<span class="hint">Tap anywhere to close</span>';o.classList.add("show");}
+</script>
+<script>
+let snowCtx=null,snowGain=null;
+function snowSound(on){
+ try{
+  if(on){
+   if(!snowCtx){snowCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const len=2*snowCtx.sampleRate,buf=snowCtx.createBuffer(1,len,snowCtx.sampleRate),d=buf.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+    const src=snowCtx.createBufferSource();src.buffer=buf;src.loop=true;
+    const f=snowCtx.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
+    snowGain=snowCtx.createGain();snowGain.gain.value=0;
+    src.connect(f);f.connect(snowGain);snowGain.connect(snowCtx.destination);src.start();}
+   snowCtx.resume();snowGain.gain.linearRampToValueAtTime(.05,snowCtx.currentTime+1.2);
+  }else if(snowCtx&&snowGain){snowGain.gain.linearRampToValueAtTime(0,snowCtx.currentTime+.6);}
+ }catch(e){}
+}
+const _go=window.go;
+if(typeof _go==="function"){window.go=function(id,skip){const r=_go(id,skip);snowSound(id==="home");return r;};}
+document.addEventListener("pointerdown",function once(){const a=document.querySelector(".screen.active");snowSound(a&&a.id==="screen-home");document.removeEventListener("pointerdown",once);});
 </script>
 </body>
 </html>
