@@ -795,7 +795,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.40-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.41-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -894,7 +894,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.40-beta";
+const APP_VERSION="1.0.41-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1847,5 +1847,10 @@ function tpPay(){tpRender("processing");setTimeout(()=>{const amt=parseInt(tpAmt
   store.set("wallet",state.wallet);renderWallet();tpRender("success");}
  else tpRender("failed");},1600);}
 </script>
-</body>
+<script>
+(function(){let sx=0,sy=0,edge=false;
+addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;edge=sx<28},{passive:true});
+addEventListener('touchend',e=>{if(!edge)return;const t=e.changedTouches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy)<60){history.back()}edge=false},{passive:true});
+})();
+</script></body>
 </html>
