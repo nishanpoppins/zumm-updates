@@ -1232,6 +1232,22 @@ img,svg,canvas{max-width:100%}
 .av-chip.sel{background:rgba(0,0,0,.05);color:#111214;border-color:rgba(0,0,0,.08)}
 .av-card.sel{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
 .done-card{background:rgba(0,0,0,.05);border:none}
+/* premium minimal profile */
+#screen-profile .page{background:#fbfbfc}
+#screen-profile h1{font-size:28px;font-weight:600;letter-spacing:-.5px}
+#screen-profile .profile-card{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.04)}
+#screen-profile .avatar{width:60px;height:60px;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(29,213,98,.5)}
+#screen-profile .profile-card b{font-size:19px;letter-spacing:-.3px}
+#screen-profile .menu-card,#screen-profile .set-card{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;box-shadow:0 12px 32px rgba(0,0,0,.03)}
+#screen-profile .set-card h3{letter-spacing:1.2px;font-size:11.5px;color:#9aa0a8}
+/* premium currency wallet card */
+#screen-profile .home-balance{position:relative;overflow:hidden;border-radius:28px;min-height:190px;padding:26px;text-align:left;color:#fff;background:linear-gradient(135deg,#062b18 0%,#0a3d22 45%,#111214 100%);box-shadow:0 24px 48px rgba(6,43,24,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#screen-profile .home-balance::before{content:"₹";position:absolute;right:-18px;top:-58px;font-size:210px;font-weight:600;color:rgba(255,255,255,.07);line-height:1}
+#screen-profile .home-balance::after{content:"ZUMM · INR";position:absolute;left:26px;top:22px;font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.65)}
+#screen-profile .home-balance .amt{font-size:44px;font-weight:600;letter-spacing:-1px;color:#fff;text-shadow:0 2px 18px rgba(29,213,98,.35)}
+#screen-profile .home-balance .lbl{color:rgba(255,255,255,.65);letter-spacing:1.6px;text-transform:uppercase;font-size:11px;margin-top:6px}
+#screen-profile .home-balance .go{background:#1DD562;color:#062b14;font-weight:600;border-radius:999px;padding:12px 20px;box-shadow:0 10px 24px rgba(29,213,98,.4)}
+#screen-profile .wallet-lines{opacity:.5}
 </style>
 </head>
 <body>
@@ -1400,7 +1416,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.18-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.19-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1504,7 +1520,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.18-beta";
+const APP_VERSION="1.0.19-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
