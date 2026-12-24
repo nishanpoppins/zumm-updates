@@ -190,7 +190,7 @@ input,select,textarea{font-family:inherit}
 @keyframes twinkle{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
 .hey-name{font-size:21px;font-weight:600;letter-spacing:-.3px}
 .xmas-greet{font-size:15px;color:#8a8f98;margin-top:3px}
-.xmas-title{font-size:35px;font-weight:650;letter-spacing:-.7px;line-height:1.08;margin-top:4px;}
+.xmas-title{font-size:35px;font-weight:650;letter-spacing:-.7px;line-height:1.08;margin-top:72px;}
 .xmas-sub{font-size:14.5px;color:#6b7280;margin-top:7px}
 .xmas-pill{display:inline-flex;align-items:center;gap:7px;background:#e5484d;color:#fff;font-size:13px;font-weight:650;
   padding:9px 15px;border-radius:999px;margin-top:14px;box-shadow:0 10px 24px rgba(229,72,77,.45);animation:bob 2.2s ease-in-out infinite}
@@ -670,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.6.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.6.2-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.3-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.6.2-beta";
+const APP_VERSION="0.6.3-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
