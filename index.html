@@ -453,6 +453,12 @@ img,svg,canvas{max-width:100%}
 .st-price b{color:#111214;font-size:16px;text-decoration:underline}
 .btn-reserve{width:100%;background:linear-gradient(90deg,#e61e4d,#d70466);color:#fff;font-size:16.5px;font-weight:600;padding:17px;border-radius:14px}
 @media(min-width:600px){.st-sheet{padding:30px 34px 0}.st-hero{height:340px}}
+
+.charge-row{display:flex;align-items:center;gap:10px;margin-top:18px}
+.charge-left-block{flex:1;text-align:left;min-width:0}
+.charge-left-block .vehicle-name{font-size:15px;color:#111214;font-weight:600}
+.charge-left-block .charge-pct-big{margin-top:6px}
+.charge-scooter{width:56%;max-width:300px;height:auto;margin-left:auto}
 </style>
 </head>
 <body>
@@ -529,14 +535,13 @@ img,svg,canvas{max-width:100%}
       <button class="heart-btn" id="charge-heart" onclick="toggleFav()" aria-label="Favourite"><span class="icon" data-icon="heart"></span></button>
     </div>
     <div style="text-align:center"><span class="live-pill"><span class="dot-live"></span>Charging now · live</span></div>
-    <div class="charge-vehicle">
-      <img src="assets/river-indie.webp" alt="River Indie charging">
-      <div class="plug-badge"><span class="icon" data-icon="bolt"></span></div>
-      <div class="vehicle-name">River Indie</div>
-    </div>
-    <div class="charge-pct-wrap">
-      <div class="charge-pct-big" id="charge-pct">0%</div>
-      <div class="charge-left-txt" id="charge-left">— left</div>
+    <div class="charge-row">
+      <div class="charge-left-block">
+        <div class="vehicle-name">River Indie</div>
+        <div class="charge-pct-big" id="charge-pct">0%</div>
+        <div class="charge-left-txt" id="charge-left">— left</div>
+      </div>
+      <img class="charge-scooter" src="assets/river-indie.webp" alt="River Indie charging">
     </div>
     <div class="charge-progress"><i id="charge-progress-bar" style="width:0%"></i></div>
     <div class="charge-stats">
@@ -650,7 +655,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.4.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.4.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -662,7 +667,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.4.8-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.4.9-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -731,7 +736,7 @@ img,svg,canvas{max-width:100%}
 
 <script src="vendor/leaflet.js">
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.4.8-beta";
+const APP_VERSION="0.4.9-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
