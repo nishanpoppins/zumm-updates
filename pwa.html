@@ -1309,7 +1309,13 @@ img,svg,canvas{max-width:100%}
 .home-balance .amt{font-size:38px!important;position:relative;z-index:1}
 .home-balance .go{width:58px;height:58px;border-radius:50%!important;background:#0a4d22!important;color:#fff!important;font-size:0!important;display:flex;align-items:center;justify-content:center;padding:0!important;position:relative;z-index:1}
 .home-balance .go::after{content:"\2192";font-size:24px}
-.home-balance .go span{display:none!important}</style></head>
+.home-balance .go span{display:none!important}</style><style>.home-balance{background:linear-gradient(100deg,#fdfefe 35%,#eefaf1 62%,#c9f2d6)!important;min-height:172px!important;padding:24px 26px!important;border-radius:34px!important}
+.home-balance::before{right:-110px;top:-120px;width:300px;height:300px;background:rgba(29,213,98,.13)}
+.home-balance::after{right:-60px;top:-70px;width:230px;height:230px;background:rgba(29,213,98,.12)}
+.home-balance .lbl{font-size:17px!important;margin:0 0 22px!important}
+.home-balance .lbl::before{width:48px;height:48px;border-radius:16px}
+.home-balance .amt{font-size:46px!important;letter-spacing:-1.5px}
+.home-balance .go{width:64px;height:64px}</style></head>
 <body>
 <div id="app">
 
@@ -1339,7 +1345,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div id="home-session"></div>
     <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/></svg>
-      <span><span class="lbl" style="display:block">Wallet balance</span><span class="amt" id="home-balance">₹250</span></span>
+      <span><span class="lbl" style="display:block">Wallet Balance</span><span class="amt" id="home-balance">₹250</span></span>
       <span class="go" onclick="event.stopPropagation();openTopupPage()"><span data-icon="plus" style="width:14px;height:14px;display:inline-flex;vertical-align:-2px;margin-right:4px"></span>Top Up</span>
     </button>
     <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
@@ -1437,7 +1443,7 @@ img,svg,canvas{max-width:100%}
       <div><b>Nishan</b><span>Beta tester · Thrissur, Kerala</span></div>
     </div>
     <button class="home-balance" style="margin-top:14px" onclick="openTopupPage()"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/></svg>
-      <span><span class="lbl" style="display:block">Wallet balance</span><span class="amt" id="profile-balance">₹250</span></span>
+      <span><span class="lbl" style="display:block">Wallet Balance</span><span class="amt" id="profile-balance">₹250</span></span>
       <span class="go">+ Top Up</span>
     </button>
     <div class="menu-card">
@@ -1477,7 +1483,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.51-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.52-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1581,7 +1587,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.51-beta";
+const APP_VERSION="1.0.52-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2202,7 +2208,7 @@ function startCharging(id){
   const s=state.stations.find(x=>x.id===id); if(!s) return;
   if(state.session&&state.session.stationId!==id){ toast("Finish the current session first."); go("charging"); return; }
   if(!state.session){
-    if(state.wallet.balance<50){ toast("Wallet balance is low ("+fmtRs(state.wallet.balance)+"). Top up first."); go("history"); return; }
+    if(state.wallet.balance<50){ toast("Wallet Balance is low ("+fmtRs(state.wallet.balance)+"). Top up first."); go("history"); return; }
     state.session={ stationId:s.id, stationName:s.name, pct:32, power:Math.min(s.maxKw||22,60),
       elapsedMin:0, energyKwh:0, currentKw:0,
       plug:(s.types&&s.types[0]?s.types[0]:"Type 2")+" • "+Math.round(s.maxKw||22)+" kW",
@@ -2504,7 +2510,7 @@ function tpRender(step){
   const amt=parseInt(tpAmt||"0");
   el.innerHTML=back+'<h1 style="margin:16px 0 0">Add money</h1>'
   +'<button class="tp-coupon" onclick="tpApplyCoupon()"><span>'+(tpCoupon?"✓ ZUMM50 applied — ₹50 bonus":"🎟 Apply coupon")+'</span><b>'+(tpCoupon?"Applied":"Apply")+'</b></button>'
-  +'<div class="tp-amt">₹'+(amt?amt.toLocaleString("en-IN"):"0")+'</div><div class="tp-sub">Wallet balance ₹'+state.wallet.balance.toLocaleString("en-IN")+(tpCoupon?" · +₹50 bonus":"")+'</div>'
+  +'<div class="tp-amt">₹'+(amt?amt.toLocaleString("en-IN"):"0")+'</div><div class="tp-sub">Wallet Balance ₹'+state.wallet.balance.toLocaleString("en-IN")+(tpCoupon?" · +₹50 bonus":"")+'</div>'
   +'<div class="tp-suggest">'+[100,250,500,1000].map(a=>'<button class="'+(amt===a?"on":"")+'" onclick="tpAmt=\''+a+'\';tpRender(\'amount\')">₹'+a+'</button>').join("")+'</div>'
   +'<div class="tp-pad">'+[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>'<button onclick="tpKey(\''+k+'\')">'+k+'</button>').join("")+'</div>'
   +'<button class="tp-add" '+(amt<10?"disabled":"")+' onclick="tpRender(\'gateway\')">Add money'+(amt?" · ₹"+amt.toLocaleString("en-IN"):"")+'</button>';
