@@ -1181,6 +1181,15 @@ img,svg,canvas{max-width:100%}
 .rev-stars{color:#f59e0b;letter-spacing:2px}
 .star-pick{font-size:34px;color:#d8dbe0;background:none;padding:2px}.star-pick.on{color:#f59e0b}
 .rev-lock{background:#f6f7f8;border-radius:16px;padding:18px;color:#6b7280;font-size:14px;line-height:1.5;margin:18px 0}
+.av-card{width:100%;display:flex;align-items:center;gap:14px;border:1.5px solid #eceef0;border-radius:18px;padding:16px;margin-bottom:12px;background:#fff;text-align:left}
+.av-card.sel{border-color:#1DD562;background:#f2fdf5}
+.av-ic{width:48px;height:48px;border-radius:14px;background:#f4f5f6;display:grid;place-items:center;font-size:24px;flex:none}
+.av-card b{display:block;font-size:15.5px;font-weight:600}.av-card small{color:#8a8f98;font-size:12.5px}
+.av-radio{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid #d8dbe0;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.av-card.sel .av-radio{background:#1DD562;border-color:#1DD562}
+.av-foot{margin-top:auto;padding-top:18px}
+.av-plate{display:inline-flex;gap:6px;align-items:center;border:1.5px solid #111214;border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px}
+.av-plate i{background:#16a34a;color:#fff;font-style:normal;border-radius:4px;padding:1px 5px;font-size:10px}
 </style>
 </head>
 <body>
@@ -1349,7 +1358,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.6-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1447,7 +1456,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.6-beta";
+const APP_VERSION="1.0.7-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1982,7 +1991,7 @@ function renderVehicles(){
     <div class="vehicle-card">
       ${v.img?`<img src="${v.img}" alt="${esc(v.name)}">`:""}
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
-        <div style="flex:1"><b style="font-size:18px">${esc(v.name)}</b><div style="color:#6b7280;font-size:13.5px">${esc(v.type||"Electric vehicle")}</div></div>
+        <div style="flex:1"><b style="font-size:18px">${esc(v.name)}</b><div style="color:#6b7280;font-size:13.5px">${esc(v.type||"Electric vehicle")}${v.reg?" · "+esc(v.reg):""}</div></div>
         ${v.primary?`<span style="background:#e7f7ec;color:#159947;font-weight:600;font-size:12px;padding:6px 10px;border-radius:99px">Primary</span>`
                    :`<button class="btn-grey" style="flex:none;padding:10px 14px" onclick="setPrimaryVehicle(${i})">Make primary</button>`}
       </div>
@@ -2274,21 +2283,53 @@ const EV_CATALOG={
  "Heavy":[["Tata","Ace EV"],["Euler","Storm EV"],["Ashok Leyland","Dost Electric"],["Mahindra","Jeeto EV"],["Switch","EiV 12"],["Olectra","K9 Electric Bus"]]
 };
 const CAT_ICON={"2 Wheeler":"🛵","3 Wheeler":"🛺","4 Wheeler":"🚗","Heavy":"🚚"};
-let avAfterLogin=false;
-let avStep="cat";
-function avBack(){ haptic(); if(avStep==="model"){avStep="cat";openAddVehicle(avAfterLogin);} else closeAddVehicle(); }
-function openAddVehicle(afterLogin){ avStep="cat"; avAfterLogin=!!afterLogin; $("av-skip").style.display=afterLogin?"":"none";
-  $("av-title").textContent=afterLogin?"Add your EV":"Add Vehicle"; $("av-sub").textContent="What type of vehicle do you drive?";
-  $("av-body").innerHTML='<div class="cat-grid">'+Object.keys(EV_CATALOG).map(c=>'<button class="cat-btn" onclick="avCategory(\''+c+'\')"><span>'+CAT_ICON[c]+'</span>'+c+'</button>').join("")+'</div>';
+let avAfterLogin=false, avSel={cat:"",brand:"",model:"",reg:""};
+const CAT_SUB={"2 Wheeler":"Scooters, e-bikes","3 Wheeler":"Autos, e-rickshaws","4 Wheeler":"Cars, SUVs","Heavy":"Buses, trucks"};
+function avHead(t,sub){ $("av-title").textContent=t; $("av-sub").textContent=sub; }
+function openAddVehicle(afterLogin){ avAfterLogin=!!afterLogin; avStep="cat"; avSel={cat:avSel.cat||"",brand:"",model:"",reg:""};
+  $("av-skip").style.display=afterLogin?"":"none"; avHead("What do you drive?","Pick your vehicle type so we can match you with chargers that fit.");
+  $("av-body").innerHTML=Object.keys(EV_CATALOG).map(c=>'<button class="av-card'+(avSel.cat===c?" sel":"")+'" onclick="avPickCat(\''+c+'\')"><span class="av-ic">'+CAT_ICON[c]+'</span><span><b>'+c+'</b><small>'+CAT_SUB[c]+'</small></span><span class="av-radio">'+(avSel.cat===c?"✓":"")+'</span></button>').join("")
+   +'<div class="av-foot"><button class="ob-btn" onclick="avToBrand()">Continue</button>'
+   +(afterLogin?'<button class="ob-note" style="width:100%" onclick="closeAddVehicle()">Skip for now</button>':"")+'</div>';
   $("addveh").classList.add("show"); }
-function avCategory(cat){ avStep="model"; haptic(); $("av-title").textContent=cat+" EVs"; $("av-sub").textContent="Choose your brand and model.";
-  $("av-body").innerHTML=EV_CATALOG[cat].map(m=>'<button class="ev-row" onclick="avPick(\''+cat+'\',\''+m[0]+'\',\''+m[1]+'\')"><b>'+m[0]+' '+m[1]+'</b><span>'+m[0]+' ›</span></button>').join("")
-   +'<button class="ev-row" onclick="avCustom(\''+cat+'\')"><b>Other EV</b><span>Type name ›</span></button>'
-   '; }
-function avPick(cat,brand,model){ const name=brand+" "+model;
-  if(!state.vehicles.some(v=>v.name===name)) state.vehicles.push({name,type:cat+" · Electric"});
-  store.set("vehicles",state.vehicles); closeAddVehicle(); renderVehicles(); haptic(); toast(name+" added ⚡"); }
-function avCustom(cat){ const name=prompt("Enter your EV name"); if(!name)return; avPick(cat,"",name.trim()); }
+function avPickCat(c){ avSel.cat=c; haptic(); openAddVehicle(avAfterLogin); }
+function avToBrand(){ if(!avSel.cat){toast("Select vehicle type");return;} avStep="brand"; haptic();
+  avHead("Choose your brand","Start with who made your EV.");
+  const brands=[...new Set(EV_CATALOG[avSel.cat].map(m=>m[0]))];
+  $("av-body").innerHTML='<input class="ob-input" placeholder="Search EV brands" oninput="avFilter(this.value)">'
+   +'<div style="color:#8a8f98;font-size:12.5px;margin:4px 0 12px">Popular brands</div><div id="av-list">'
+   +brands.map(b=>'<button class="av-card'+(avSel.brand===b?" sel":"")+'" data-name="'+b.toLowerCase()+'" onclick="avPickBrand(\''+b+'\')"><span class="av-ic" style="background:#111214;color:#fff;font-size:12px;font-weight:650">'+b.slice(0,4).toUpperCase()+'</span><span><b>'+b+'</b></span><span class="av-radio">'+(avSel.brand===b?"✓":"")+'</span></button>').join("")
+   +'</div><button style="text-decoration:underline;font-size:13.5px" onclick="avCustom()">Can\'t find your brand?</button>'
+   +'<div class="av-foot"><button class="ob-btn" onclick="avToModel()">Continue</button></div>'; }
+function avFilter(q){ document.querySelectorAll("#av-list .av-card").forEach(el=>el.style.display=el.dataset.name.includes(q.toLowerCase())?"":"none"); }
+function avPickBrand(b){ avSel.brand=b; avSel.model=""; haptic(); avToBrand(); }
+function avToModel(){ if(!avSel.brand){toast("Select brand");return;} avStep="model"; haptic();
+  avHead("Which "+avSel.brand+" model?","This tunes charging estimates to your battery.");
+  const models=EV_CATALOG[avSel.cat].filter(m=>m[0]===avSel.brand).map(m=>m[1]);
+  $("av-body").innerHTML=models.map(m=>'<button class="av-card'+(avSel.model===m?" sel":"")+'" onclick="avPickModel(\''+m+'\')"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+avSel.brand+" "+m+'</b></span><span class="av-radio">'+(avSel.model===m?"✓":"")+'</span></button>').join("")
+   +'<div class="av-foot"><button class="ob-btn" onclick="avToReg()">Continue</button></div>'; }
+function avPickModel(m){ avSel.model=m; haptic(); avToModel(); }
+function avToReg(){ if(!avSel.model){toast("Select model");return;} avStep="reg"; haptic();
+  avHead("Add your registration number","The last step before you start charging.");
+  $("av-body").innerHTML='<div class="av-card" style="background:#f6f7f8;border:none"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+avSel.brand+" "+avSel.model+'</b></span><button style="margin-left:auto;background:#fff;border-radius:99px;padding:7px 14px;font-size:13px" onclick="avToModel()">Edit</button></div>'
+   +'<label style="font-size:13px;font-weight:600;display:block;margin:14px 0 8px">Registration number</label>'
+   +'<input class="ob-input" id="av-reg" placeholder="KL 11 AB 1234" style="text-transform:uppercase" value="'+avSel.reg+'">'
+   +'<div style="color:#8a8f98;font-size:12.5px">Enter it exactly as it appears on your number plate.</div>'
+   +'<div class="av-foot"><button class="ob-btn" onclick="avSave()">Save vehicle</button></div>';
+  setTimeout(()=>$("av-reg").focus(),80); }
+function avSave(){ avSel.reg=$("av-reg").value.trim().toUpperCase(); if(avSel.reg.length<6){toast("Enter registration number");return;}
+  const name=(avSel.brand+" "+avSel.model).trim();
+  state.vehicles.forEach(v=>v.primary=false);
+  const ex=state.vehicles.find(v=>v.name===name);
+  if(ex){ex.primary=true;ex.reg=avSel.reg;ex.type=avSel.cat+" · Electric";} else state.vehicles.push({name,type:avSel.cat+" · Electric",reg:avSel.reg,primary:true});
+  store.set("vehicles",state.vehicles); renderVehicles(); avStep="done"; haptic();
+  $("av-skip").style.display="none"; avHead("Vehicle added","You're all set. We'll now show chargers that fit your EV.");
+  $("av-body").innerHTML='<div style="width:64px;height:64px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-size:30px;margin:10px 0 22px">✓</div>'
+   +'<div class="av-card" style="background:#f6f7f8;border:none"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+name+'</b><span class="av-plate"><i>IND</i>'+avSel.reg+'</span></span></div>'
+   +'<div class="av-foot"><button class="ob-btn" onclick="closeAddVehicle();go(\'charge\')">Find chargers</button>'
+   +'<button class="ob-btn" style="background:#f1f2f4;color:#111214;margin-top:10px" onclick="avSel={cat:\'\',brand:\'\',model:\'\',reg:\'\'};openAddVehicle(false)">Add another vehicle</button></div>'; }
+function avCustom(){ const name=prompt("Enter your EV name (brand + model)"); if(!name)return;
+  avSel.brand=""; avSel.model=name.trim(); avToReg(); }
 function closeAddVehicle(){ $("addveh").classList.remove("show"); }
 
 </script></body>
