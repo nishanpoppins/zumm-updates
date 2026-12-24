@@ -1,1 +1,1 @@
-{"name": "Zumm \u2013 EV Charging", "short_name": "Zumm", "start_url": "pwa.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "Zumm \u2013 EV Charging", "short_name": "Zumm", "start_url": "pwa.html", "display": "standalone", "background_color": "#c9d8e4", "theme_color": "#c9d8e4", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
