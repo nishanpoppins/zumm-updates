@@ -630,21 +630,6 @@ img,svg,canvas{max-width:100%}
       </div>
     </div>
     <div class="set-card">
-      <h3>My data</h3>
-      <div class="kv"><span>Wallet balance</span><b id="pd-wallet">—</b></div>
-      <div class="kv"><span>Charging sessions</span><b id="pd-sessions">—</b></div>
-      <div class="kv"><span>Total spent on charging</span><b id="pd-spent">—</b></div>
-      <div class="kv"><span>Favourite stations</span><b id="pd-favs">—</b></div>
-      <div class="kv"><span>Stations near you</span><b id="pd-stations">—</b></div>
-      <div class="kv"><span>Nearest station</span><b id="pd-nearest">—</b></div>
-      <div class="kv"><span>Price per kWh</span><b id="pd-price">—</b></div>
-      <div class="kv"><span>Current session</span><b id="pd-session">Not charging</b></div>
-      <div class="btn-row">
-        <button class="btn-black" onclick="openSheet('topup-overlay')">Top up wallet</button>
-        <button class="btn-grey" onclick="go('history')">History</button>
-      </div>
-    </div>
-    <div class="set-card">
       <h3>Live station data</h3>
       <p>Stations load live for your area. Add a <b>Google Places API key</b> to switch to Google Maps data with live connector availability. Without a key, live OpenStreetMap data is used so the beta works immediately. Navigation always opens Google Maps.</p>
       <div class="kv"><span>Current source</span><b id="kv-source">—</b></div>
@@ -661,29 +646,14 @@ img,svg,canvas{max-width:100%}
       <p style="margin-top:12px">Get a key: <a class="link" href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> → enable <b>Places API (New)</b>.</p>
     </div>
     <div class="set-card">
-      <h3>Charging preferences</h3>
-      <label for="price-kwh">Price per kWh (₹)</label>
-      <input id="price-kwh" type="number" min="1" max="100" step="0.5">
-      <label for="vehicle">Your vehicle</label>
-      <input id="vehicle" type="text" placeholder="e.g. Tata Nexon EV">
-      <button class="btn-outline" onclick="savePrefs()">Save preferences</button>
-    </div>
-    <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
         <button class="btn-black" id="update-btn" style="display:none" onclick="applyUpdate()">Update now</button>
       </div>
       <p class="hint">Updates install inside the app — no need to reinstall the APK.</p>
-    </div>
-    <div class="set-card">
-      <h3>About</h3>
-      <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
-      <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.8-beta (Android)</b></div>
-      <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
 </section>
@@ -752,7 +722,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.8-beta";
+const APP_VERSION="0.7.9-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -879,7 +849,7 @@ function go(screen, fromHistory){
   $("bottom-nav").style.display=(screen==="station")?"none":"flex";
 
   window.scrollTo(0,0);
-  if(screen==="profile"){ renderProfileData(); }
+  
   if(screen==="saved"){ renderSaved(); }
   if(screen==="vehicles"){ renderVehicles(); }
   if(screen==="charge"){ initMap(); setTimeout(()=>{ if(map){ map.invalidateSize(); renderMap(); } },60); }
