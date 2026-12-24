@@ -1335,7 +1335,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1380,6 +1380,7 @@ img,svg,canvas{max-width:100%}
 </section>
 
 <!-- ================= BOTTOM NAV ================= -->
+<label style="position:fixed;opacity:0;pointer-events:none;left:-999px"><input type="checkbox" switch id="ios-haptic"></label>
 <div id="onboard">
   <button class="ob-skip" id="ob-skip" onclick="obLogin()">Skip</button>
   <div class="ob-art" id="ob-art">⚡</div>
@@ -1430,7 +1431,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.2-beta";
+const APP_VERSION="1.0.3-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1545,7 +1546,8 @@ function timeLeftText(){
 
 /* ---------- navigation ---------- */
 let currentScreen="home", map=null, chargeMap=null, markers=[], userMarker=null;
-function haptic(){try{if(window.ZummNative&&ZummNative.haptic)ZummNative.haptic();else if(navigator.vibrate)navigator.vibrate(6);}catch(e){}}
+function haptic(){try{if(window.ZummNative&&ZummNative.haptic)ZummNative.haptic();else if(navigator.vibrate)navigator.vibrate(6);
+  const sw=document.getElementById("ios-haptic"); if(sw)sw.click();}catch(e){}}
 function go(screen, fromHistory){
   if(!fromHistory&&["home","charge","history","profile"].includes(screen)&&screen!==currentScreen)haptic();
   if(!fromHistory && screen!==currentScreen){ try{ history.pushState({screen},"","#"+screen); }catch(e){} }
