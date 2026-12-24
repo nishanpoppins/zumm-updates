@@ -498,6 +498,15 @@ img,svg,canvas{max-width:100%}
 .otp-row input{flex:1;min-width:0;text-align:center;font-size:24px;font-weight:650;border:1.5px solid #e7e9ec;border-radius:16px;padding:16px 0;outline:none}
 .otp-row input:focus{border-color:#111214}
 .ob-note{color:#8a8f98;font-size:13px;text-align:center;margin-top:14px}
+.veh-footer{position:sticky;bottom:calc(16px + var(--safe-b));margin-top:18px}
+.veh-add-btn{background:#111214;color:#fff;width:100%;padding:17px;border-radius:16px;font-size:16px;font-weight:600}
+#addveh{position:fixed;inset:0;background:#fff;z-index:2100;display:none;flex-direction:column;padding:calc(24px + var(--safe-t)) 24px calc(28px + var(--safe-b));overflow:auto}
+#addveh.show{display:flex}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 20px}
+.cat-btn{border:1.5px solid #e7e9ec;border-radius:18px;padding:22px 10px;font-size:15px;font-weight:600;background:#fff}
+.cat-btn span{display:block;font-size:34px;margin-bottom:8px}
+.ev-row{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid #f0f1f3;font-size:15.5px;background:#fff}
+.ev-row b{font-weight:600}.ev-row span{color:#8a8f98;font-size:13px}
 </style>
 </head>
 <body>
@@ -666,7 +675,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -701,12 +710,7 @@ img,svg,canvas{max-width:100%}
       <h1>My vehicles</h1>
     </div>
     <div id="vehicles-list"></div>
-    <div class="set-card">
-      <h3>Add a vehicle</h3>
-      <label for="new-vehicle">Vehicle name</label>
-      <input id="new-vehicle" type="text" placeholder="e.g. Ather 450X">
-      <button class="btn-outline" onclick="addVehicle()">Add vehicle</button>
-    </div>
+    <div class="veh-footer"><button class="veh-add-btn" onclick="openAddVehicle()">+ Add Vehicle</button></div>
   </div>
 </section>
 
@@ -721,6 +725,12 @@ img,svg,canvas{max-width:100%}
   <div id="ob-form"></div>
   <button class="ob-btn" id="ob-btn" onclick="obNext()">Next</button>
   <div class="ob-note" id="ob-note"></div>
+</div>
+<div id="addveh">
+  <button class="ob-skip" id="av-skip" onclick="closeAddVehicle()" style="display:none">Skip</button>
+  <h2 class="ob-title" id="av-title">Add your EV</h2>
+  <p class="ob-sub" id="av-sub">What type of vehicle do you drive?</p>
+  <div id="av-body"></div>
 </div>
 <nav id="bottom-nav" aria-label="Main">
   <button class="nav-item on" data-nav="home" onclick="go('home')"><img class="nav-gif" src="assets/icons/home.gif" data-icon-name="home" alt="">Home</button>
@@ -757,7 +767,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.3-beta";
+const APP_VERSION="1.0.4-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1546,9 +1556,33 @@ function obSendOtp(){ const v=$("ob-phone").value.replace(/\D/g,""); if(v.length
 function otpMove(el){ el.value=el.value.replace(/\D/g,""); if(el.value&&el.nextElementSibling)el.nextElementSibling.focus(); }
 function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i=>i.value).join("");
   if(code!=="2255"){toast("Wrong OTP — use 2255");return;} store.set("loggedIn",true); store.set("phone",obPhone);
-  $("onboard").classList.remove("show"); haptic(); toast("Welcome to Zumm ⚡"); }
+  $("onboard").classList.remove("show"); haptic(); toast("Welcome to Zumm ⚡"); openAddVehicle(true); }
 function logout(){ store.set("loggedIn",false); obStep=0; $("ob-form").innerHTML=""; $("ob-skip").style.display=""; $("ob-dots").style.display="";
   $("ob-btn").onclick=obNext; obRender(); $("onboard").classList.add("show"); }
 obShow();
+
+/* add vehicle: category -> brand/model */
+const EV_CATALOG={
+ "2 Wheeler":[["Ola","S1 Pro"],["Ola","S1 Air"],["Ather","450X"],["Ather","Rizta"],["TVS","iQube"],["Bajaj","Chetak"],["Hero","Vida V2"],["River","Indie"],["Simple","One"],["Ultraviolette","F77"],["Revolt","RV400"],["Okinawa","PraisePro"]],
+ "3 Wheeler":[["Mahindra","Treo"],["Bajaj","RE E-Tec"],["Piaggio","Ape E-City"],["Euler","HiLoad EV"],["Altigreen","neEV"],["Kinetic","Safar"]],
+ "4 Wheeler":[["Tata","Nexon EV"],["Tata","Punch EV"],["Tata","Tiago EV"],["Tata","Curvv EV"],["MG","ZS EV"],["MG","Comet EV"],["MG","Windsor EV"],["Mahindra","XUV400"],["Mahindra","BE 6"],["Mahindra","XEV 9e"],["Hyundai","Creta Electric"],["Hyundai","Ioniq 5"],["Kia","EV6"],["BYD","Atto 3"],["Citroen","eC3"]],
+ "Heavy":[["Tata","Ace EV"],["Euler","Storm EV"],["Ashok Leyland","Dost Electric"],["Mahindra","Jeeto EV"],["Switch","EiV 12"],["Olectra","K9 Electric Bus"]]
+};
+const CAT_ICON={"2 Wheeler":"🛵","3 Wheeler":"🛺","4 Wheeler":"🚗","Heavy":"🚚"};
+let avAfterLogin=false;
+function openAddVehicle(afterLogin){ avAfterLogin=!!afterLogin; $("av-skip").style.display=afterLogin?"":"none";
+  $("av-title").textContent=afterLogin?"Add your EV":"Add Vehicle"; $("av-sub").textContent="What type of vehicle do you drive?";
+  $("av-body").innerHTML='<div class="cat-grid">'+Object.keys(EV_CATALOG).map(c=>'<button class="cat-btn" onclick="avCategory(\''+c+'\')"><span>'+CAT_ICON[c]+'</span>'+c+'</button>').join("")+'</div>';
+  $("addveh").classList.add("show"); }
+function avCategory(cat){ haptic(); $("av-title").textContent=cat+" EVs"; $("av-sub").textContent="Choose your brand and model.";
+  $("av-body").innerHTML=EV_CATALOG[cat].map(m=>'<button class="ev-row" onclick="avPick(\''+cat+'\',\''+m[0]+'\',\''+m[1]+'\')"><b>'+m[0]+' '+m[1]+'</b><span>'+m[0]+' ›</span></button>').join("")
+   +'<button class="ev-row" onclick="avCustom(\''+cat+'\')"><b>Other EV</b><span>Type name ›</span></button>'
+   +'<button class="ob-note" style="width:100%" onclick="openAddVehicle(avAfterLogin)">‹ Back</button>'; }
+function avPick(cat,brand,model){ const name=brand+" "+model;
+  if(!state.vehicles.some(v=>v.name===name)) state.vehicles.push({name,type:cat+" · Electric"});
+  store.set("vehicles",state.vehicles); closeAddVehicle(); renderVehicles(); haptic(); toast(name+" added ⚡"); }
+function avCustom(cat){ const name=prompt("Enter your EV name"); if(!name)return; avPick(cat,"",name.trim()); }
+function closeAddVehicle(){ $("addveh").classList.remove("show"); }
+
 </script></body>
 </html>
