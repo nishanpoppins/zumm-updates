@@ -1385,7 +1385,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.10-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.11-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1489,7 +1489,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.10-beta";
+const APP_VERSION="1.0.11-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2327,7 +2327,7 @@ function openAddVehicle(afterLogin){ avAfterLogin=!!afterLogin; avStep="cat"; av
    +'<div class="av-foot"><button class="ob-btn" onclick="avToBrand()">Continue</button>'
    +(afterLogin?'<button class="ob-note" style="width:100%" onclick="closeAddVehicle()">Skip for now</button>':"")+'</div>';
   $("addveh").classList.add("show"); }
-function avPickCat(c){ avSel.cat=c; haptic(); openAddVehicle(avAfterLogin); }
+function avPickCat(c){ avSel.cat=c; haptic(); openAddVehicle(avAfterLogin); setTimeout(avToBrand,220); }
 function avToBrand(){ if(!avSel.cat){toast("Select vehicle type");return;} avStep="brand"; haptic();
   avHead("Choose your brand","Start with who made your EV.");
   const brands=[...new Set(EV_CATALOG[avSel.cat].map(m=>m[0]))];
@@ -2337,14 +2337,14 @@ function avToBrand(){ if(!avSel.cat){toast("Select vehicle type");return;} avSte
    +'</div><button style="text-decoration:underline;font-size:13.5px;margin-top:18px" onclick="avCustom()">My brand is not listed</button>'
    +'<div class="av-foot"><button class="ob-btn" onclick="avToModel()">Continue'+(avSel.brand?" \u00b7 "+avSel.brand:"")+'</button></div>'; }
 function avFilter(q){ document.querySelectorAll("#av-list .av-tile").forEach(el=>el.style.display=el.dataset.name.includes(q.toLowerCase())?"":"none"); }
-function avPickBrand(b){ avSel.brand=b; avSel.model=""; haptic(); avToBrand(); }
+function avPickBrand(b){ avSel.brand=b; avSel.model=""; haptic(); avToBrand(); setTimeout(avToModel,220); }
 function avToModel(){ if(!avSel.brand){toast("Select brand");return;} avStep="model"; haptic();
   avHead("Which "+avSel.brand+" model?","This tunes charging estimates to your battery.");
   const models=EV_CATALOG[avSel.cat].filter(m=>m[0]===avSel.brand).map(m=>m[1]);
   $("av-body").innerHTML=avSteps(3)+'<div class="av-hero"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+'</b><small>'+avSel.cat+' \u00b7 tap your model</small></div>'
    +'<div class="av-chiprow">'+models.map(m=>'<button class="av-chip'+(avSel.model===m?" sel":"")+'" onclick="avPickModel(\''+m+'\')">'+m+'</button>').join("")+'</div>'
    +'<div class="av-foot"><button class="ob-btn" onclick="avToReg()">Continue'+(avSel.model?" \u00b7 "+avSel.model:"")+'</button></div>'; }
-function avPickModel(m){ avSel.model=m; haptic(); avToModel(); }
+function avPickModel(m){ avSel.model=m; haptic(); avToModel(); setTimeout(avToReg,220); }
 function avToReg(){ if(!avSel.model){toast("Select model");return;} avStep="reg"; haptic();
   avHead("Add your registration number","The last step before you start charging.");
   $("av-body").innerHTML=avSteps(4)+'<div class="av-hero"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+" "+avSel.model+'</b><small>'+avSel.cat+' <button style="color:#1DD562;margin-left:8px" onclick="avToModel()">Edit</button></small></div>'
