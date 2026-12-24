@@ -661,7 +661,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.5.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.5.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -673,7 +673,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.5.4-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.5.5-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -743,7 +743,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.5.4-beta";
+const APP_VERSION="0.5.5-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1224,15 +1224,13 @@ function openStation(id){
       <div class="st-stats">
         <div><b>${dispRating}</b><span>★★★★★</span></div>
         <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
-        <div><b>${total}</b><span>Total<br>connectors</span></div>
+        <div><b style="font-size:15px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
       <hr class="st-hr">
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
         <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.postalAddress||s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
         <span><b>${s.maxKw?"Fast charging up to "+Math.round(s.maxKw)+" kW":"Charging available"}</b><p>${availTxt} right now.</p></span></div>
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="heart"></span></span>
-        <span><b>Save this station</b><p>Tap the heart to keep it in Saved stations on your Profile.</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="plug"></span></span>
         <span><b>Operated by ${esc(s.operator||s.name)}</b><p>${s.demo?"Demo station in this beta.":state.source==="google"?"Live data · Google Places":"Live data · OpenStreetMap"}</p></span></div>
       <hr class="st-hr">
