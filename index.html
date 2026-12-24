@@ -727,11 +727,6 @@ img,svg,canvas{max-width:100%}
       <span><span class="amt" id="profile-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
       <span class="go">+ Top Up</span>
     </button>
-    <div class="ev-ticket"><div class="dots"></div><span class="bolt">⚡</span>
-<small>EV USER</small><b>NISHAN</b>
-<small>VEHICLE</small><b>RIVER INDIE</b>
-<small>MEMBER SINCE</small><b>DEC 2026</b>
-<div class="foot"><span><b style="font-size:15px;margin:0">nishan</b><small style="letter-spacing:0">Charge. Zumm. Go.</small></span><span class="tag">#ZUMMEV</span></div></div>
     <div class="menu-card">
       <button class="menu-row" onclick="go('saved')">
         <span class="menu-ic"><span class="icon" data-icon="heart"></span></span>
@@ -769,7 +764,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.23-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.24-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -868,7 +863,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.23-beta";
+const APP_VERSION="1.0.24-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1753,7 +1748,7 @@ function closeAddVehicle(){ $("addveh").classList.remove("show"); }
 
 </script><div id="ticket-overlay" onclick="this.classList.remove('show')"></div>
 <script>
-function showTicket(){haptic();var o=document.getElementById("ticket-overlay");var t=document.querySelector(".ev-ticket");o.innerHTML=t?t.outerHTML:"";o.innerHTML+='<span class="hint">Tap anywhere to close</span>';o.classList.add("show");}
+function showTicket(){haptic();var o=document.getElementById("ticket-overlay");o.innerHTML='<div class="ev-ticket"><div class="dots"></div><span class="bolt">⚡</span><small>EV USER</small><b>NISHAN</b><small>VEHICLE</small><b>RIVER INDIE</b><small>MEMBER SINCE</small><b>DEC 2026</b><div class="foot"><span><b style="font-size:15px;margin:0">nishan</b><small style="letter-spacing:0">Charge. Zumm. Go.</small></span><span class="tag">#ZUMMEV</span></div></div>';o.innerHTML+='<span class="hint">Tap anywhere to close</span>';o.classList.add("show");}
 </script>
 </body>
 </html>
