@@ -513,7 +513,7 @@ img,svg,canvas{max-width:100%}
     </div>
     </div>
     <div id="home-session"></div>
-    <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/><path d="M150 96 l14-26 h-10 l16-30" stroke="rgba(29,213,98,.55)" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <button class="home-balance rise" style="animation-delay:.15s" onclick="go('history')"><svg class="wallet-lines" viewBox="0 0 220 150" fill="none" aria-hidden="true"><circle cx="190" cy="-20" r="70" stroke="rgba(255,255,255,.14)"/><circle cx="190" cy="-20" r="48" stroke="rgba(255,255,255,.10)"/><circle cx="190" cy="-20" r="26" stroke="rgba(29,213,98,.45)"/><path d="M0 118 H120 M0 132 H84" stroke="rgba(255,255,255,.12)"/></svg>
       <span><span class="amt" id="home-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
       <span class="go">Top Up</span>
     </button>
@@ -670,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.5-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.6-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.5-beta";
+const APP_VERSION="0.7.6-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
