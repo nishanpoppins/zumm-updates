@@ -459,6 +459,12 @@ img,svg,canvas{max-width:100%}
 .charge-left-block .vehicle-name{font-size:15px;color:#111214;font-weight:600}
 .charge-left-block .charge-pct-big{margin-top:6px}
 .charge-scooter{width:56%;max-width:300px;height:auto;margin-left:auto}
+
+.conn-row{width:100%;text-align:left;background:#fff;border:1.5px solid #eef0f2;border-radius:16px;padding:14px;margin-top:10px}
+.conn-row.sel{border-color:#16a34a;background:#f2fbf5}
+.conn-radio{width:22px;height:22px;border-radius:50%;border:2px solid #d1d5db;flex:none;margin-left:4px;position:relative}
+.conn-row.sel .conn-radio{border-color:#16a34a}
+.conn-row.sel .conn-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#16a34a}
 </style>
 </head>
 <body>
@@ -559,7 +565,7 @@ img,svg,canvas{max-width:100%}
       <span class="chev">›</span>
     </button>
     <div class="charge-actions">
-      <button class="btn-complete" onclick="completeCharging()">Complete Charging &amp; Pay</button>
+      <button class="btn-complete" onclick="completeCharging()">Stop Charging</button>
       <div class="demo-note">Demo session — simulated in-app, not connected to a real charger yet.</div>
     </div>
   </div>
@@ -655,7 +661,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.5.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.5.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -667,7 +673,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.5.0-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.5.1-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -736,7 +742,7 @@ img,svg,canvas{max-width:100%}
 
 <script src="vendor/leaflet.js">
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.5.0-beta";
+const APP_VERSION="0.5.1-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1164,6 +1170,11 @@ function renderHome(){
     </div>`).join("");
 }
 /* ---------- station detail ---------- */
+function selectConnector(el,type){
+  state.selectedConnector=type;
+  document.querySelectorAll(".conn-row").forEach(r=>r.classList.toggle("sel",r===el));
+  const b=$("st-start"); if(b) b.textContent="Start Charging · "+type;
+}
 function openStation(id){
   const s=state.stations.find(x=>x.id===id); if(!s) return;
   state.selectedId=id;
@@ -1179,12 +1190,14 @@ function openStation(id){
     if(hasAvail){ av=Math.max(0,Math.min(cnt,Math.round(s.available/types.length)+(i===0?s.available-Math.round(s.available/types.length)*types.length:0))); }
     return {t,cnt,av};
   });
-  const connRows=perType.map(c=>`
-    <div class="conn-row">
+  state.selectedConnector=types[0];
+  const connRows=perType.map((c,i)=>`
+    <button class="conn-row${i===0?" sel":""}" data-conn="${esc(c.t)}" onclick="selectConnector(this,'${esc(c.t)}')">
       <span class="conn-ic"><span class="icon" data-icon="plug"></span></span>
       <span><b>${esc(c.t)}</b><span class="sub">${s.maxKw?Math.round(s.maxKw)+" kW max · ":""}${c.cnt} connector${c.cnt>1?"s":""}</span></span>
       <span class="conn-status"><b style="color:#16a34a"><span class="dot-av"></span>${c.av} available</b><span>of ${c.cnt}</span></span>
-    </div>`).join("");
+      <span class="conn-radio"></span>
+    </button>`).join("");
   const amenities=[
     ["bolt","Fast charging"+(s.maxKw?" · up to "+Math.round(s.maxKw)+" kW":"")],
     ["plug","Connectors · "+types.join(", ")],
@@ -1213,28 +1226,12 @@ function openStation(id){
         <div><b>${total}</b><span>Total<br>connectors</span></div>
       </div>
       <hr class="st-hr">
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
-        <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
-        <span><b>${s.maxKw?"Fast charging up to "+Math.round(s.maxKw)+" kW":"Charging available"}</b><p>${availTxt} right now.</p></span></div>
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="heart"></span></span>
-        <span><b>Save this station</b><p>Tap the heart to keep it in Saved stations on your Profile.</p></span></div>
-      <div class="st-hl"><span class="ic"><span class="icon" data-icon="plug"></span></span>
-        <span><b>Operated by ${esc(s.operator||s.name)}</b><p>${s.demo?"Demo station in this beta.":state.source==="google"?"Live data · Google Places":"Live data · OpenStreetMap"}</p></span></div>
-      <hr class="st-hr">
-      <h3 class="st-sec">Available connectors</h3>
+      <h3 class="st-sec">Select connector</h3>
       ${connRows}
-      <hr class="st-hr">
-      <h3 class="st-sec">What this station offers</h3>
-      ${amenities.map(a=>`<div class="amen-row"><span class="icon" data-icon="${a[0]}"></span><span>${esc(a[1])}</span></div>`).join("")}
-      <div class="amen-row"><span class="icon" data-icon="plug"></span><span style="color:#16a34a;font-weight:600">${dispAvail} connectors available</span></div>
-      ${s.phone?`<button class="st-showall" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
-      <button class="st-showall" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
-      <div class="demo-note" style="margin-top:18px">Charging is simulated in this beta — not connected to a real charger yet.</div>
     </div>
     <div class="st-bottom"><div class="in">
       <div class="st-price"><b>₹${state.settings.priceKwh}</b> per kWh · ${availTxt}</div>
-      <button class="btn-reserve" onclick="startCharging('${s.id}')">Start Charging</button>
+      <button class="btn-reserve" id="st-start" onclick="startCharging('${s.id}')">Start Charging · ${esc(types[0])}</button>
     </div></div>`;
   paintIcons($("station-page"));
   go("station");
