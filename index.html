@@ -548,6 +548,12 @@ img,svg,canvas{max-width:100%}
 .plate-in{display:flex;align-items:stretch;border:2px solid #111214;border-radius:16px;overflow:hidden}
 .plate-in .ind{background:#16a34a;color:#fff;display:grid;place-items:center;padding:0 12px;font-weight:650;font-size:12px}
 .plate-in input{flex:1;min-width:0;border:none;outline:none;padding:18px 14px;font-size:19px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.av-hero.white{background:#fff;color:#111214;border:1.5px solid #eceef0}
+.av-hero.white small{color:#8a8f98}
+.done-wrap{text-align:center;padding-top:8px}
+.done-check{width:84px;height:84px;border-radius:50%;background:#e9fbeF;background:#e9fbef;color:#16a34a;display:grid;place-items:center;font-size:42px;margin:0 auto 20px;animation:boltPop .6s cubic-bezier(.2,.9,.3,1.5) both}
+.done-card{background:#fff;border:1.5px solid #eceef0;border-radius:24px;padding:24px;text-align:center;margin:22px 0}
+.done-card .big{font-size:56px}.done-card b{font-size:20px;display:block;margin:10px 0 6px}
 </style>
 </head>
 <body>
@@ -716,7 +722,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.11-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.12-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -815,7 +821,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.11-beta";
+const APP_VERSION="1.0.12-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1673,7 +1679,7 @@ function avToModel(){ if(!avSel.brand){toast("Select brand");return;} avStep="mo
 function avPickModel(m){ avSel.model=m; haptic(); avToModel(); setTimeout(avToReg,220); }
 function avToReg(){ if(!avSel.model){toast("Select model");return;} avStep="reg"; haptic();
   avHead("Add your registration number","The last step before you start charging.");
-  $("av-body").innerHTML=avSteps(4)+'<div class="av-hero"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+" "+avSel.model+'</b><small>'+avSel.cat+' <button style="color:#1DD562;margin-left:8px" onclick="avToModel()">Edit</button></small></div>'
+  $("av-body").innerHTML=avSteps(4)+'<div class="av-hero white"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+" "+avSel.model+'</b><small>'+avSel.cat+' <button style="color:#1DD562;margin-left:8px" onclick="avToModel()">Edit</button></small></div>'
    +'<label style="font-size:13px;font-weight:600;display:block;margin:0 0 10px">Number plate</label>'
    +'<div class="plate-in"><span class="ind">IND</span><input id="av-reg" placeholder="KL 11 AB 1234" value="'+avSel.reg+'"></div>'
    +'<div style="color:#8a8f98;font-size:12.5px;margin-top:10px">Exactly as on your plate. Used to identify your EV at chargers.</div>'
@@ -1685,11 +1691,16 @@ function avSave(){ avSel.reg=$("av-reg").value.trim().toUpperCase(); if(avSel.re
   const ex=state.vehicles.find(v=>v.name===name);
   if(ex){ex.primary=true;ex.reg=avSel.reg;ex.type=avSel.cat+" · Electric";} else state.vehicles.push({name,type:avSel.cat+" · Electric",reg:avSel.reg,primary:true});
   store.set("vehicles",state.vehicles); renderVehicles(); avStep="done"; haptic();
-  $("av-skip").style.display="none"; avHead("Vehicle added","You're all set. We'll now show chargers that fit your EV.");
-  $("av-body").innerHTML='<div style="width:64px;height:64px;border-radius:50%;background:#111214;color:#fff;display:grid;place-items:center;font-size:30px;margin:10px 0 22px">✓</div>'
-   +'<div class="av-card" style="background:#f6f7f8;border:none"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+name+'</b><span class="av-plate"><i>IND</i>'+avSel.reg+'</span></span></div>'
-   +'<div class="av-foot"><button class="ob-btn" onclick="closeAddVehicle();go(\'charge\')">Find chargers</button>'
-   +'<button class="ob-btn" style="background:#f1f2f4;color:#111214;margin-top:10px" onclick="avSel={cat:\'\',brand:\'\',model:\'\',reg:\'\'};openAddVehicle(false)">Add another vehicle</button></div>'; }
+  $("av-skip").style.display="none"; avHead("","");
+  $("av-body").innerHTML='<div class="done-wrap"><div class="done-check">\u2713</div>'
+   +'<h2 class="ob-title" style="margin-bottom:8px">Vehicle added</h2><p class="ob-sub" style="margin-bottom:0">You\'re all set. We\'ll now show chargers that fit your EV.</p>'
+   +'<div class="done-card"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+name+'</b><span style="color:#8a8f98;font-size:13px;display:block;margin-bottom:12px">'+avSel.cat+' \u00b7 Primary vehicle</span><span class="av-plate"><i>IND</i>'+avSel.reg+'</span></div></div>'
+   +'<div class="av-foot">'
+   +(avAfterLogin
+     ?'<button class="ob-btn" onclick="closeAddVehicle();go(\'charge\')">Find chargers</button>'
+      +'<button class="ob-btn" style="background:#f1f2f4;color:#111214;margin-top:10px" onclick="avSel={cat:\'\',brand:\'\',model:\'\',reg:\'\'};openAddVehicle(true)">Add another vehicle</button>'
+     :'<button class="ob-btn" onclick="closeAddVehicle();go(\'home\')">Back to home</button>')
+   +'</div>'; }
 function avCustom(){ const name=prompt("Enter your EV name (brand + model)"); if(!name)return;
   avSel.brand=""; avSel.model=name.trim(); avToReg(); }
 function closeAddVehicle(){ $("addveh").classList.remove("show"); }
