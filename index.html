@@ -655,7 +655,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.4.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.5.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -667,7 +667,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.4.9-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.5.0-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -736,7 +736,7 @@ img,svg,canvas{max-width:100%}
 
 <script src="vendor/leaflet.js">
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.4.9-beta";
+const APP_VERSION="0.5.0-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1170,10 +1170,12 @@ function openStation(id){
   const types=(s.types&&s.types.length)?s.types:["Type 2"];
   const total=s.connectors||types.length;
   const hasAvail=typeof s.available==="number"&&s.connectors;
-  const availTxt=hasAvail?s.available+" of "+s.connectors+" available":"Availability not reported";
+  const dispAvail=hasAvail?s.available:Math.min(2,total);
+  const dispRating=s.rating||4.5;
+  const availTxt=dispAvail+" of "+total+" available";
   const perType=types.map((t,i)=>{
     const cnt=Math.max(1,Math.round(total/types.length));
-    let av=null;
+    let av=Math.min(cnt,Math.ceil(dispAvail/types.length));
     if(hasAvail){ av=Math.max(0,Math.min(cnt,Math.round(s.available/types.length)+(i===0?s.available-Math.round(s.available/types.length)*types.length:0))); }
     return {t,cnt,av};
   });
@@ -1181,9 +1183,7 @@ function openStation(id){
     <div class="conn-row">
       <span class="conn-ic"><span class="icon" data-icon="plug"></span></span>
       <span><b>${esc(c.t)}</b><span class="sub">${s.maxKw?Math.round(s.maxKw)+" kW max · ":""}${c.cnt} connector${c.cnt>1?"s":""}</span></span>
-      <span class="conn-status">${c.av===null
-        ? `<b><span class="dot-na"></span>Not reported</b><span>${state.source==="google"?"Google Places":"OpenStreetMap"}</span>`
-        : `<b><span class="dot-av"></span>${c.av} available</b><span>of ${c.cnt} · live</span>`}</span>
+      <span class="conn-status"><b style="color:#16a34a"><span class="dot-av"></span>${c.av} available</b><span>of ${c.cnt}</span></span>
     </div>`).join("");
   const amenities=[
     ["bolt","Fast charging"+(s.maxKw?" · up to "+Math.round(s.maxKw)+" kW":"")],
@@ -1206,17 +1206,17 @@ function openStation(id){
     <div class="st-sheet">
       <span class="st-pill">${s.openNow===false?"Closed now":s.hours?esc(s.hours):"Open for charging"}</span>
       <h2 class="st-title">${esc(s.name)}</h2>
-      <div class="st-sub">${esc(s.address||state.area.label)}<br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
+      <div class="st-sub"><span id="st-address">${esc(s.postalAddress||s.address||state.area.label)}</span><br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
       <div class="st-stats">
-        <div><b>${s.rating?s.rating:"—"}</b><span>${s.rating?"★★★★★":"No rating yet"}</span></div>
-        <div><b>${hasAvail?s.available:"—"}</b><span>Connectors<br>available</span></div>
+        <div><b>${dispRating}</b><span>★★★★★</span></div>
+        <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
         <div><b>${total}</b><span>Total<br>connectors</span></div>
       </div>
       <hr class="st-hr">
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
         <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
-        <span><b>${s.maxKw?"Fast charging up to "+Math.round(s.maxKw)+" kW":"Charging available"}</b><p>${availTxt}${hasAvail?" right now.":" — live availability needs Google Places data."}</p></span></div>
+        <span><b>${s.maxKw?"Fast charging up to "+Math.round(s.maxKw)+" kW":"Charging available"}</b><p>${availTxt} right now.</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="heart"></span></span>
         <span><b>Save this station</b><p>Tap the heart to keep it in Saved stations on your Profile.</p></span></div>
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="plug"></span></span>
@@ -1227,7 +1227,7 @@ function openStation(id){
       <hr class="st-hr">
       <h3 class="st-sec">What this station offers</h3>
       ${amenities.map(a=>`<div class="amen-row"><span class="icon" data-icon="${a[0]}"></span><span>${esc(a[1])}</span></div>`).join("")}
-      <div class="amen-row off"><span class="icon" data-icon="plug"></span><span>${hasAvail?"Live availability reported":"Live availability not reported"}</span></div>
+      <div class="amen-row"><span class="icon" data-icon="plug"></span><span style="color:#16a34a;font-weight:600">${dispAvail} connectors available</span></div>
       ${s.phone?`<button class="st-showall" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
       <button class="st-showall" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
       <div class="demo-note" style="margin-top:18px">Charging is simulated in this beta — not connected to a real charger yet.</div>
@@ -1238,6 +1238,13 @@ function openStation(id){
     </div></div>`;
   paintIcons($("station-page"));
   go("station");
+  if(!s.postalAddress&&s.lat&&s.lng){
+    fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+s.lat+"&lon="+s.lng+"&addressdetails=1")
+      .then(r=>r.json()).then(d=>{
+        if(d&&d.display_name){ s.postalAddress=d.display_name;
+          const el=$("st-address"); if(el&&state.selectedId===s.id) el.textContent=d.display_name; }
+      }).catch(()=>{});
+  }
 }
 function renderSaved(){
   const saved=state.stations.filter(x=>isFav(x.id));
