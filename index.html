@@ -424,6 +424,13 @@ img,svg,canvas{max-width:100%}
 .st-stats b{font-size:17px;font-weight:600;display:block}
 .st-stats span{font-size:12.5px;color:#6b7280;display:block;margin-top:3px;line-height:1.35}
 .st-pill{display:table;margin:0;background:#f4f5f7;color:#374151;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px}
+.fav-card{display:flex;align-items:center;gap:14px;border:1px solid #e5e7eb;border-radius:18px;padding:16px;margin-top:22px}
+.fav-badge{display:flex;align-items:center;gap:4px;text-align:center;font-weight:600;font-size:15px;line-height:1.15;flex:none}
+.fav-badge svg{width:18px;height:36px;flex:none}
+.fav-txt{flex:1;font-size:14px;line-height:1.4}
+.fav-rate{text-align:center;flex:none}.fav-rate b{font-size:18px;display:block}.fav-rate span{font-size:11px;letter-spacing:1px}
+.fav-rev{text-align:center;flex:none;border-left:1px solid #e5e7eb;padding-left:14px}.fav-rev b{font-size:18px;display:block}.fav-rev span{font-size:12.5px}
+@media(max-width:380px){.fav-txt{display:none}}
 .st-hr{border:none;border-top:1px solid #eef0f2;margin:26px 0}
 .st-hl{display:flex;gap:16px;padding:13px 0;align-items:flex-start}
 .st-hl .ic{width:46px;height:46px;border-radius:14px;background:#f4f5f7;display:grid;place-items:center;flex:none}
@@ -670,7 +677,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +689,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.1-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.2-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +759,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.1-beta";
+const APP_VERSION="0.7.2-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1227,6 +1234,12 @@ function openStation(id){
         <div><b>${dispRating}</b><span>★★★★★</span></div>
         <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
+      </div>
+      <div class="fav-card">
+        <div class="fav-badge"><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg><span>Driver<br>favourite</span><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8" style="transform:scaleX(-1)"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg></div>
+        <div class="fav-txt">One of the most loved stations on Zumm, according to drivers</div>
+        <div class="fav-rate"><b>${dispRating}</b><span>★★★★★</span></div>
+        <div class="fav-rev"><b>6</b><span>Reviews</span></div>
       </div>
       <hr class="st-hr">
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
