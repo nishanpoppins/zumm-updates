@@ -404,6 +404,55 @@ img,svg,canvas{max-width:100%}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 .hint{font-size:12.5px;color:#9aa0a8;margin:12px 0 0;line-height:1.5}
+
+/* Airbnb-style station page */
+#station-page{padding:0 0 calc(150px + var(--safe-b))}
+.st-hero{position:relative;height:300px;background:linear-gradient(160deg,#123524,#1d6b4a 55%,#7fc8a9);overflow:hidden}
+.st-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st-top{position:absolute;top:calc(14px + var(--safe-t));left:16px;right:16px;display:flex;align-items:center;z-index:3}
+.st-top .sp{flex:1}
+.st-round{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.18);color:#111214}
+.st-round .icon{width:20px;height:20px}
+.st-round.on{color:#e5484d}
+.st-count{position:absolute;right:16px;bottom:44px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;z-index:3}
+.st-sheet{position:relative;background:#fff;border-radius:28px 28px 0 0;margin-top:-28px;padding:26px 22px 0;z-index:2}
+.st-title{font-size:27px;font-weight:600;letter-spacing:-.5px;line-height:1.2;text-align:center;margin:0}
+.st-sub{text-align:center;color:#6b7280;font-size:15px;margin-top:10px;line-height:1.5}
+.st-stats{display:flex;align-items:stretch;justify-content:center;gap:0;margin-top:22px;text-align:center}
+.st-stats>div{flex:1;padding:0 6px}
+.st-stats>div+div{border-left:1px solid #e5e7eb}
+.st-stats b{font-size:17px;font-weight:600;display:block}
+.st-stats span{font-size:12.5px;color:#6b7280;display:block;margin-top:3px;line-height:1.35}
+.st-pill{display:table;margin:18px auto 0;background:#f4f5f7;color:#374151;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px}
+.st-hr{border:none;border-top:1px solid #eef0f2;margin:26px 0}
+.st-hl{display:flex;gap:16px;padding:13px 0;align-items:flex-start}
+.st-hl .ic{width:46px;height:46px;border-radius:14px;background:#f4f5f7;display:grid;place-items:center;flex:none}
+.st-hl .ic .icon{width:22px;height:22px}
+.st-hl b{font-size:15.5px;font-weight:600;display:block}
+.st-hl p{margin:3px 0 0;color:#6b7280;font-size:14px;line-height:1.5}
+.st-sec{font-size:21px;font-weight:600;letter-spacing:-.3px;margin:0 0 8px}
+.conn-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #f0f1f3}
+.conn-row:last-child{border-bottom:none}
+.conn-ic{width:46px;height:46px;border-radius:14px;background:#e7f7ec;display:grid;place-items:center;flex:none;color:#159947}
+.conn-ic .icon{width:22px;height:22px}
+.conn-row b{font-size:15.5px;font-weight:600;display:block}
+.conn-row span.sub{color:#6b7280;font-size:13.5px;display:block;margin-top:2px}
+.conn-status{margin-left:auto;text-align:right;flex:none}
+.conn-status b{font-size:14.5px}
+.conn-status span{font-size:12.5px;color:#6b7280;display:block;margin-top:2px}
+.dot-av{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px}
+.dot-na{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d1d5db;margin-right:6px}
+.amen-row{display:flex;align-items:center;gap:16px;padding:13px 0;font-size:15.5px}
+.amen-row .icon{width:24px;height:24px;color:#374151}
+.amen-row.off{color:#9aa0a8}
+.amen-row.off span{text-decoration:line-through}
+.st-showall{width:100%;background:#f4f5f7;border-radius:14px;padding:16px;font-size:15.5px;font-weight:600;margin-top:16px}
+.st-bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eef0f2;padding:14px 20px calc(14px + var(--safe-b));z-index:800}
+.st-bottom .in{max-width:640px;margin:0 auto}
+.st-price{font-size:14px;color:#6b7280;margin-bottom:10px}
+.st-price b{color:#111214;font-size:16px;text-decoration:underline}
+.btn-reserve{width:100%;background:linear-gradient(90deg,#e61e4d,#d70466);color:#fff;font-size:16.5px;font-weight:600;padding:17px;border-radius:14px}
+@media(min-width:600px){.st-sheet{padding:30px 34px 0}.st-hero{height:340px}}
 </style>
 </head>
 <body>
@@ -601,7 +650,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.4.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.4.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -613,7 +662,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.4.5-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.4.7-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -682,7 +731,7 @@ img,svg,canvas{max-width:100%}
 
 <script src="vendor/leaflet.js">
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.4.5-beta";
+const APP_VERSION="0.4.7-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -736,6 +785,8 @@ const ICONS = {
   smiley:I('<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8.5 14.5a5 5 0 0 0 7 0"/>'),
   "chevron-left":I('<path d="m14.5 5-7 7 7 7"/>'),
   x:I('<path d="M5 5l14 14M19 5 5 19"/>'),
+  pin:I('<path d="M12 21s-6.5-5.3-6.5-10.3A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.7C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>'),
+  wallet:I('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/>'),
   plug:I('<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),
   nav:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>'
@@ -801,6 +852,7 @@ function go(screen, fromHistory){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   $("screen-"+screen).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("on",n.dataset.nav===screen));
+  $("bottom-nav").style.display=(screen==="station")?"none":"flex";
 
   window.scrollTo(0,0);
   if(screen==="profile"){ renderProfileData(); }
@@ -1110,32 +1162,75 @@ function renderHome(){
 function openStation(id){
   const s=state.stations.find(x=>x.id===id); if(!s) return;
   state.selectedId=id;
-  const avail=(typeof s.available==="number"&&s.connectors)
-    ? s.available+" of "+s.connectors+" available"
-    : "Not reported";
+  const types=(s.types&&s.types.length)?s.types:["Type 2"];
+  const total=s.connectors||types.length;
+  const hasAvail=typeof s.available==="number"&&s.connectors;
+  const availTxt=hasAvail?s.available+" of "+s.connectors+" available":"Availability not reported";
+  const perType=types.map((t,i)=>{
+    const cnt=Math.max(1,Math.round(total/types.length));
+    let av=null;
+    if(hasAvail){ av=Math.max(0,Math.min(cnt,Math.round(s.available/types.length)+(i===0?s.available-Math.round(s.available/types.length)*types.length:0))); }
+    return {t,cnt,av};
+  });
+  const connRows=perType.map(c=>`
+    <div class="conn-row">
+      <span class="conn-ic"><span class="icon" data-icon="plug"></span></span>
+      <span><b>${esc(c.t)}</b><span class="sub">${s.maxKw?Math.round(s.maxKw)+" kW max · ":""}${c.cnt} connector${c.cnt>1?"s":""}</span></span>
+      <span class="conn-status">${c.av===null
+        ? `<b><span class="dot-na"></span>Not reported</b><span>${state.source==="google"?"Google Places":"OpenStreetMap"}</span>`
+        : `<b><span class="dot-av"></span>${c.av} available</b><span>of ${c.cnt} · live</span>`}</span>
+    </div>`).join("");
+  const amenities=[
+    ["bolt","Fast charging"+(s.maxKw?" · up to "+Math.round(s.maxKw)+" kW":"")],
+    ["plug","Connectors · "+types.join(", ")],
+    ["clock",s.hours||(s.openNow===true?"Open now":s.openNow===false?"Closed now":"Hours not reported")],
+    ["pin",fmtDist(s.dist)+" from "+state.area.label],
+    ["wallet","₹"+state.settings.priceKwh+" per kWh · demo rate"]
+  ];
   $("station-page").innerHTML=`
-    <div class="charge-page-head">
-      <button onclick="history.back()" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
-      <h1>Station</h1>
-      <button class="heart-btn${isFav(s.id)?" on":""}" onclick="toggleFav('${s.id}');openStation('${s.id}')" aria-label="Favourite"><span class="icon" data-icon="heart"></span></button>
+    <div class="st-hero">
+      <img class="st-photo" src="assets/station-hero.webp" alt="EV charging station">
+      <div class="st-top">
+        <button class="st-round" onclick="history.back()" aria-label="Back"><span class="icon" data-icon="chevron-left"></span></button>
+        <span class="sp"></span>
+        <button class="st-round" onclick="navigateTo('${s.id}')" aria-label="Navigate"><span class="icon" data-icon="pin"></span></button>
+        <button class="st-round${isFav(s.id)?" on":""}" style="margin-left:10px" onclick="toggleFav('${s.id}');openStation('${s.id}')" aria-label="Favourite"><span class="icon" data-icon="heart"></span></button>
+      </div>
+      <span class="st-count">1 / 1</span>
     </div>
-    <div class="station-hero">
-      <div class="bolt-badge"><span class="icon" data-icon="bolt"></span></div>
-      <h2>${esc(s.name)}</h2>
-      <p>${esc(s.address||state.area.label)}${s.operator?`<br>by ${esc(s.operator)}`:""}${s.demo?`<br><b>Demo station</b>`:""}</p>
+    <div class="st-sheet">
+      <h2 class="st-title">${esc(s.name)}</h2>
+      <div class="st-sub">EV charging station in ${esc(state.area.label)}${s.address?`<br>${esc(s.address)}`:""}<br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
+      <div class="st-stats">
+        <div><b>${s.rating?s.rating:"—"}</b><span>${s.rating?"★★★★★":"No rating yet"}</span></div>
+        <div><b>${hasAvail?s.available:"—"}</b><span>Connectors<br>available</span></div>
+        <div><b>${total}</b><span>Total<br>connectors</span></div>
+      </div>
+      <span class="st-pill">${s.openNow===false?"Closed now":s.hours?esc(s.hours):"Open for charging"}</span>
+      <hr class="st-hr">
+      <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
+        <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
+      <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
+        <span><b>${s.maxKw?"Fast charging up to "+Math.round(s.maxKw)+" kW":"Charging available"}</b><p>${availTxt}${hasAvail?" right now.":" — live availability needs Google Places data."}</p></span></div>
+      <div class="st-hl"><span class="ic"><span class="icon" data-icon="heart"></span></span>
+        <span><b>Save this station</b><p>Tap the heart to keep it in Saved stations on your Profile.</p></span></div>
+      <div class="st-hl"><span class="ic"><span class="icon" data-icon="plug"></span></span>
+        <span><b>Operated by ${esc(s.operator||s.name)}</b><p>${s.demo?"Demo station in this beta.":state.source==="google"?"Live data · Google Places":"Live data · OpenStreetMap"}</p></span></div>
+      <hr class="st-hr">
+      <h3 class="st-sec">Available connectors</h3>
+      ${connRows}
+      <hr class="st-hr">
+      <h3 class="st-sec">What this station offers</h3>
+      ${amenities.map(a=>`<div class="amen-row"><span class="icon" data-icon="${a[0]}"></span><span>${esc(a[1])}</span></div>`).join("")}
+      <div class="amen-row off"><span class="icon" data-icon="plug"></span><span>${hasAvail?"Live availability reported":"Live availability not reported"}</span></div>
+      ${s.phone?`<button class="st-showall" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
+      <button class="st-showall" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
+      <div class="demo-note" style="margin-top:18px">Charging is simulated in this beta — not connected to a real charger yet.</div>
     </div>
-    <div class="info-grid">
-      <div class="stat-card"><div class="lbl">Distance</div><div class="val">${fmtDist(s.dist)}</div><div class="unit">from ${esc(state.area.label)}</div></div>
-      <div class="stat-card"><div class="lbl">Max power</div><div class="val">${s.maxKw?Math.round(s.maxKw):"—"}</div><div class="unit">kW</div></div>
-      <div class="stat-card"><div class="lbl">Connectors</div><div class="val" style="font-size:19px">${esc((s.types&&s.types.length)?s.types.join(", "):"Type 2")}</div><div class="unit">${s.connectors?s.connectors+" charger"+(s.connectors>1?"s":""):"count not reported"}</div></div>
-      <div class="stat-card"><div class="lbl">Availability</div><div class="val" style="font-size:19px">${avail}</div><div class="unit">${state.source==="google"?"Live · Google Places":"Live · OpenStreetMap"}</div></div>
-      <div class="stat-card"><div class="lbl">Hours</div><div class="val" style="font-size:19px">${esc(s.hours||(s.openNow===true?"Open now":s.openNow===false?"Closed now":"Not reported"))}</div><div class="unit">${s.rating?"★ "+s.rating+" rating":""}</div></div>
-      <div class="stat-card"><div class="lbl">Price</div><div class="val">₹${state.settings.priceKwh}</div><div class="unit">per kWh · demo rate</div></div>
-    </div>
-    <button class="btn-complete" onclick="startCharging('${s.id}')">Start Charging</button>
-    <button class="btn-outline" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
-    ${s.phone?`<button class="btn-outline" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
-    <div class="demo-note">Charging is simulated in this beta — not connected to a real charger yet.</div>`;
+    <div class="st-bottom"><div class="in">
+      <div class="st-price"><b>₹${state.settings.priceKwh}</b> per kWh · ${availTxt}</div>
+      <button class="btn-reserve" onclick="startCharging('${s.id}')">Start Charging</button>
+    </div></div>`;
   paintIcons($("station-page"));
   go("station");
 }
