@@ -781,7 +781,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.30-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.31-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -880,7 +880,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.30-beta";
+const APP_VERSION="1.0.31-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1101,6 +1101,12 @@ async function refreshStations(manual){
   }
   if(!stations){ try{ stations=await fetchOsmStations(); source="osm"; }catch(e){} }
   if(!stations){ stations=DEMO.map(s=>({...s})); source="demo"; }
+  try{ const cr=await fetch("https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/stations.json?t="+Date.now(),{cache:"no-store"});
+    if(cr.ok){ const cj=await cr.json(); const list=Array.isArray(cj)?cj:(cj.stations||[]);
+      list.filter(x=>x&&x.name&&x.active!==false).forEach((x,i)=>{ stations.unshift({id:"console_"+(x.id||i),name:x.name,operator:x.operator||"",lat:+x.lat||state.area.lat,lng:+x.lng||state.area.lng,address:x.address||x.city||state.area.label,connectors:+x.connectors||2,available:x.available!=null?+x.available:null,maxKw:+x.maxKw||+x.kw||null,types:x.types||["Type 2"],dc:(+x.maxKw||0)>=40,open24:x.open24!==false,openNow:true,phone:x.phone||"",price:x.price||null,console:true}); }); } }catch(e){}
+  try{ const br=await fetch("https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/banners.json?t="+Date.now(),{cache:"no-store"});
+    if(br.ok){ const bj=await br.json(); const bl=Array.isArray(bj)?bj:(bj.banners||[]); const act=bl.find(x=>x&&x.active!==false&&x.image);
+      if(act){ const img=document.querySelector(".xmas>img"); if(img) img.src=act.image; } } }catch(e){}
   stations.forEach(s=>{ s.dist=haversine(state.area.lat,state.area.lng,s.lat,s.lng); });
   stations.sort((a,b)=>a.dist-b.dist);
   state.stations=stations; state.source=source; state.loading=false;
