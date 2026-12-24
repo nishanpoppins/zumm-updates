@@ -459,7 +459,7 @@ img,svg,canvas{max-width:100%}
 .st-bottom .in{max-width:640px;margin:0 auto}
 .st-price{font-size:14px;color:#6b7280;margin-bottom:10px}
 .st-price b{color:#111214;font-size:16px;text-decoration:underline}
-.btn-reserve{width:100%;background:linear-gradient(90deg,#e61e4d,#d70466);color:#fff;font-size:16.5px;font-weight:600;padding:17px;border-radius:14px}
+.btn-reserve{width:100%;background:#1DD562;color:#0b2e18;font-size:16.5px;font-weight:600;padding:17px;border-radius:14px}
 @media(min-width:600px){.st-sheet{padding:30px 34px 0}.st-hero{height:340px}}
 
 .charge-row{display:flex;align-items:center;gap:10px;margin-top:18px}
@@ -670,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.6-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.6-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.7-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.6-beta";
+const APP_VERSION="0.7.7-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
