@@ -1349,7 +1349,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1401,7 +1401,7 @@ img,svg,canvas{max-width:100%}
   <div class="ob-note" id="ob-note"></div>
 </div>
 <div id="addveh">
-  <button class="ob-skip" id="av-skip" onclick="closeAddVehicle()" style="display:none">Skip</button>
+  <div style="display:flex;justify-content:space-between;align-items:center"><button id="av-back" onclick="avBack()" style="font-size:15px;color:#111214;padding:8px 0">‹ Back</button><button class="ob-skip" id="av-skip" onclick="closeAddVehicle()" style="display:none">Skip</button></div>
   <h2 class="ob-title" id="av-title">Add your EV</h2>
   <p class="ob-sub" id="av-sub">What type of vehicle do you drive?</p>
   <div id="av-body"></div>
@@ -1447,7 +1447,7 @@ img,svg,canvas{max-width:100%}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.5-beta";
+const APP_VERSION="1.0.6-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2275,14 +2275,16 @@ const EV_CATALOG={
 };
 const CAT_ICON={"2 Wheeler":"🛵","3 Wheeler":"🛺","4 Wheeler":"🚗","Heavy":"🚚"};
 let avAfterLogin=false;
-function openAddVehicle(afterLogin){ avAfterLogin=!!afterLogin; $("av-skip").style.display=afterLogin?"":"none";
+let avStep="cat";
+function avBack(){ haptic(); if(avStep==="model"){avStep="cat";openAddVehicle(avAfterLogin);} else closeAddVehicle(); }
+function openAddVehicle(afterLogin){ avStep="cat"; avAfterLogin=!!afterLogin; $("av-skip").style.display=afterLogin?"":"none";
   $("av-title").textContent=afterLogin?"Add your EV":"Add Vehicle"; $("av-sub").textContent="What type of vehicle do you drive?";
   $("av-body").innerHTML='<div class="cat-grid">'+Object.keys(EV_CATALOG).map(c=>'<button class="cat-btn" onclick="avCategory(\''+c+'\')"><span>'+CAT_ICON[c]+'</span>'+c+'</button>').join("")+'</div>';
   $("addveh").classList.add("show"); }
-function avCategory(cat){ haptic(); $("av-title").textContent=cat+" EVs"; $("av-sub").textContent="Choose your brand and model.";
+function avCategory(cat){ avStep="model"; haptic(); $("av-title").textContent=cat+" EVs"; $("av-sub").textContent="Choose your brand and model.";
   $("av-body").innerHTML=EV_CATALOG[cat].map(m=>'<button class="ev-row" onclick="avPick(\''+cat+'\',\''+m[0]+'\',\''+m[1]+'\')"><b>'+m[0]+' '+m[1]+'</b><span>'+m[0]+' ›</span></button>').join("")
    +'<button class="ev-row" onclick="avCustom(\''+cat+'\')"><b>Other EV</b><span>Type name ›</span></button>'
-   +'<button class="ob-note" style="width:100%" onclick="openAddVehicle(avAfterLogin)">‹ Back</button>'; }
+   '; }
 function avPick(cat,brand,model){ const name=brand+" "+model;
   if(!state.vehicles.some(v=>v.name===name)) state.vehicles.push({name,type:cat+" · Electric"});
   store.set("vehicles",state.vehicles); closeAddVehicle(); renderVehicles(); haptic(); toast(name+" added ⚡"); }
