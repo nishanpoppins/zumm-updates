@@ -795,7 +795,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.43-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.44-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -894,7 +894,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.43-beta";
+const APP_VERSION="1.0.44-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1789,7 +1789,7 @@ function showTicket(){haptic();var o=document.getElementById("ticket-overlay");o
 </script>
 <script>
 let snowCtx=null,snowGain=null;
-function snowSound(on){
+function {
  try{
   if(on){
    if(!snowCtx){snowCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -1804,8 +1804,8 @@ function snowSound(on){
  }catch(e){}
 }
 const _go=window.go;
-if(typeof _go==="function"){window.go=function(id,skip){const r=_go(id,skip);snowSound(id==="home");return r;};}
-document.addEventListener("pointerdown",function once(){const a=document.querySelector(".screen.active");snowSound(a&&a.id==="screen-home");document.removeEventListener("pointerdown",once);});
+if(typeof _go==="function"){window.go=function(id,skip){const r=_go(id,skip);return r;};}
+document.addEventListener("pointerdown",function once(){const a=document.querySelector(".screen.active");document.removeEventListener("pointerdown",once);});
 </script>
 <div id="topup-page"></div>
 <script>
