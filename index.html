@@ -676,7 +676,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -688,7 +688,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.3-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.4-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -758,7 +758,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.3-beta";
+const APP_VERSION="0.7.4-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1234,12 +1234,6 @@ function openStation(id){
         <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
-      <div class="fav-card">
-        <div class="fav-badge"><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg><span>Driver<br>favourite</span><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8" style="transform:scaleX(-1)"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg></div>
-        <div class="fav-txt">One of the most loved stations on Zumm, according to drivers</div>
-        <div class="fav-rate"><b>${dispRating}</b><span>★★★★★</span></div>
-        <div class="fav-rev"><b>6</b><span>Reviews</span></div>
-      </div>
       <hr class="st-hr">
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="pin"></span></span>
         <span><b>${fmtDist(s.dist)} from ${esc(state.area.label)}</b><p>${esc(s.postalAddress||s.address||"Tap Navigate for directions in Google Maps.")}</p></span></div>
@@ -1257,6 +1251,13 @@ function openStation(id){
       ${amenities.map(a=>`<div class="amen-row"><span class="icon" data-icon="${a[0]}"></span><span>${esc(a[1])}</span></div>`).join("")}
       ${s.phone?`<button class="st-showall" onclick="window.location.href='tel:${esc(s.phone)}'">Call station · ${esc(s.phone)}</button>`:""}
       <button class="st-showall" onclick="navigateTo('${s.id}')">Navigate with Google Maps</button>
+
+      <div class="fav-card">
+        <div class="fav-badge"><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg><span>Driver<br>favourite</span><svg viewBox="0 0 20 40" fill="none" stroke="#111" stroke-width="1.8" style="transform:scaleX(-1)"><path d="M16 38C8 30 5 18 8 3"/><path d="M11 32c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 23c-4 0-7-2-8-6 4 0 7 2 8 6Z"/><path d="M9 14c-4 0-7-2-8-6 4 0 7 2 8 6Z"/></svg></div>
+        <div class="fav-txt">One of the most loved stations on Zumm, according to drivers</div>
+        <div class="fav-rate"><b>${dispRating}</b><span>★★★★★</span></div>
+        <div class="fav-rev"><b>6</b><span>Reviews</span></div>
+      </div>
       <div class="demo-note" style="margin-top:18px">Charging is simulated in this beta — not connected to a real charger yet.</div>
     </div>
     <div class="st-bottom"><div class="in">
