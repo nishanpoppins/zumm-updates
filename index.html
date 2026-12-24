@@ -581,6 +581,16 @@ img,svg,canvas{max-width:100%}
 #screen-profile .wallet-lines{opacity:.5}
 .xmas,.xmas img{border:none!important;outline:none!important;box-shadow:none!important}
 #screen-profile .profile-card,#screen-profile .menu-card,#screen-profile .set-card,#screen-profile .home-balance{box-shadow:none!important}
+.ev-ticket{position:relative;margin-top:16px;border-radius:24px;padding:24px;overflow:hidden;background:linear-gradient(120deg,#fdfdfd,#eef7f0 40%,#fdf3e3 75%,#f3eafd);border:1px solid rgba(0,0,0,.06);font-family:ui-monospace,Menlo,monospace}
+.ev-ticket::before,.ev-ticket::after{content:"";position:absolute;left:50%;width:34px;height:34px;border-radius:50%;background:#fbfbfc;transform:translateX(-50%)}
+.ev-ticket::before{top:-18px}.ev-ticket::after{bottom:-18px}
+.ev-ticket .dots{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(rgba(29,213,98,.35) 1.6px,transparent 1.7px);background-size:18px 18px;mask-image:linear-gradient(105deg,transparent 35%,#000)}
+.ev-ticket small{letter-spacing:2px;font-size:10.5px;color:#6b7280;display:block}
+.ev-ticket b{font-size:19px;font-weight:500;letter-spacing:1px;display:block;margin:4px 0 16px}
+.ev-ticket .bolt{position:absolute;right:22px;top:20px;font-size:34px;color:#111214}
+.ev-ticket .foot{display:flex;align-items:center;gap:10px;border-top:1px dashed rgba(0,0,0,.15);padding-top:16px;margin-top:4px;font-family:"Circular Std",sans-serif}
+.ev-ticket .foot img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.ev-ticket .tag{margin-left:auto;font-family:ui-monospace,monospace;color:#159947}
 </style>
 </head>
 <body>
@@ -712,6 +722,11 @@ img,svg,canvas{max-width:100%}
       <span><span class="amt" id="profile-balance">₹250</span><span class="lbl" style="display:block">Wallet balance</span></span>
       <span class="go">+ Top Up</span>
     </button>
+    <div class="ev-ticket"><div class="dots"></div><span class="bolt">⚡</span>
+<small>EV USER</small><b>NISHAN</b>
+<small>VEHICLE</small><b>RIVER INDIE</b>
+<small>MEMBER SINCE</small><b>DEC 2026</b>
+<div class="foot"><span><b style="font-size:15px;margin:0">nishan</b><small style="letter-spacing:0">Charge. Zumm. Go.</small></span><span class="tag">#ZUMMEV</span></div></div>
     <div class="menu-card">
       <button class="menu-row" onclick="go('saved')">
         <span class="menu-ic"><span class="icon" data-icon="heart"></span></span>
@@ -749,7 +764,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.21-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.22-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -848,7 +863,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.21-beta";
+const APP_VERSION="1.0.22-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
