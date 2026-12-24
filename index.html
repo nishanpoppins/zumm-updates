@@ -73,9 +73,9 @@ input,select,textarea{font-family:inherit}
 /* floating bottom nav */
 #bottom-nav{position:fixed;bottom:calc(14px + var(--safe-b));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:402px;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.16);display:flex;padding:10px 8px;z-index:900}
 #bottom-nav.hide{display:none}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#9aa0a8;font-size:12px;font-weight:500;padding:4px 0 2px;position:relative}
+.nav-item{opacity:.6;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#9aa0a8;font-size:12px;font-weight:500;padding:4px 0 2px;position:relative}
 .nav-item .icon{width:24px;height:24px}
-.nav-item.on{color:var(--ink);font-weight:600}
+.nav-item.on{opacity:1;color:var(--ink);font-weight:600}
 .nav-dot{position:absolute;top:2px;right:calc(50% - 17px);width:8px;height:8px;border-radius:50%;background:var(--green);display:none}
 .nav-item.charging .nav-dot{display:block}
 
@@ -670,7 +670,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.7.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.7.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +682,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.7.7-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.7.8-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +752,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.7.7-beta";
+const APP_VERSION="0.7.8-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
