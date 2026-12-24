@@ -585,10 +585,13 @@ img,svg,canvas{max-width:100%}
   <div class="page">
     <h1>History</h1>
     <div class="sub">Wallet and charging sessions</div>
-    <div class="balance">
-      <div class="amt" id="wallet-balance">₹250</div>
       <div class="lbl">Available Balance</div>
       <button class="plus" onclick="openSheet('topup-overlay')" aria-label="Top up"><span class="icon" data-icon="plus"></span></button>
+    </div>
+    <div class="filter-row" id="tx-filters" style="margin-top:18px">
+      <button class="fchip on" onclick="setTxFilter('all',this)">All</button>
+      <button class="fchip" onclick="setTxFilter('topup',this)">Wallet top-up</button>
+      <button class="fchip" onclick="setTxFilter('charging',this)">Charging sessions</button>
     </div>
     <div class="section-title">Recent Transactions</div>
     <div id="tx-list"></div>
@@ -670,7 +673,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.6.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.6.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -682,7 +685,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.6.8-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.6.9-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -752,7 +755,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.6.8-beta";
+const APP_VERSION="0.6.9-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1424,9 +1427,12 @@ function completeCharging(auto){
 }
 
 /* ---------- wallet / history ---------- */
+let txFilter="all";
+function setTxFilter(f,el){ txFilter=f; document.querySelectorAll("#tx-filters .fchip").forEach(c=>c.classList.toggle("on",c===el)); renderWallet(); }
 function renderWallet(){
-  $("wallet-balance").textContent="₹"+state.wallet.balance.toLocaleString("en-IN");
-  $("tx-list").innerHTML=state.wallet.tx.length?state.wallet.tx.map(t=>`
+  const wb=$("wallet-balance"); if(wb) wb.textContent="₹"+state.wallet.balance.toLocaleString("en-IN");
+  const txs=state.wallet.tx.filter(t=>txFilter==="all"||(txFilter==="topup"?t.amount>=0:t.amount<0));
+  $("tx-list").innerHTML=txs.length?txs.map(t=>`
     <div class="tx">
       <span class="tx-ic">${ICONS.bolt}</span>
       <span class="tx-main"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span>
