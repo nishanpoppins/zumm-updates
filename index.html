@@ -465,6 +465,10 @@ img,svg,canvas{max-width:100%}
 .conn-radio{width:22px;height:22px;border-radius:50%;border:2px solid #d1d5db;flex:none;margin-left:4px;position:relative}
 .conn-row.sel .conn-radio{border-color:#16a34a}
 .conn-row.sel .conn-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#16a34a}
+
+.avail-big{display:flex;align-items:center;justify-content:center;gap:8px;flex:1.6!important}
+.avail-big b{font-size:44px!important;color:#22c55e;line-height:1}
+.avail-big span{color:#22c55e!important;font-size:15px!important;font-weight:600;text-align:left;margin-top:0!important}
 </style>
 </head>
 <body>
@@ -661,7 +665,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">0.5.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">0.5.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -673,7 +677,7 @@ img,svg,canvas{max-width:100%}
       <h3>About</h3>
       <div class="kv"><span>App</span><b>Zumm – EV Charging</b></div>
       <div class="kv"><span>Tagline</span><b>Charge. Zumm. Go.</b></div>
-      <div class="kv"><span>Version</span><b>0.5.7-beta (Android)</b></div>
+      <div class="kv"><span>Version</span><b>0.5.8-beta (Android)</b></div>
       <div class="kv"><span>Charging &amp; wallet</span><b>Simulated demo</b></div>
     </div>
   </div>
@@ -743,7 +747,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="0.5.7-beta";
+const APP_VERSION="0.5.8-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1221,8 +1225,7 @@ function openStation(id){
       <div class="st-sub"><span id="st-address">${esc(s.postalAddress||s.address||state.area.label)}</span><br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
       <div class="st-stats">
         <div><b>${dispRating}</b><span>★★★★★</span></div>
-        <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
-        <div><b>${s.maxKw?Math.round(s.maxKw)+" kW":"—"}</b><span>Max<br>power</span></div>
+        <div class="avail-big"><b>${dispAvail}</b><span>Connectors<br>Available</span></div>
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
       <hr class="st-hr">
