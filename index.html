@@ -532,6 +532,22 @@ img,svg,canvas{max-width:100%}
 .splash-bar{width:120px;height:3px;background:#eef0f2;border-radius:99px;margin:26px auto 0;overflow:hidden}
 .splash-bar i{display:block;height:100%;width:0;background:#1DD562;border-radius:99px;animation:splashLoad 1.5s .2s ease forwards}
 @keyframes splashLoad{to{width:100%}}
+.av-steps{display:flex;gap:6px;margin:2px 0 20px}.av-steps i{flex:1;height:4px;border-radius:99px;background:#eef0f2}.av-steps i.on{background:#1DD562}
+.av-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.av-tile{border:1.5px solid #eceef0;border-radius:20px;padding:18px 6px 14px;background:#fff;text-align:center;transition:.15s}
+.av-tile:active{transform:scale(.96)}
+.av-tile .av-ic{margin:0 auto 10px;background:#111214;color:#fff;font-size:13px;font-weight:650}
+.av-tile b{font-size:13.5px;font-weight:600;display:block}
+.av-tile.sel{border-color:#111214;background:#111214;color:#fff}
+.av-tile.sel .av-ic{background:#1DD562;color:#062b14}
+.av-chiprow{display:flex;flex-wrap:wrap;gap:10px}
+.av-chip{border:1.5px solid #eceef0;border-radius:99px;padding:13px 18px;font-size:14.5px;font-weight:600;background:#fff}
+.av-chip.sel{background:#111214;color:#fff;border-color:#111214}
+.av-hero{background:#111214;color:#fff;border-radius:24px;padding:22px;margin-bottom:20px}
+.av-hero .big{font-size:44px}.av-hero b{font-size:19px;display:block;margin-top:8px}.av-hero small{color:#a7adb6}
+.plate-in{display:flex;align-items:stretch;border:2px solid #111214;border-radius:16px;overflow:hidden}
+.plate-in .ind{background:#16a34a;color:#fff;display:grid;place-items:center;padding:0 12px;font-weight:650;font-size:12px}
+.plate-in input{flex:1;min-width:0;border:none;outline:none;padding:18px 14px;font-size:19px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -700,7 +716,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -799,7 +815,7 @@ img,svg,canvas{max-width:100%}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.8-beta";
+const APP_VERSION="1.0.9-beta";
 const UPDATE_FEED="https://raw.githubusercontent.com/nishanpoppins/zumm-updates/main/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1629,10 +1645,11 @@ const EV_CATALOG={
 const CAT_ICON={"2 Wheeler":"🛵","3 Wheeler":"🛺","4 Wheeler":"🚗","Heavy":"🚚"};
 let avAfterLogin=false, avSel={cat:"",brand:"",model:"",reg:""};
 const CAT_SUB={"2 Wheeler":"Scooters, e-bikes","3 Wheeler":"Autos, e-rickshaws","4 Wheeler":"Cars, SUVs","Heavy":"Buses, trucks"};
+function avSteps(n){return '<div class="av-steps">'+[1,2,3,4].map(i=>'<i class="'+(i<=n?"on":"")+'"></i>').join("")+"</div>";}
 function avHead(t,sub){ $("av-title").textContent=t; $("av-sub").textContent=sub; }
 function openAddVehicle(afterLogin){ avAfterLogin=!!afterLogin; avStep="cat"; avSel={cat:avSel.cat||"",brand:"",model:"",reg:""};
   $("av-skip").style.display=afterLogin?"":"none"; avHead("What do you drive?","Pick your vehicle type so we can match you with chargers that fit.");
-  $("av-body").innerHTML=Object.keys(EV_CATALOG).map(c=>'<button class="av-card'+(avSel.cat===c?" sel":"")+'" onclick="avPickCat(\''+c+'\')"><span class="av-ic">'+CAT_ICON[c]+'</span><span><b>'+c+'</b><small>'+CAT_SUB[c]+'</small></span><span class="av-radio">'+(avSel.cat===c?"✓":"")+'</span></button>').join("")
+  $("av-body").innerHTML=avSteps(1)+Object.keys(EV_CATALOG).map(c=>'<button class="av-card'+(avSel.cat===c?" sel":"")+'" onclick="avPickCat(\''+c+'\')"><span class="av-ic">'+CAT_ICON[c]+'</span><span><b>'+c+'</b><small>'+CAT_SUB[c]+'</small></span><span class="av-radio">'+(avSel.cat===c?"✓":"")+'</span></button>').join("")
    +'<div class="av-foot"><button class="ob-btn" onclick="avToBrand()">Continue</button>'
    +(afterLogin?'<button class="ob-note" style="width:100%" onclick="closeAddVehicle()">Skip for now</button>':"")+'</div>';
   $("addveh").classList.add("show"); }
@@ -1640,25 +1657,26 @@ function avPickCat(c){ avSel.cat=c; haptic(); openAddVehicle(avAfterLogin); }
 function avToBrand(){ if(!avSel.cat){toast("Select vehicle type");return;} avStep="brand"; haptic();
   avHead("Choose your brand","Start with who made your EV.");
   const brands=[...new Set(EV_CATALOG[avSel.cat].map(m=>m[0]))];
-  $("av-body").innerHTML='<input class="ob-input" placeholder="Search EV brands" oninput="avFilter(this.value)">'
-   +'<div style="color:#8a8f98;font-size:12.5px;margin:4px 0 12px">Popular brands</div><div id="av-list">'
-   +brands.map(b=>'<button class="av-card'+(avSel.brand===b?" sel":"")+'" data-name="'+b.toLowerCase()+'" onclick="avPickBrand(\''+b+'\')"><span class="av-ic" style="background:#111214;color:#fff;font-size:12px;font-weight:650">'+b.slice(0,4).toUpperCase()+'</span><span><b>'+b+'</b></span><span class="av-radio">'+(avSel.brand===b?"✓":"")+'</span></button>').join("")
-   +'</div><button style="text-decoration:underline;font-size:13.5px" onclick="avCustom()">Can\'t find your brand?</button>'
-   +'<div class="av-foot"><button class="ob-btn" onclick="avToModel()">Continue</button></div>'; }
-function avFilter(q){ document.querySelectorAll("#av-list .av-card").forEach(el=>el.style.display=el.dataset.name.includes(q.toLowerCase())?"":"none"); }
+  $("av-body").innerHTML=avSteps(2)+'<input class="ob-input" placeholder="Search brand" oninput="avFilter(this.value)">'
+   +'<div class="av-grid" id="av-list">'
+   +brands.map(b=>'<button class="av-tile'+(avSel.brand===b?" sel":"")+'" data-name="'+b.toLowerCase()+'" onclick="avPickBrand(\''+b+'\')"><span class="av-ic">'+b.slice(0,2).toUpperCase()+'</span><b>'+b+'</b></button>').join("")
+   +'</div><button style="text-decoration:underline;font-size:13.5px;margin-top:18px" onclick="avCustom()">My brand is not listed</button>'
+   +'<div class="av-foot"><button class="ob-btn" onclick="avToModel()">Continue'+(avSel.brand?" \u00b7 "+avSel.brand:"")+'</button></div>'; }
+function avFilter(q){ document.querySelectorAll("#av-list .av-tile").forEach(el=>el.style.display=el.dataset.name.includes(q.toLowerCase())?"":"none"); }
 function avPickBrand(b){ avSel.brand=b; avSel.model=""; haptic(); avToBrand(); }
 function avToModel(){ if(!avSel.brand){toast("Select brand");return;} avStep="model"; haptic();
   avHead("Which "+avSel.brand+" model?","This tunes charging estimates to your battery.");
   const models=EV_CATALOG[avSel.cat].filter(m=>m[0]===avSel.brand).map(m=>m[1]);
-  $("av-body").innerHTML=models.map(m=>'<button class="av-card'+(avSel.model===m?" sel":"")+'" onclick="avPickModel(\''+m+'\')"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+avSel.brand+" "+m+'</b></span><span class="av-radio">'+(avSel.model===m?"✓":"")+'</span></button>').join("")
-   +'<div class="av-foot"><button class="ob-btn" onclick="avToReg()">Continue</button></div>'; }
+  $("av-body").innerHTML=avSteps(3)+'<div class="av-hero"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+'</b><small>'+avSel.cat+' \u00b7 tap your model</small></div>'
+   +'<div class="av-chiprow">'+models.map(m=>'<button class="av-chip'+(avSel.model===m?" sel":"")+'" onclick="avPickModel(\''+m+'\')">'+m+'</button>').join("")+'</div>'
+   +'<div class="av-foot"><button class="ob-btn" onclick="avToReg()">Continue'+(avSel.model?" \u00b7 "+avSel.model:"")+'</button></div>'; }
 function avPickModel(m){ avSel.model=m; haptic(); avToModel(); }
 function avToReg(){ if(!avSel.model){toast("Select model");return;} avStep="reg"; haptic();
   avHead("Add your registration number","The last step before you start charging.");
-  $("av-body").innerHTML='<div class="av-card" style="background:#f6f7f8;border:none"><span class="av-ic">'+CAT_ICON[avSel.cat]+'</span><span><b>'+avSel.brand+" "+avSel.model+'</b></span><button style="margin-left:auto;background:#fff;border-radius:99px;padding:7px 14px;font-size:13px" onclick="avToModel()">Edit</button></div>'
-   +'<label style="font-size:13px;font-weight:600;display:block;margin:14px 0 8px">Registration number</label>'
-   +'<input class="ob-input" id="av-reg" placeholder="KL 11 AB 1234" style="text-transform:uppercase" value="'+avSel.reg+'">'
-   +'<div style="color:#8a8f98;font-size:12.5px">Enter it exactly as it appears on your number plate.</div>'
+  $("av-body").innerHTML=avSteps(4)+'<div class="av-hero"><span class="big">'+CAT_ICON[avSel.cat]+'</span><b>'+avSel.brand+" "+avSel.model+'</b><small>'+avSel.cat+' <button style="color:#1DD562;margin-left:8px" onclick="avToModel()">Edit</button></small></div>'
+   +'<label style="font-size:13px;font-weight:600;display:block;margin:0 0 10px">Number plate</label>'
+   +'<div class="plate-in"><span class="ind">IND</span><input id="av-reg" placeholder="KL 11 AB 1234" value="'+avSel.reg+'"></div>'
+   +'<div style="color:#8a8f98;font-size:12.5px;margin-top:10px">Exactly as on your plate. Used to identify your EV at chargers.</div>'
    +'<div class="av-foot"><button class="ob-btn" onclick="avSave()">Save vehicle</button></div>';
   setTimeout(()=>$("av-reg").focus(),80); }
 function avSave(){ avSel.reg=$("av-reg").value.trim().toUpperCase(); if(avSel.reg.length<6){toast("Enter registration number");return;}
