@@ -1499,7 +1499,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.80-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.81-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1603,7 +1603,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.80-beta";
+const APP_VERSION="1.0.81-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2630,5 +2630,22 @@ function swap(){const img=document.querySelector('.xmas img');if(!img)return;if(
 const iv=setInterval(()=>{const img=document.querySelector('.xmas img');if(img&&!img.dataset.orig)img.dataset.orig=img.src;swap()},500)})();
 </script><script>
 document.addEventListener('click',function(e){const g=e.target.closest('.home-balance .go');if(g){e.preventDefault();e.stopPropagation();openTopupPage()}},true);
+</script><script>
+(function(){const iv=setInterval(()=>{const ins=document.getElementById('insights-sec');if(ins&&!document.getElementById('insights-row')){
+ ins.style.display='none';
+ const row=document.createElement('button');row.id='insights-row';
+ row.style.cssText='width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;margin:14px 0;font-size:16px;display:flex;justify-content:space-between;align-items:center';
+ row.innerHTML='<span>User Insights</span><span style="color:#999">›</span>';
+ ins.before(row);
+ row.onclick=()=>{
+  let m=document.getElementById('insights-page');if(m)m.remove();
+  m=document.createElement('div');m.id='insights-page';
+  m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9998;padding:calc(18px + env(safe-area-inset-top)) 20px 30px;overflow:auto';
+  const clone=ins.cloneNode(true);clone.style.display='block';clone.id='insights-clone';
+  clone.querySelector('div').textContent='User Insights';
+  m.innerHTML='<button onclick="document.getElementById(\'insights-page\').remove()" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #eee;font-size:18px;margin-bottom:18px">‹</button><div style="font-size:24px;margin-bottom:16px">User Insights</div>';
+  m.appendChild(clone);document.body.appendChild(m);
+ };
+ clearInterval(iv)}},400)})();
 </script></body>
 </html>
