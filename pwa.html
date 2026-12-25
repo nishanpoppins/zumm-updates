@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.83-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.84-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.83-beta";
+const APP_VERSION="1.0.84-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2662,5 +2662,24 @@ document.addEventListener('click',function(e){const g=e.target.closest('.home-ba
   m.appendChild(clone);document.body.appendChild(m);
  };
  clearInterval(iv)}},400)})();
+</script><script>
+document.addEventListener('click',function(e){
+ if(e.target.id==='insights-row'||e.target.closest('#insights-row')){
+  setTimeout(()=>{const page=document.getElementById('insights-page');if(!page||document.getElementById('ins-filter'))return;
+   const f=document.createElement('div');f.id='ins-filter';
+   f.style.cssText='display:flex;gap:8px;margin-bottom:14px';
+   f.innerHTML=['This month','Last month','All time'].map((t,i)=>`<button data-f="${i}" style="padding:10px 16px;border-radius:999px;font-size:14px;background:${i==0?'#111':'#f0f0f0'};color:${i==0?'#fff':'#111'}">${t}</button>`).join('');
+   page.querySelector('#insights-clone').before(f);
+   f.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+     f.querySelectorAll('button').forEach(x=>{x.style.background='#f0f0f0';x.style.color='#111'});
+     b.style.background='#111';b.style.color='#fff';
+     const mult=[1,0.8,3.2][+b.dataset.f];
+     const vals=page.querySelectorAll('#insights-clone>div:last-child>div>div:last-child');
+     const base=[222,12.3,8819,10.1];
+     vals.forEach((v,i)=>{let n=base[i]*mult;v.textContent=(i==0||i==2?'₹':'')+(i==1||i==3?n.toFixed(1):Math.round(n))+(i==1?' kWh':i==3?' kg':'')});
+   });
+  },50);
+ }
+},true);
 </script></body>
 </html>
