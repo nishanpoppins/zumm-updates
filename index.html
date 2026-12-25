@@ -845,7 +845,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.2.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.2.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -944,7 +944,7 @@ body.dark .home-balance{filter:none!important}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.2.1-beta";
+const APP_VERSION="1.2.2-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2283,7 +2283,7 @@ if(h&&!document.getElementById('sessions-ui')){
   {st:'Ola Hypercharger',status:'Completed',amt:124,kwh:6.9,date:'24 Dec 2026, 9:30 PM',dur:'42 min',start:'9:30 PM',end:'10:12 PM',conn:'Type 2 · Connector 2',charger:'Ola Hypercharger',tx:'ZUMM-391847562',stop:'Completed'},
   {st:'Zeon Charging',status:'Failed',amt:0,kwh:0,date:'23 Dec 2026, 7:40 PM',dur:'0 min',start:'7:40 PM',end:'—',conn:'Type 2 · Connector 1',charger:'Zeon 60kW',tx:'ZUMM-275610493',stop:'Connection Failed'},
   {st:'Zeon Charging',status:'Completed',amt:98,kwh:5.4,date:'23 Dec 2026, 7:45 PM',dur:'35 min',start:'7:45 PM',end:'8:20 PM',conn:'Type 2 · Connector 1',charger:'Zeon 60kW',tx:'ZUMM-275610494',stop:'Completed'}];
- const d=document.createElement('div');d.id='sessions-ui';d.style.cssText='padding:6px 12px 110px';
+ const d=document.createElement('div');d.id='sessions-ui';d.style.cssText='padding:6px 6px 110px';
  let filter='All',sort='newest';
  function render(){
   let list=S.filter(x=>filter==='All'||x.status===filter);
