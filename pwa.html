@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.1.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.1.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.1.5-beta";
+const APP_VERSION="1.1.6-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2898,7 +2898,7 @@ document.addEventListener('click',function(e){
  setInterval(()=>{
   const old=document.getElementById('hist-filter');if(old)old.remove();
   const h=document.getElementById('screen-history');
-  if(h&&!document.getElementById('hist-chev')){
+  if(false){
    const anchor=[...h.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='Charging Sessions');
    if(anchor)anchor.before(chevronFilter('hist-chev',OPTS));
   }
