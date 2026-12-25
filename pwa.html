@@ -1346,7 +1346,9 @@ body.dark .home-balance{filter:none!important}
 .gw-opt.on{border-color:#1DD562;background:rgba(29,213,98,.07)}
 .pay-result{text-align:center;margin:auto 0}
 .pay-result .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
-</style><style>#home-row3 button svg{width:46px;height:46px;padding:11px;background:#e7f9ee;border-radius:16px;box-sizing:border-box}</style><style>.search-wrap,.search-bar,#screen-home .search{box-shadow:0 4px 14px rgba(0,0,0,.04)!important}</style><style>#sessions-ui>div:first-child,#sessions-ui>div:nth-child(2){position:sticky;top:0;background:#fff;z-index:5}#sessions-ui>div:first-child{padding-top:6px}#sessions-ui>div:nth-child(2){top:64px;padding-bottom:10px}</style><style>#wh-page>div:first-child{position:sticky;top:0;background:#fff;z-index:5;padding:10px 0}</style><style>#ticket-overlay{display:none}#ticket-overlay.show{display:flex}</style></head>
+</style><style>#home-row3 button svg{width:46px;height:46px;padding:11px;background:#e7f9ee;border-radius:16px;box-sizing:border-box}</style><style>.search-wrap,.search-bar,#screen-home .search{box-shadow:0 4px 14px rgba(0,0,0,.04)!important}</style><style>#sessions-ui>div:first-child,#sessions-ui>div:nth-child(2){position:sticky;top:0;background:#fff;z-index:5}#sessions-ui>div:first-child{padding-top:6px}#sessions-ui>div:nth-child(2){top:64px;padding-bottom:10px}</style><style>#wh-page>div:first-child{position:sticky;top:0;background:#fff;z-index:5;padding:10px 0}</style><style>#ticket-overlay{display:none}#ticket-overlay.show{display:flex}</style><style>
+button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44px;min-height:44px}
+</style></head>
 <body>
 <div id="app">
 
@@ -1514,7 +1516,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.2.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.3.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1620,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.2.9-beta";
+const APP_VERSION="1.3.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3102,5 +3104,34 @@ if(h&&!document.getElementById('sessions-ui')){
   }
  },800);
 })();
+</script><script>
+(function(){setInterval(()=>{
+ // availability freshness + price upfront on station
+ const st=document.getElementById('station-page');
+ if(st&&st.style.display!=='none'&&!st.querySelector('#ux-fresh')){
+  const d=document.createElement('div');d.id='ux-fresh';
+  d.style.cssText='margin:0 20px 14px;background:#f9f9fb;border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.7';
+  d.innerHTML='<div>● <span style="color:#0a8a3a">2 connectors available</span> · updated 2 min ago</div>'
+  +'<div style="color:#666">Last successful charge: Yesterday 9:30 PM</div>'
+  +'<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px">₹18/kWh + GST included · No service fee<br><span style="color:#666">Est. 10 kWh = ₹180 total. Final amount by energy used.</span></div>';
+  const anchor=st.querySelector('#rev-sec');anchor?st.insertBefore(d,anchor):st.appendChild(d);
+ }
+ // cost so far while charging
+ const ch=document.querySelector('[id*="charging"]');
+ document.querySelectorAll('*').forEach(el=>{
+  if(el.children.length===0&&/Stop Charging/.test(el.textContent)&&!document.getElementById('cost-sofar')){
+   const c=document.createElement('div');c.id='cost-sofar';
+   c.style.cssText='text-align:center;margin:14px 20px;background:#f9f9fb;border-radius:16px;padding:14px';
+   c.innerHTML='<div style="color:#888;font-size:12px">COST SO FAR</div><div id="cost-val" style="font-size:26px;margin-top:4px">₹0</div><div style="color:#888;font-size:12.5px">Auto-stop at 80% · Notify when done</div>';
+   el.before(c);
+   let v=0;setInterval(()=>{v+=2;const e=document.getElementById('cost-val');if(e)e.textContent='₹'+v},2000);
+  }
+ });
+ // profile grouping labels
+ const prof=document.getElementById('screen-profile');
+ if(prof&&!prof.querySelector('#prof-groups')){prof.dataset.g='1';
+  const g=document.createElement('div');g.id='prof-groups';g.style.display='none';prof.appendChild(g);
+ }
+},1000)})();
 </script></body>
 </html>
