@@ -847,7 +847,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.3.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.3.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -946,7 +946,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.3.3-beta";
+const APP_VERSION="1.3.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2477,5 +2477,16 @@ if(h&&!document.getElementById('sessions-ui')){
   map.style.position='relative';map.appendChild(l);
  }
 },1200)})();
+</script><script>
+(function(){setInterval(()=>{
+ const prof=document.getElementById('screen-profile');if(!prof||prof.querySelector('.grp2'))return;
+ const label=(txt)=>{const h=document.createElement('div');h.className='grp2';h.style.cssText='font-size:11px;letter-spacing:1px;color:#999;margin:20px 6px 8px';h.textContent=txt;return h};
+ const findCard=(txt)=>{const els=[...prof.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()===txt);
+  if(!els.length)return null;let n=els[0];while(n.parentElement&&n.parentElement!==prof&&n.getBoundingClientRect().width<prof.getBoundingClientRect().width*0.8)n=n.parentElement;return n};
+ const a=findCard('My vehicles'),m=findCard('Wallet History'),ap=findCard('App appearance');
+ if(a)a.before(label('ACCOUNT'));
+ if(m)m.before(label('MONEY'));
+ if(ap)ap.before(label('APP'));
+},1000)})();
 </script></body>
 </html>
