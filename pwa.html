@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.95-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.96-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.95-beta";
+const APP_VERSION="1.0.96-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2878,6 +2878,37 @@ document.addEventListener('click',function(e){
      });
     });
    },60);
+  }
+ },true);
+})();
+</script><script>
+(function(){
+ function chevronFilter(id,options){
+  const wrap=document.createElement('div');wrap.id=id;wrap.style.cssText='position:relative;margin:14px 0';
+  wrap.innerHTML='<button style="display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:#111;color:#fff;font-size:14px"><span>'+options[0]+'</span><span style="font-size:11px">⌄</span></button>'
+  +'<div style="display:none;position:absolute;top:48px;left:0;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:6px;z-index:50;min-width:160px;box-shadow:0 10px 30px rgba(0,0,0,.1)">'
+  +options.map(o=>'<button data-o="'+o+'" style="display:block;width:100%;text-align:left;padding:11px 14px;border-radius:11px;font-size:14px;background:none">'+o+'</button>').join('')+'</div>';
+  const btn=wrap.children[0],menu=wrap.children[1];
+  btn.onclick=e=>{e.stopPropagation();menu.style.display=menu.style.display==='none'?'block':'none'};
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{btn.querySelector('span').textContent=b.dataset.o;menu.style.display='none'});
+  document.addEventListener('click',()=>menu.style.display='none');
+  return wrap;
+ }
+ const OPTS=['This week','This month','Last month','Last 3 months','All time'];
+ setInterval(()=>{
+  const old=document.getElementById('hist-filter');if(old)old.remove();
+  const h=document.getElementById('screen-history');
+  if(h&&!document.getElementById('hist-chev')){
+   const anchor=[...h.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='Charging Sessions');
+   if(anchor)anchor.before(chevronFilter('hist-chev',OPTS));
+  }
+ },800);
+ document.addEventListener('click',function(e){
+  if(e.target.closest('#wallet-hist-row')){
+   setTimeout(()=>{const m=document.getElementById('wh-page');if(!m)return;
+    const old=document.getElementById('wh-filter');if(old)old.remove();
+    if(!document.getElementById('wh-chev'))m.children[2].before(chevronFilter('wh-chev',OPTS));
+   },80);
   }
  },true);
 })();
