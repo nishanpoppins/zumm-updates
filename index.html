@@ -845,7 +845,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.1.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.1.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -944,7 +944,7 @@ body.dark .home-balance{filter:none!important}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.1.2-beta";
+const APP_VERSION="1.1.3-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2277,7 +2277,7 @@ document.addEventListener('click',function(e){
 (function(){const iv=setInterval(()=>{const h=document.getElementById('screen-history');
 if(h&&!document.getElementById('sessions-ui')){
  const page=h.querySelector('.page');
- [...page.children].forEach(c=>{if(!c.querySelector('#hist-chev')&&c.id!=='hist-chev')c.style.display='none'});
+ [...page.children].forEach(c=>{c.style.display='none'});
  const S=[
   {st:'Zeon Charging',status:'Completed',amt:494,kwh:27.4,date:'25 Dec 2026, 11:39 AM',dur:'74 min',start:'11:39 AM',end:'12:53 PM',conn:'Type 2 · Connector 1',charger:'Zeon 60kW',tx:'ZUMM-482910375',stop:'Stopped Remotely'},
   {st:'Ola Hypercharger',status:'Completed',amt:124,kwh:6.9,date:'24 Dec 2026, 9:30 PM',dur:'42 min',start:'9:30 PM',end:'10:12 PM',conn:'Type 2 · Connector 2',charger:'Ola Hypercharger',tx:'ZUMM-391847562',stop:'Completed'},
