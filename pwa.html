@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.1.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.1.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.1.8-beta";
+const APP_VERSION="1.1.9-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3042,5 +3042,19 @@ if(h&&!document.getElementById('sessions-ui')){
   }
  });
 },700)})();
+</script><script>
+(function(){setInterval(()=>{
+ const prof=document.getElementById('screen-profile');if(!prof)return;
+ prof.querySelectorAll('*').forEach(el=>{
+  if(el.children.length===0&&el.textContent.trim()==='Nishan'&&!el.dataset.done){el.textContent='Nishan Zumm';el.dataset.done='1';
+   const sub=document.createElement('div');sub.style.cssText='color:#888;font-size:13px;margin-top:4px;line-height:1.6';
+   sub.innerHTML='nishan@zumm.com<br>+91 9876 5432 10';el.after(sub);}
+ });
+ const row=document.getElementById('insights-row');
+ if(row&&!row.dataset.icon2){row.dataset.icon2='1';
+  const svg=row.querySelector('svg');
+  if(svg)svg.outerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
+ }
+},800)})();
 </script></body>
 </html>
