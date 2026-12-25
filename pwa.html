@@ -1348,7 +1348,7 @@ body.dark .home-balance{filter:none!important}
 .pay-result .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
 </style><style>#home-row3 button svg{width:46px;height:46px;padding:11px;background:#e7f9ee;border-radius:16px;box-sizing:border-box}</style><style>.search-wrap,.search-bar,#screen-home .search{box-shadow:0 4px 14px rgba(0,0,0,.04)!important}</style><style>#sessions-ui>div:first-child,#sessions-ui>div:nth-child(2){position:sticky;top:0;background:#fff;z-index:5}#sessions-ui>div:first-child{padding-top:6px}#sessions-ui>div:nth-child(2){top:64px;padding-bottom:10px}</style><style>#wh-page>div:first-child{position:sticky;top:0;background:#fff;z-index:5;padding:10px 0}</style><style>#ticket-overlay{display:none}#ticket-overlay.show{display:flex}</style><style>
 button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44px;min-height:44px}
-</style><style>.search-wrap,.search-bar,#screen-home .search{box-shadow:none!important}</style><style>.grp2{display:none!important}</style></head>
+</style><style>.search-wrap,.search-bar,#screen-home .search{box-shadow:none!important}</style><style>.grp2{display:none!important}</style><style>.home-balance{min-height:118px!important;padding:18px 22px!important}</style></head>
 <body>
 <div id="app">
 
@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.4.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.4.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.4.0-beta";
+const APP_VERSION="1.4.1-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
