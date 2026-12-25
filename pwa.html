@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.4.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.4.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.4.7-beta";
+const APP_VERSION="1.4.8-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3237,7 +3237,7 @@ if(h&&!document.getElementById('sessions-ui')){
 },500)})();
 </script><script>
 (function(){setInterval(()=>{
- const b=document.getElementById('st-start');if(!b||b.dataset.slide)return;b.dataset.slide='1';
+ const b=null;if(!b||b.dataset.slide)return;b.dataset.slide='1';
  const orig=b.getAttribute('onclick');b.removeAttribute('onclick');
  b.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none';
  const knob=document.createElement('span');
@@ -3253,6 +3253,44 @@ if(h&&!document.getElementById('sessions-ui')){
  const up=()=>{if(!drag)return;drag=false;knob.style.transition='left .25s';knob.style.left='5px'};
  b.addEventListener('touchstart',down,{passive:true});b.addEventListener('touchmove',move,{passive:true});b.addEventListener('touchend',up);
  b.addEventListener('mousedown',down);addEventListener('mousemove',move);addEventListener('mouseup',up);
+},600)})();
+</script><style>
+@keyframes eflow{0%{background-position:0 0}100%{background-position:60px 0}}
+.slide-charge{background:linear-gradient(90deg,#1DD562,#7CFC9B,#1DD562);background-size:60px 100%;animation:eflow 1s linear infinite}
+</style>
+<script>
+(function(){setInterval(()=>{
+ const st=document.getElementById('station-page');if(!st)return;
+ const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Connectors');
+ if(heads.length&&!st.querySelector('#conn-list')){
+  const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
+  const rows=[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
+  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:flex;align-items:center;gap:12px;text-align:left;background:'+(i===0?'#eefaf2':'#fff')+';border:1.5px solid '+(i===0?'#1DD562':'#eee')+';border-radius:18px;padding:14px 16px;opacity:'+(r[4]?'1':'.75')+'"><span style="width:10px;height:10px;border-radius:50%;background:'+r[3]+'"></span><span style="flex:1"><b>'+r[0]+'</b><br><span style="color:#888;font-size:13px">'+r[1]+'</span></span><b style="color:'+r[3]+'">'+r[2]+'</b></button>').join('');
+  heads[0].after(d);
+  d.querySelectorAll('.conn-row:not([disabled])').forEach(btn=>btn.onclick=()=>{
+   d.querySelectorAll('.conn-row').forEach(x=>{x.style.borderColor='#eee';x.style.background='#fff'});
+   btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';});
+ }
+ // slide inside checklist popup
+ const pc=document.getElementById('pc-start');
+ if(pc&&!pc.dataset.slide){pc.dataset.slide='1';pc.classList.add('slide-charge');
+  pc.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none;color:#062b18';
+  const label=document.createElement('span');label.textContent='Slide to charge ⚡';pc.textContent='';pc.appendChild(label);
+  const knob=document.createElement('span');knob.textContent='›';
+  knob.style.cssText='position:absolute;left:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
+  pc.appendChild(knob);
+  let sx=0,drag=false;
+  pc.addEventListener('touchstart',e=>{if(pc.disabled)return;drag=true;sx=e.touches[0].clientX},{passive:true});
+  pc.addEventListener('touchmove',e=>{if(!drag)return;const x=e.touches[0].clientX-sx,max=pc.offsetWidth-54;
+   knob.style.left=Math.max(5,Math.min(5+max,5+x))+'px';
+   if(x>max*.85){drag=false;label.textContent='Charging…';pc.click()}},{passive:true});
+  pc.addEventListener('touchend',()=>{drag=false;knob.style.left='5px'});
+  pc.addEventListener('mousedown',e=>{if(pc.disabled)return;drag=true;sx=e.clientX});
+  addEventListener('mousemove',e=>{if(!drag)return;const x=e.clientX-sx,max=pc.offsetWidth-54;
+   knob.style.left=Math.max(5,Math.min(5+max,5+x))+'px';
+   if(x>max*.85){drag=false;label.textContent='Charging…';pc.click()}});
+  addEventListener('mouseup',()=>{drag=false;knob.style.left='5px'});
+ }
 },600)})();
 </script></body>
 </html>
