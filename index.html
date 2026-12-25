@@ -847,7 +847,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.3.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.4.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -946,7 +946,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.3.9-beta";
+const APP_VERSION="1.4.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2511,6 +2511,15 @@ if(h&&!document.getElementById('sessions-ui')){
  if(wallet&&wh&&ui&&wallet.getBoundingClientRect().top>ui.getBoundingClientRect().top){
    ui.before(wallet);ui.before(wh);
  }
+},800)})();
+</script><script>
+(function(){setInterval(()=>{
+ const prof=document.getElementById('screen-profile');if(!prof)return;
+ const rows=[...prof.querySelectorAll('button,div')];
+ const ui=rows.find(e=>e.textContent.trim().startsWith('User Insights')&&e.getBoundingClientRect().width>300);
+ const cv=[...prof.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='CURRENT VEHICLE');
+ if(ui&&cv){let card=cv;while(card.parentElement&&card.parentElement!==prof&&card.getBoundingClientRect().width<prof.getBoundingClientRect().width*0.8)card=card.parentElement;
+  if(ui.getBoundingClientRect().top<card.getBoundingClientRect().top-80)card.before(ui);}
 },800)})();
 </script></body>
 </html>
