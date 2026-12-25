@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.93-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.94-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.93-beta";
+const APP_VERSION="1.0.94-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2828,5 +2828,14 @@ document.addEventListener('click',function(e){
  +sessions.map(x=>'<div style="background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between"><span><span style="font-size:15px;display:block">'+x[0]+'</span><span style="color:#999;font-size:12.5px">'+x[1]+' · '+x[2]+'<br>'+x[3]+'</span></span><span style="font-size:15px">'+x[4]+'</span></div>').join('');
  h.querySelector('.page').appendChild(d);
  clearInterval(iv)}},400)})();
+</script><script>
+(function(){const iv=setInterval(()=>{
+ document.querySelectorAll('button').forEach(b=>{
+  if(/Emergency/.test(b.textContent)&&b.style.position==='fixed'){
+   b.style.position='static';b.style.margin='16px 20px 0 auto';b.style.display='flex';
+   const ch=document.querySelector('#screen-charging .page, .charging-page, #charging-page');
+   if(ch&&b.parentElement!==ch)ch.appendChild(b);
+  }});
+},800)})();
 </script></body>
 </html>
