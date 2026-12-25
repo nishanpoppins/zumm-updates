@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.3.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.3.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.3.0-beta";
+const APP_VERSION="1.3.1-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3133,5 +3133,29 @@ if(h&&!document.getElementById('sessions-ui')){
   const g=document.createElement('div');g.id='prof-groups';g.style.display='none';prof.appendChild(g);
  }
 },1000)})();
+</script><script>
+(function(){setInterval(()=>{
+ // Home hierarchy: shrink Trip/Community/Buy row
+ document.querySelectorAll('button,div').forEach(el=>{
+  if(el.children.length&&/Trip Planner/.test(el.textContent)&&/Community/.test(el.textContent)&&/Buy/.test(el.textContent)&&el.textContent.length<80&&!el.dataset.shrunk){
+   el.dataset.shrunk='1';el.style.transform='scale(.92)';el.style.opacity='.96';el.style.marginTop='2px';
+  }
+ });
+ // Map pins colour legend + empty states helper
+ const map=document.getElementById('screen-charge')||document.querySelector('[id*="map"]');
+ if(map&&map.offsetParent!==null&&!document.getElementById('pin-legend')){
+  const l=document.createElement('div');l.id='pin-legend';
+  l.style.cssText='position:absolute;left:14px;bottom:120px;background:#fff;border-radius:12px;padding:9px 12px;font-size:12px;z-index:600;box-shadow:0 4px 16px rgba(0,0,0,.08)';
+  l.innerHTML='<span style="color:#0a8a3a">●</span> Fast & free &nbsp;<span style="color:#e6a817">●</span> Busy &nbsp;<span style="color:#d33">●</span> Unavailable';
+  map.style.position='relative';map.appendChild(l);
+ }
+ // Profile group labels
+ const prof=document.getElementById('screen-profile');
+ if(prof&&!prof.querySelector('.grp-label')){
+  const rows=[...prof.querySelectorAll('*')].filter(e=>e.children.length===0);
+  const add=(txt,label)=>{const t=rows.find(e=>e.textContent.trim()===txt);if(t){const h=document.createElement('div');h.className='grp-label';h.style.cssText='font-size:11px;letter-spacing:.8px;color:#999;margin:18px 4px 8px';h.textContent=label;let n=t;for(let i=0;i<4&&n.parentElement;i++)n=n.parentElement;n.before(h)}};
+  add('My vehicles','ACCOUNT');add('Wallet History','MONEY');add('App appearance','APP');
+ }
+},1200)})();
 </script></body>
 </html>
