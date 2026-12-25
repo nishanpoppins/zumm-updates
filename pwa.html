@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.2.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.2.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.2.7-beta";
+const APP_VERSION="1.2.8-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3086,5 +3086,25 @@ if(h&&!document.getElementById('sessions-ui')){
   st.appendChild(d);
   d.querySelector('#rev-all').onclick=()=>{try{openReviews()}catch(e){}};
  },900)})();
+</script><script>
+(function(){
+ const now=new Date(),m=now.getMonth()+1,d=now.getDate();
+ const isXmas=(m===12&&d<=25), isNY=(m===12&&d>=26)||(m===1&&d===1);
+ if(isXmas)return;
+ setInterval(()=>{
+  const x=document.querySelector('.xmas');if(!x)return;
+  if(isNY&&!x.dataset.ny){x.dataset.ny='1';
+   x.querySelectorAll('img').forEach(i=>{if(i.src.includes('data:image')&&i.naturalWidth>500)i.style.display='none'});
+   const t=document.createElement('div');
+   t.style.cssText='position:relative;z-index:3;padding:26px 4px 8px';
+   t.innerHTML='<div style="font-size:30px;line-height:1.15">Happy New Year 🎉</div><div style="color:#666;margin-top:6px;font-size:14px">Charge into 2027 with Zumm.</div>';
+   x.appendChild(t);
+  }
+  if(!isNY&&!x.dataset.normal){x.dataset.normal='1';
+   x.querySelectorAll('img').forEach(i=>{if(i.naturalWidth>500)i.style.display='none'});
+   x.style.paddingBottom='14px';
+  }
+ },800);
+})();
 </script></body>
 </html>
