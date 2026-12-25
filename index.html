@@ -845,7 +845,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.90-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.91-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -944,7 +944,7 @@ body.dark .home-balance{filter:none!important}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.90-beta";
+const APP_VERSION="1.0.91-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2069,7 +2069,16 @@ if(home&&!document.getElementById('bell-btn')){
   clone.querySelector('#trip-go').onclick=()=>{
    const to=clone.querySelector('#trip-to').value.trim()||'Kochi';
    const range=Math.round(bat.value*2.2);
-   clone.querySelector('#trip-out').innerHTML='<b style="color:#111">'+clone.querySelector('#trip-from').value+' → '+to+'</b><br>Estimated range: ~'+range+' km<br>Recommended charging stop: midway fast charger, charge to 80%<br>Estimated charging cost: ₹'+Math.round(range*0.6);
+   let r=document.getElementById('trip-result');if(r)r.remove();
+   r=document.createElement('div');r.id='trip-result';
+   r.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9999;padding:calc(18px + env(safe-area-inset-top)) 20px 40px;overflow:auto';
+   const stations=[['Ola Hypercharger','Thrissur · 0 km','2 connectors available','₹18/kWh'],['Zeon Charging','Chalakudy · 32 km','1 connector available','₹20/kWh'],['ChargeMOD','Angamaly · 58 km','3 connectors available','₹18/kWh'],['Tata Power EZ',''+to+' · 84 km','2 connectors available','₹21/kWh']];
+   r.innerHTML='<button onclick="document.getElementById(\'trip-result\').remove()" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #eee;font-size:18px;margin-bottom:18px">‹</button>'
+   +'<div style="font-size:24px;margin-bottom:6px">'+clone.querySelector('#trip-from').value+' → '+to+'</div>'
+   +'<div style="color:#777;font-size:14px;margin-bottom:18px">Range ~'+range+' km · Est. cost ₹'+Math.round(range*0.6)+' · 2 charging stops</div>'
+   +'<div style="font-size:16px;margin-bottom:12px">Charging stations on route</div>'
+   +stations.map(x=>'<div style="background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:15px">'+x[0]+'</span><span style="font-size:14px">'+x[3]+'</span></div><div style="color:#777;font-size:13px;margin-top:5px">'+x[1]+'</div><div style="color:#0a8a3a;font-size:13px;margin-top:8px">● '+x[2]+'</div><button style="margin-top:12px;padding:11px 18px;border-radius:12px;background:#111;color:#fff;font-size:13px">Navigate</button></div>').join('');
+   document.body.appendChild(r);
   };
  }
   else{try{toast(b.dataset.k+' is under building')}catch(e){}}
