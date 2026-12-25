@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.97-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.98-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.97-beta";
+const APP_VERSION="1.0.98-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2915,20 +2915,20 @@ document.addEventListener('click',function(e){
 </script><script>
 (function(){setInterval(()=>{
  const hc=document.getElementById('hist-chev');
- if(hc&&!hc.dataset.moved){
+ if(hc&&!hc.dataset.moved2){
   const h=document.getElementById('screen-history');
   const title=[...h.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='History');
-  if(title){title.parentElement.style.display='flex';title.parentElement.style.justifyContent='space-between';title.parentElement.style.alignItems='center';
-   hc.style.margin='0';title.after(hc);hc.dataset.moved='1';}
+  if(title){
+   const wrap=document.createElement('div');
+   wrap.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%';
+   title.before(wrap);wrap.appendChild(title);
+   hc.style.margin='0';hc.style.flex='none';
+   hc.querySelector('button').style.whiteSpace='nowrap';
+   wrap.appendChild(hc);hc.dataset.moved2='1';
+  }
  }
  const wc=document.getElementById('wh-chev');
- if(wc&&!wc.dataset.moved){
-  const m=document.getElementById('wh-page');
-  const title=[...m.children].find(e=>e.textContent.trim()==='Wallet History');
-  if(title){const wrap=document.createElement('div');
-   wrap.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:16px';
-   title.style.margin='0';title.before(wrap);wrap.appendChild(title);wc.style.margin='0';wrap.appendChild(wc);wc.dataset.moved='1';}
- }
+ if(wc)wc.querySelector('button').style.whiteSpace='nowrap';
 },600)})();
 </script></body>
 </html>
