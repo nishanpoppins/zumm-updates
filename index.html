@@ -845,7 +845,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.1.6-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.1.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -944,7 +944,7 @@ body.dark .home-balance{filter:none!important}
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.1.6-beta";
+const APP_VERSION="1.1.7-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2359,5 +2359,14 @@ if(h&&!document.getElementById('sessions-ui')){
  render();page.appendChild(d);
  clearInterval(iv)}},500)})();
 </script>
-</body>
+<script>
+(function(){setInterval(()=>{
+ document.querySelectorAll('button').forEach(b=>{
+  const t=b.textContent.trim();
+  if(t==='‹'||t==='<'){
+   b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>';
+  }
+ });
+},700)})();
+</script></body>
 </html>
