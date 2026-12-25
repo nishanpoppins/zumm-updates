@@ -1514,7 +1514,7 @@ body.dark .home-balance{filter:none!important}
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.0.98-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.0.99-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1618,7 +1618,7 @@ body.dark .home-balance{filter:none!important}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.0.98-beta";
+const APP_VERSION="1.0.99-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2929,6 +2929,23 @@ document.addEventListener('click',function(e){
  }
  const wc=document.getElementById('wh-chev');
  if(wc)wc.querySelector('button').style.whiteSpace='nowrap';
+},600)})();
+</script><script>
+(function(){setInterval(()=>{
+ const h=document.getElementById('screen-history');
+ if(h)h.querySelectorAll('button').forEach(b=>{const t=b.textContent.trim();if(t==='All'||t==='Charging sessions')b.style.display='none'});
+ const wc=document.getElementById('wh-chev');
+ if(wc&&!wc.dataset.moved3){
+  const m=document.getElementById('wh-page');
+  const title=[...m.querySelectorAll('div')].find(e=>e.children.length===0&&e.textContent.trim()==='Wallet History');
+  if(title){
+   const wrap=document.createElement('div');
+   wrap.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:16px';
+   title.style.margin='0';title.before(wrap);wrap.appendChild(title);
+   wc.style.margin='0';wc.style.flex='none';wc.querySelector('button').style.whiteSpace='nowrap';
+   wrap.appendChild(wc);wc.dataset.moved3='1';
+  }
+ }
 },600)})();
 </script></body>
 </html>
