@@ -847,7 +847,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.4.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.4.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -946,7 +946,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.4.4-beta";
+const APP_VERSION="1.4.5-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2441,7 +2441,7 @@ if(h&&!document.getElementById('sessions-ui')){
   +'<div style="color:#666">Last successful charge: Yesterday 9:30 PM</div>'
   +'<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px">₹18/kWh + GST included · No service fee<br><span style="color:#666">Est. 10 kWh = ₹180 total. Final amount by energy used.</span></div>';
   const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='What this station offers');
-  if(heads.length){let sec=heads[0].parentElement;sec.appendChild(d)}else st.appendChild(d);
+  if(heads.length){heads[0].after(d)}else st.appendChild(d);
  }
  // cost so far while charging
  const ch=document.querySelector('[id*="charging"]');
