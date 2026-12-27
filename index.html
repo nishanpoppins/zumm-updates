@@ -847,7 +847,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.7.6-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.7.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -946,7 +946,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.7.6-beta";
+const APP_VERSION="1.7.7-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1041,8 +1041,8 @@ const DEMO = [
   {id:"demo1",name:"chargeMOD Thrissur",operator:"chargeMOD",lat:10.5385,lng:76.2200,address:"MG Road, Thrissur, Kerala",connectors:4,available:2,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true},
   {id:"demo2",name:"Zeon Charging",operator:"Zeon",lat:10.5120,lng:76.1980,address:"NH 544, Thrissur, Kerala",connectors:3,available:1,maxKw:120,types:["CCS2"],dc:true,open24:true,demo:true},
   {id:"demo3",name:"KSEB Charging Station",operator:"KSEB",lat:10.5450,lng:76.2450,address:"Civil Station Rd, Thrissur, Kerala",connectors:2,available:0,maxKw:60,types:["CCS2","Type 2"],dc:true,open24:false,demo:true},
-  {id:"zumm1",name:"Zumm Original MG Road",operator:"Zumm",lat:10.5320,lng:76.2100,address:"Thrissur, Kerala",connectors:4,available:3,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
-  {id:"zumm2",name:"Zumm Original NH 544",operator:"Zumm",lat:10.5000,lng:76.1900,address:"Thrissur, Kerala",connectors:4,available:0,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
+  {id:"zumm1",name:"Zumm Original MG Road",operator:"Zumm",lat:10.5320,lng:76.2100,address:"Thrissur, Kerala",connectors:2,available:2,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
+  {id:"zumm2",name:"Zumm Original NH 544",operator:"Zumm",lat:10.5000,lng:76.1900,address:"Thrissur, Kerala",connectors:2,available:0,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
   {id:"priv2",name:"Private Villa Charger",operator:"Private",lat:10.5500,lng:76.2050,address:"Thrissur, Kerala",connectors:1,available:0,maxKw:7,types:["Type 2"],dc:false,open24:false,demo:true,private:true}
 ];
 const $ = id => document.getElementById(id);
