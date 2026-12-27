@@ -1521,7 +1521,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.7.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.8.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1625,7 +1625,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.7.9-beta";
+const APP_VERSION="1.8.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3270,11 +3270,11 @@ if(h&&!document.getElementById('sessions-ui')){
  if(heads.length&&!st.querySelector('#conn-list')){
   const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
   const _zumm=(document.body.innerText||'').includes('Zumm Original');const rows=_zumm?[['Connector 1','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true]]:[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
-  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:block;text-align:left;background:#fff;border:2px solid '+(i===0?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><span style="background:#eefaf2;color:#0a8a3a;border-radius:999px;padding:6px 12px;font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#0a8a3a"/></svg> Fast Charging</span></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><b style="font-size:19px;line-height:1">'+r[0]+'</b><span style="color:#888;line-height:1">CCS 2 · Upto 60kW · '+r[2]+'</span></span><span class="conn-pill" style="display:'+(i===0?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(i===0?'#1DD562':'#ddd')+'"></span></span></button>').join('');
+  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:block;text-align:left;background:'+(i===0?'#eefaf2':'#fff')+';border:2px solid '+(i===0?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><span style="background:#eefaf2;color:#0a8a3a;border-radius:999px;padding:6px 12px;font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#0a8a3a"/></svg> Fast Charging</span></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><b style="font-size:19px;line-height:1">'+r[0]+'</b><span style="color:#888;line-height:1">CCS 2 · Upto 60kW · '+r[2]+'</span></span><span class="conn-pill" style="display:'+(i===0?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(i===0?'#1DD562':'#ddd')+'"></span></span></button>').join('');
   heads[0].after(d);
   d.querySelectorAll('.conn-row:not([disabled])').forEach(btn=>btn.onclick=()=>{
    d.querySelectorAll('.conn-row').forEach(x=>{x.style.borderColor='#eee';x.style.background='#fff';const r=x.querySelector('.conn-dot');if(r)r.style.borderColor='#ddd'});const _r=btn.querySelector('.conn-dot');if(_r)_r.style.borderColor='#1DD562';d.querySelectorAll('.conn-pill').forEach(x=>x.style.display='none');const _p=btn.querySelector('.conn-pill');if(_p)_p.style.display='inline-block';
-   btn.style.borderColor='#1DD562';const sb=document.getElementById('st-start');if(sb)sb.textContent='Start Charging · Connector '+(+btn.dataset.i+1);window._selConn=+btn.dataset.i+1;});
+   btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';const sb=document.getElementById('st-start');if(sb)sb.textContent='Start Charging · Connector '+(+btn.dataset.i+1);window._selConn=+btn.dataset.i+1;});
  }
  // slide inside checklist popup
  const pc=document.getElementById('pc-start');
