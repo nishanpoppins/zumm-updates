@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.7.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.7.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.7.0-beta";
+const APP_VERSION="1.7.1-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1714,7 +1714,10 @@ const state = {
 const DEMO = [
   {id:"demo1",name:"chargeMOD Thrissur",operator:"chargeMOD",lat:10.5385,lng:76.2200,address:"MG Road, Thrissur, Kerala",connectors:4,available:2,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true},
   {id:"demo2",name:"Zeon Charging",operator:"Zeon",lat:10.5120,lng:76.1980,address:"NH 544, Thrissur, Kerala",connectors:3,available:1,maxKw:120,types:["CCS2"],dc:true,open24:true,demo:true},
-  {id:"demo3",name:"KSEB Charging Station",operator:"KSEB",lat:10.5450,lng:76.2450,address:"Civil Station Rd, Thrissur, Kerala",connectors:2,available:0,maxKw:60,types:["CCS2","Type 2"],dc:true,open24:false,demo:true}
+  {id:"demo3",name:"KSEB Charging Station",operator:"KSEB",lat:10.5450,lng:76.2450,address:"Civil Station Rd, Thrissur, Kerala",connectors:2,available:0,maxKw:60,types:["CCS2","Type 2"],dc:true,open24:false,demo:true},
+  {id:"zumm1",name:"Zumm Original Thrissur",operator:"Zumm",lat:10.5320,lng:76.2100,address:"Thrissur, Kerala",connectors:4,available:3,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
+  {id:"zumm2",name:"Zumm Original Kochi Road",operator:"Zumm",lat:10.5000,lng:76.1900,address:"Thrissur, Kerala",connectors:4,available:0,maxKw:180,types:["CCS2"],dc:true,open24:true,demo:true,zummOriginal:true},
+  {id:"priv2",name:"Private Villa Charger",operator:"Private",lat:10.5500,lng:76.2050,address:"Thrissur, Kerala",connectors:1,available:0,maxKw:7,types:["Type 2"],dc:false,open24:false,demo:true,private:true}
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1895,12 +1898,12 @@ function initChargeMap(){
 }
 function pinIcon(s){
   const busy=typeof s.available==="number"&&s.available===0;
-  const dot=busy?"#e53935":"#1DD562";
-  const type=s.zummOriginal?"a3":s.private?"a2":"a1";
-  const body=type==="a3"?"#1DD562":type==="a2"?"#fff":"#111";
-  const scr=type==="a1"?"#fff":"#111";
+  const dot=busy?"#757575":(s.zummOriginal?"#111":"#1DD562");
+  const type=s.zummOriginal?"a3":"a1";
+  const body=busy?"#bdbdbd":type==="a3"?"#1DD562":"#111";
+  const scr=busy?"#eeeeee":type==="a1"?"#fff":"#111";
   return L.divIcon({className:"",iconSize:[42,52],iconAnchor:[21,52],
-    html:`<svg style="filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))" width="42" height="52" viewBox="0 0 84 104"><rect x="20" y="6" width="44" height="64" rx="14" fill="${body}"/><rect x="28" y="15" width="28" height="24" rx="7" fill="${scr}"/><circle cx="42" cy="54" r="7" fill="${dot}"/><rect x="18" y="72" width="48" height="8" rx="4" fill="#111"/></svg>`});
+    html:`<svg style="filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))" width="42" height="52" viewBox="0 0 84 104"><rect x="20" y="6" width="44" height="64" rx="14" fill="${body}"/><rect x="28" y="15" width="28" height="24" rx="7" fill="${scr}"/><circle cx="42" cy="54" r="7" fill="${dot}"/><rect x="18" y="72" width="48" height="8" rx="4" fill="${busy?"#9e9e9e":"#111"}"/></svg>`});
 }
 function renderMap(){
   if(!map) return;
