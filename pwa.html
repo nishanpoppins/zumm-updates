@@ -1521,7 +1521,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.8.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.8.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1625,7 +1625,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.8.2-beta";
+const APP_VERSION="1.8.3-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2090,7 +2090,7 @@ function openStation(id){
   const amenities=[
     ["bolt","Fast charging"+(s.maxKw?" · up to "+Math.round(s.maxKw)+" kW":"")],
     ["plug","Connectors · "+types.join(", ")],
-    ["wallet","₹"+state.settings.priceKwh+" per kWh · GST included"]
+    ["wallet","₹"+state.settings.priceKwh+" per kWh + 18% GST included"]
   ];
   $("station-page").innerHTML=`
     <div class="st-hero">
