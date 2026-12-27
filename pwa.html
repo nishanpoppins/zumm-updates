@@ -1521,7 +1521,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.8.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.8.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1625,7 +1625,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.8.3-beta";
+const APP_VERSION="1.8.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2113,7 +2113,7 @@ function openStation(id){
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
       <hr class="st-hr">
-      <h3 class="st-sec">Connectors</h3>
+      <h3 class="st-sec">Choose Connectors</h3><div style="color:#888;margin:-6px 0 10px">Zumm DC 180kW</div>
       ${connRows}
       <hr class="st-hr">
       <div class="st-hl"><span class="ic"><span class="icon" data-icon="bolt"></span></span>
@@ -2588,7 +2588,7 @@ function showPreCharge(id){
  document.body.appendChild(m);
  const btn=m.querySelector('#pc-start');
  m.querySelectorAll('.pc-check').forEach(c=>c.onchange=()=>{const ok=[...m.querySelectorAll('.pc-check')].every(x=>x.checked);btn.disabled=!ok;btn.style.opacity=ok?1:.35});
- btn.onclick=()=>{m.remove();_scOrig(id)};
+ btn.onclick=()=>{if(btn.dataset.av!=='1')return;m.remove();_scOrig(id)};
 }
 </script><script>
 function showHelp(){let m=document.getElementById('help-page');if(m)m.remove();m=document.createElement('div');m.id='help-page';m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9999;padding:calc(18px + env(safe-area-inset-top)) 20px 30px;overflow:auto';
@@ -2812,7 +2812,7 @@ document.addEventListener('click',function(e){
   m=document.createElement('div');m.id='wh-page';
   m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9998;padding:calc(18px + env(safe-area-inset-top)) 20px 40px;overflow:auto';
   m.innerHTML='<button onclick="document.getElementById(\'wh-page\').remove()" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #eee;font-size:18px;margin-bottom:18px">‹</button><div style="font-size:24px;margin-bottom:16px">Wallet History</div>'
-  +sessions.map((x,i)=>'<button data-i="'+i+'" style="width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span><span style="font-size:15px;display:block">'+x.station+'</span><span style="color:#999;font-size:12.5px">'+x.date+'</span></span><span style="font-size:15px;color:'+(x.amt.startsWith('+')?'#0a8a3a':'#111')+'">'+x.amt+'</span></button>').join('');
+  +sessions.map((x,i)=>'<button data-i="'+i+'" data-av="'+(r[4]?1:0)+'" style="width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span><span style="font-size:15px;display:block">'+x.station+'</span><span style="color:#999;font-size:12.5px">'+x.date+'</span></span><span style="font-size:15px;color:'+(x.amt.startsWith('+')?'#0a8a3a':'#111')+'">'+x.amt+'</span></button>').join('');
   document.body.appendChild(m);
   m.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{
    const x=sessions[+b.dataset.i];
@@ -3266,13 +3266,13 @@ if(h&&!document.getElementById('sessions-ui')){
 <script>
 (function(){setInterval(()=>{
  const st=document.getElementById('station-page');if(!st)return;
- const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Connectors');
+ const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Choose Connectors');
  if(heads.length&&!st.querySelector('#conn-list')){
   const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
   const _zumm=(document.body.innerText||'').includes('Zumm Original');const _st=[['Available','#0a8a3a',true],['Faulted','#d33',false],['Charging · '+(20+Math.floor(Math.random()*70))+'%','#e6a817',false]];const _r1=_st[Math.floor(Math.random()*3)];let _r2=_st[Math.floor(Math.random()*3)];const rows=_zumm?[['Connector 1','Machine 1 · Type 2 · 22 kW',_r1[0],_r1[1],_r1[2]],['Connector 2','Machine 1 · Type 2 · 22 kW',_r2[0],_r2[1],_r2[2]]]:[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging · 45%','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
-  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:block;text-align:left;background:'+(r[4]&&i===rows.findIndex(x=>x[4])?'#eefaf2':'#fff')+';border:2px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">'+r[0]+'</b></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="color:#0a8a3a;font-weight:600;font-size:13px">Fast Charging</span><span style="color:#888;line-height:1">CCS 2 · Upto 60kW</span><span style="color:'+r[3]+';line-height:1">'+r[2]+'</span></span>'+(r[2].startsWith('Charging')?'<span style="background:#111;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;margin-right:8px">Notify</span>':'')+'<span class="conn-pill" style="display:'+(r[4]&&i===rows.findIndex(x=>x[4])?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#ddd')+'"></span></span></button>').join('');
+  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" data-av="'+(r[4]?1:0)+'" '+' '+' style="display:block;text-align:left;background:'+(r[4]&&i===rows.findIndex(x=>x[4])?'#eefaf2':'#fff')+';border:2px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">'+r[0]+'</b></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="color:#0a8a3a;font-weight:600;font-size:13px">Fast Charging</span><span style="color:#888;line-height:1">CCS 2 · Upto 60kW</span><span style="color:'+r[3]+';line-height:1">'+r[2]+'</span></span>'+(r[2].startsWith('Charging')?'<span class="notify-btn" style="background:#111;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;margin-right:8px;pointer-events:auto">Notify</span>':'')+'<span class="conn-pill" style="display:'+(r[4]&&i===rows.findIndex(x=>x[4])?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#ddd')+'"></span></span></button>').join('');
   heads[0].after(d);
-  d.querySelectorAll('.conn-row:not([disabled])').forEach(btn=>btn.onclick=()=>{
+  d.querySelectorAll('.notify-btn').forEach(n=>n.onclick=e=>{e.stopPropagation();n.textContent='Notified';n.style.background='#1DD562';n.style.color='#062b18';toast('We will notify when charging completes')});d.querySelectorAll('.conn-row').forEach(btn=>btn.onclick=()=>{if(btn.dataset.av!=='1')return;
    d.querySelectorAll('.conn-row').forEach(x=>{x.style.borderColor='#eee';x.style.background='#fff';const r=x.querySelector('.conn-dot');if(r)r.style.borderColor='#ddd'});const _r=btn.querySelector('.conn-dot');if(_r)_r.style.borderColor='#1DD562';d.querySelectorAll('.conn-pill').forEach(x=>x.style.display='none');const _p=btn.querySelector('.conn-pill');if(_p)_p.style.display='inline-block';
    btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';const sb=document.getElementById('st-start');if(sb)sb.textContent='Start Charging · Connector '+(+btn.dataset.i+1);window._selConn=+btn.dataset.i+1;});
  }
