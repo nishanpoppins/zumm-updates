@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.7.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.7.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.7.4-beta";
+const APP_VERSION="1.7.5-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2075,7 +2075,7 @@ function openStation(id){
     return {t,cnt,av};
   });
   state.selectedConnector=types[0];
-  const connRows=perType.map((c,i)=>`
+  const connRows="";const _oldConnRows=perType.map((c,i)=>`
     <button class="conn-row${i===0?" sel":""}" data-conn="${esc(c.t)}" onclick="selectConnector(this,'${esc(c.t)}')">
       <span class="conn-ic"><span class="icon" data-icon="plug"></span></span>
       <span><b>${esc(c.t)}</b><span class="sub">${s.maxKw?Math.round(s.maxKw)+" kW max · ":""}${c.cnt} connector${c.cnt>1?"s":""}</span></span>
@@ -3272,11 +3272,11 @@ if(h&&!document.getElementById('sessions-ui')){
  if(heads.length&&!st.querySelector('#conn-list')){
   const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
   const _zumm=(document.body.innerText||'').includes('Zumm Original');const rows=_zumm?[['Connector 1','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true]]:[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
-  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:flex;align-items:center;gap:12px;text-align:left;background:'+(i===0?'#eefaf2':'#fff')+';border:1.5px solid '+(i===0?'#1DD562':'#eee')+';border-radius:18px;padding:14px 16px;opacity:'+(r[4]?'1':'.75')+'"><span style="width:10px;height:10px;border-radius:50%;background:'+r[3]+'"></span><span style="flex:1"><b>'+r[0]+'</b><br><span style="color:#888;font-size:13px">'+r[1]+'</span></span><b style="color:'+r[3]+'">'+r[2]+'</b></button>').join('');
+  d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:block;text-align:left;background:#fff;border:2px solid '+(i===0?'#1DD562':'#eee')+';border-radius:22px;padding:16px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><span style="background:#eefaf2;color:#0a8a3a;border-radius:999px;padding:6px 12px;font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#0a8a3a"/></svg> Fast Charging</span></span><span style="display:flex;align-items:center;gap:14px;margin-top:14px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1"><b style="font-size:20px">'+r[0]+'</b><br><span style="color:#888">CCS 2 · Upto 60kW · '+r[2]+'</span></span><span style="width:34px;height:34px;border-radius:50%;border:7px solid '+(i===0?'#1DD562':'#ddd')+'"></span></span></button>').join('');
   heads[0].after(d);
   d.querySelectorAll('.conn-row:not([disabled])').forEach(btn=>btn.onclick=()=>{
    d.querySelectorAll('.conn-row').forEach(x=>{x.style.borderColor='#eee';x.style.background='#fff'});
-   btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';});
+   btn.style.borderColor='#1DD562';});
  }
  // slide inside checklist popup
  const pc=document.getElementById('pc-start');
