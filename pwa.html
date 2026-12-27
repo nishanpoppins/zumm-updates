@@ -1516,7 +1516,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.7.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.7.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1620,7 +1620,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.7.3-beta";
+const APP_VERSION="1.7.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2085,7 +2085,7 @@ function openStation(id){
   const amenities=[
     ["bolt","Fast charging"+(s.maxKw?" · up to "+Math.round(s.maxKw)+" kW":"")],
     ["plug","Connectors · "+types.join(", ")],
-    ["wallet","₹"+state.settings.priceKwh+" per kWh · demo rate"]
+    ["wallet","₹"+state.settings.priceKwh+" per kWh + 18% GST"]
   ];
   $("station-page").innerHTML=`
     <div class="st-hero">
@@ -3271,7 +3271,7 @@ if(h&&!document.getElementById('sessions-ui')){
  const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Connectors');
  if(heads.length&&!st.querySelector('#conn-list')){
   const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
-  const rows=[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
+  const _zumm=(document.body.innerText||'').includes('Zumm Original');const rows=_zumm?[['Connector 1','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Machine 1 · Type 2 · 22 kW','Available','#0a8a3a',true]]:[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging','#e6a817',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
   d.innerHTML=rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" '+(r[4]?'':'disabled')+' style="display:flex;align-items:center;gap:12px;text-align:left;background:'+(i===0?'#eefaf2':'#fff')+';border:1.5px solid '+(i===0?'#1DD562':'#eee')+';border-radius:18px;padding:14px 16px;opacity:'+(r[4]?'1':'.75')+'"><span style="width:10px;height:10px;border-radius:50%;background:'+r[3]+'"></span><span style="flex:1"><b>'+r[0]+'</b><br><span style="color:#888;font-size:13px">'+r[1]+'</span></span><b style="color:'+r[3]+'">'+r[2]+'</b></button>').join('');
   heads[0].after(d);
   d.querySelectorAll('.conn-row:not([disabled])').forEach(btn=>btn.onclick=()=>{
