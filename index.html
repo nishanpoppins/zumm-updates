@@ -857,7 +857,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.9.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.9.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -956,7 +956,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.9.7-beta";
+const APP_VERSION="1.9.8-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2669,5 +2669,5 @@ function toggleHomeCharger(){hcOn=!hcOn;const st=document.getElementById('hc-sta
  if(hcOn){st.textContent='Charging · 7.4 kW';btn.textContent='Stop charging';hcTimer=setInterval(()=>{hcKwh+=0.1;document.getElementById('hc-kwh').textContent=hcKwh.toFixed(1)+' kWh this session'},1000)}
  else{clearInterval(hcTimer);st.textContent='Ready';btn.textContent='Start charging'}}
 </script>
-<script>setInterval(()=>{const q=document.querySelector(".home-search"),w=document.querySelector("#screen-home .home-balance");if(q&&w){const r=q.getBoundingClientRect();w.style.width=r.width+"px";w.style.marginLeft=r.left+"px"}},500)</script></body>
+<script>setInterval(()=>{const q=document.querySelector(".home-search"),w=document.querySelector("#screen-home .home-balance");if(q&&w){const r=q.getBoundingClientRect();w.style.width=r.width+"px";w.style.marginLeft="0px";w.style.transform="translateX("+(r.left-w.getBoundingClientRect().left)+"px)"}},500)</script></body>
 </html>
