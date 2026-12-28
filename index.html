@@ -857,7 +857,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">1.9.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">1.9.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -956,7 +956,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="1.9.2-beta";
+const APP_VERSION="1.9.3-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1749,17 +1749,17 @@ function obRender(){ const o=OB[obStep]; $("ob-art").textContent=o[0]; $("ob-tit
   $("ob-btn").textContent=obStep===2?"Get started":"Next"; }
 function obNext(){ haptic(); if(obStep<2){obStep++;obRender();} else obLogin(); }
 function obLogin(){ $("ob-skip").style.display="none"; $("ob-dots").style.display="none"; $("ob-art").textContent="📱";
-  $("ob-title").textContent="Login with phone"; $("ob-sub").textContent="Enter any mobile number. Testing only — OTP is 2255 for all numbers.";
+  $("ob-title").textContent="Login with phone"; $("ob-sub").textContent="Enter your mobile number.";
   $("ob-form").innerHTML='<input class="ob-input" id="ob-phone" type="tel" inputmode="numeric" placeholder="Mobile number" maxlength="15">';
   $("ob-btn").textContent="Send OTP"; $("ob-btn").onclick=obSendOtp; $("ob-note").textContent=""; setTimeout(()=>$("ob-phone").focus(),80); }
 function obSendOtp(){ const v=$("ob-phone").value.replace(/\D/g,""); if(v.length<10){toast("Enter a valid mobile number");return;} obPhone=v; haptic();
-  $("ob-title").textContent="Enter OTP"; $("ob-sub").textContent="OTP sent to +91 "+v+" · Testing OTP: 2255";
+  $("ob-title").textContent="Enter OTP"; $("ob-sub").textContent="OTP sent to +91 "+v;
   $("ob-form").innerHTML='<div class="otp-row">'+[0,1,2,3].map(i=>'<input class="otp-box" type="tel" inputmode="numeric" maxlength="1" oninput="otpMove(this)">').join("")+'</div>';
   $("ob-btn").textContent="Verify & Login"; $("ob-btn").onclick=obVerify; $("ob-note").innerHTML='<button onclick="obLogin()" style="color:#6b7280">Change number</button>';
   setTimeout(()=>document.querySelector(".otp-box").focus(),80); }
 function otpMove(el){ el.value=el.value.replace(/\D/g,""); if(el.value&&el.nextElementSibling)el.nextElementSibling.focus(); }
 function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i=>i.value).join("");
-  if(code!=="2255"){toast("Wrong OTP — use 2255");return;} store.set("loggedIn",true); store.set("phone",obPhone);
+  if(code!=="2255"){toast("Wrong OTP");return;} store.set("loggedIn",true); store.set("phone",obPhone);
   $("onboard").classList.remove("show"); haptic(); toast("Welcome to Zumm ⚡"); openAddVehicle(true); }
 function logout(){ store.set("loggedIn",false); obStep=0; $("ob-form").innerHTML=""; $("ob-skip").style.display=""; $("ob-dots").style.display="";
   $("ob-btn").onclick=obNext; obRender(); $("onboard").classList.add("show"); }
