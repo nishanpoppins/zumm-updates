@@ -1516,7 +1516,10 @@ body.dark #bottom-nav .nav-gif{filter:invert(1) brightness(2.2)!important;opacit
 body.dark button svg{filter:brightness(1.35)}
 body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-radius:18px!important;box-shadow:none!important}
 </style><style>#ticket-overlay:not(.show){display:none!important;visibility:hidden!important;pointer-events:none!important}</style><style>button[aria-label="Back"],.back-btn,.st-back,.round-btn{box-shadow:none!important}</style><style>.ob-art{font-size:0!important}.ob-scene{position:relative;background:linear-gradient(160deg,#eefaf2,#fbfbfc 58%,#e7f9ee);border:1px solid rgba(29,213,98,.16);border-radius:34px;padding:26px 18px;overflow:hidden}.ob-scene svg{width:100%;height:auto;display:block;position:relative;z-index:1}.ob-glow{position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(29,213,98,.22);filter:blur(46px);right:-60px;top:-70px}.ob-chip{position:absolute;z-index:2;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.05);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;color:#0a8a3a}.ob-title{font-size:34px!important;letter-spacing:-.8px}.ob-sub{font-size:16.5px!important;line-height:1.5!important;color:#6f767f!important}.ob-btn{background:#1DD562!important;color:#07130b!important;border-radius:20px!important;padding:18px!important;font-size:17px!important}.ob-dots i{width:8px;height:8px;border-radius:99px;background:#dfe5e1}.ob-dots i.on{width:28px;background:#1DD562}</style><style>.ob-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:34px;display:block}</style><style>.ob-img{width:calc(100% + 48px)!important;margin:-24px -24px 0!important;height:56vh!important;aspect-ratio:auto!important;border-radius:36px!important}</style><style>#screen-profile #insights-row,#screen-profile .home-balance,#screen-profile #wallet-hist-row{margin-top:6px!important;margin-bottom:0!important}#screen-profile .set-card:has(#sel-veh-name){margin-top:6px!important;margin-bottom:28px!important}</style><style>#screen-profile .profile-card{padding-top:16px!important;padding-bottom:6px!important}#screen-profile .profile-card b{line-height:1!important;display:block}#profile-meta button{line-height:1!important}#screen-profile .avatar{width:56px!important;height:56px!important;border-radius:50%!important;overflow:hidden}#screen-profile .avatar img{width:100%!important;height:100%!important;object-fit:cover!important;display:block}</style><style>.home-balance::after{content:""!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit!important;background:linear-gradient(90deg,rgba(29,213,98,.07),rgba(29,213,98,0) 60%)!important;pointer-events:none}.home-balance>*{position:relative;z-index:1}</style><style>#screen-home{padding-bottom:130px!important}</style></head>
-<body>
+<body><script>
+(function(){const _si=window.setInterval;window.setInterval=function(fn,ms,...a){return _si(function(){if(document.hidden)return;fn(...a)},ms)}})();
+</script>
+
 <div id="app">
 
 <!-- ================= HOME ================= -->
@@ -1700,7 +1703,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.3.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.3.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1813,7 +1816,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.3.1-beta";
+const APP_VERSION="2.3.2-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2766,14 +2769,14 @@ function obLogin(){ $("ob-skip").style.display="none"; $("ob-dots").style.displa
   $("ob-title").textContent="Login with phone"; $("ob-sub").textContent="Enter your mobile number.";
   $("ob-form").innerHTML='<input class="ob-input" id="ob-phone" type="tel" inputmode="numeric" placeholder="Mobile number" maxlength="15">';
   $("ob-btn").textContent="Send OTP"; $("ob-btn").onclick=obSendOtp; $("ob-note").textContent=""; setTimeout(()=>$("ob-phone").focus(),80); }
-function obSendOtp(){ const v=$("ob-phone").value.replace(/\D/g,""); if(v.length<10){toast("Enter a valid mobile number");return;} obPhone=v; haptic();
+function obSendOtp(){ const v=$("ob-phone").value.replace(/\D/g,""); if(v.length<10){toast("Enter a valid mobile number");return;} obPhone=v; haptic(); window._otp=String(Math.floor(1000+Math.random()*9000)); window._otpExp=Date.now()+5*60*1000; window._otpTry=0; setTimeout(()=>toast("Demo OTP: "+window._otp),600);
   $("ob-title").textContent="Enter OTP"; $("ob-sub").textContent="OTP sent to +91 "+v;
   $("ob-form").innerHTML='<div class="otp-row">'+[0,1,2,3].map(i=>'<input class="otp-box" type="tel" inputmode="numeric" maxlength="1" oninput="otpMove(this)">').join("")+'</div>';
   $("ob-btn").textContent="Verify & Login"; $("ob-btn").onclick=obVerify; $("ob-note").innerHTML='<button onclick="obLogin()" style="color:#6b7280">Change number</button>';
   setTimeout(()=>document.querySelector(".otp-box").focus(),80); }
 function otpMove(el){ el.value=el.value.replace(/\D/g,""); if(el.value&&el.nextElementSibling)el.nextElementSibling.focus(); }
 function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i=>i.value).join("");
-  if(code!=="2255"){toast("Wrong OTP");return;}
+  if(Date.now()>(window._otpExp||0)){toast("OTP expired. Resend OTP.");return;} if(code!==window._otp){window._otpTry=(window._otpTry||0)+1;toast(window._otpTry>=3?"Too many attempts. Resend OTP.":"Wrong OTP");if(window._otpTry>=3)window._otp=null;return;}
   const returning=store.get("hasLoggedInBefore",false)||!!store.get("phone","");
   store.set("loggedIn",true); store.set("hasLoggedInBefore",true); store.set("phone",obPhone);
   $("onboard").classList.remove("show"); haptic(); toast("Welcome to Zumm ⚡");
@@ -4097,5 +4100,13 @@ setInterval(()=>{
   inp.addEventListener('click',e=>{e.preventDefault();showSearchPage()});
  });
 },800);
+</script><script>
+// bell count clears when notifications opened
+setInterval(()=>{const b=document.getElementById('bell-btn');if(b&&!b.dataset.clearCount){b.dataset.clearCount='1';b.addEventListener('click',()=>{const n=document.getElementById('bell-count');if(n)n.remove()})}},800);
+// charging complete notification
+const _complete=window.completeCharging;
+if(_complete&&!window._notifWrapped){window._notifWrapped=1;window.completeCharging=function(auto){_complete(auto);try{if('Notification'in window){if(Notification.permission==='granted')new Notification('Zumm charging complete',{body:'Your charging session is complete.'});else if(Notification.permission!=='denied')Notification.requestPermission()}}catch(e){}}}
+// invoice download in summary
+setInterval(()=>{const btns=[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='View history');btns.forEach(b=>{if(b.dataset.invoice)return;b.dataset.invoice='1';const inv=document.createElement('button');inv.textContent='Download invoice';inv.style.cssText=b.style.cssText;inv.onclick=()=>{const txt=document.body.innerText;const blob=new Blob(['ZUMM INVOICE\n\n'+txt],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zumm-invoice.txt';a.click()};b.after(inv)})},800);
 </script></body>
 </html>
