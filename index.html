@@ -1031,7 +1031,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.2.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.3.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1139,7 +1139,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.2.9-beta";
+const APP_VERSION="2.3.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3279,7 +3279,7 @@ function showProfileDetails(done){
  const curPhoto=localStorage.getItem('zumm_profile_photo')||document.querySelector('#screen-profile .avatar img')?.src||'';
  o.querySelector('#pd-photo').src=curPhoto;
  o.querySelector('#pd-photo-btn').onclick=()=>o.querySelector('#pd-photo-file').click();
- o.querySelector('#pd-photo-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);const url=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('zumm_profile_photo',url)}catch(e){toast('Photo too large.')}o.querySelector('#pd-photo').src=url;applyProfileData();toast('Profile photo updated.')};img.src=r.result};r.readAsDataURL(f)};
+ o.querySelector('#pd-photo-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>showPhotoCrop(img,o);img.src=r.result};r.readAsDataURL(f)};
  o.querySelector('#pd-back').onclick=()=>{o.remove();if(done)done()};
  o.querySelector('#pd-save').onclick=()=>{
   const name=o.querySelector('#pd-name').value.trim(),email=o.querySelector('#pd-email').value.trim(),phone=o.querySelector('#pd-phone').value.trim();
@@ -3325,5 +3325,44 @@ setInterval(()=>{
  if(wrap&&help&&help.nextElementSibling!==wrap)wrap.before(help);
 },600);
 </script>
-</body>
+<script>
+function showPhotoCrop(img,parent){
+ let o=document.getElementById('photo-crop');if(o)o.remove();
+ o=document.createElement('div');o.id='photo-crop';
+ o.style.cssText='position:fixed;inset:0;background:radial-gradient(circle at 50% 32%,#17351f,#0b0d0c 62%);z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;box-sizing:border-box';
+ o.innerHTML=`<div style="text-align:center"><h2 style="color:#fff;font-size:24px;margin:0 0 6px">Crop photo</h2><p style="color:#a8b3ac;margin:0;font-size:14px">Drag to move · pinch or slide to zoom</p></div>
+ <div id="crop-box" style="width:min(82vw,340px);height:min(82vw,340px);border-radius:50%;overflow:hidden;position:relative;background:#222;touch-action:none;box-shadow:0 0 0 3px #1DD562,0 24px 60px rgba(0,0,0,.55)">
+  <img id="crop-img" draggable="false" style="position:absolute;user-select:none;-webkit-user-drag:none">
+ </div>
+ <div style="width:min(82vw,340px);display:flex;align-items:center;gap:12px;color:#fff"><span style="font-size:13px">Zoom</span><input id="crop-zoom" type="range" min="100" max="300" value="100" style="flex:1;accent-color:#1DD562"></div>
+ <p style="color:#9aa0a8;margin:0;font-size:13px">Drag photo to position</p>
+ <div style="display:flex;gap:12px;width:min(82vw,340px)">
+  <button id="crop-cancel" style="flex:1;padding:16px;border-radius:999px;border:0;background:#262a28;color:#fff;font-size:16px">Cancel</button>
+  <button id="crop-apply" style="flex:1;padding:16px;border-radius:999px;border:0;background:#1DD562;color:#fff;font-size:16px;font-weight:600">Use photo</button>
+ </div>`;
+ document.body.appendChild(o);
+ const box=o.querySelector('#crop-box'),im=o.querySelector('#crop-img'),zoom=o.querySelector('#crop-zoom');im.src=img.src;
+ const size=box.clientWidth;let scale=Math.max(size/img.width,size/img.height),x=0,y=0;
+ function draw(){const w=img.width*scale,h=img.height*scale;x=Math.min(0,Math.max(size-w,x));y=Math.min(0,Math.max(size-h,y));im.style.width=w+'px';im.style.height=h+'px';im.style.left=x+'px';im.style.top=y+'px'}
+ x=(size-img.width*scale)/2;y=(size-img.height*scale)/2;draw();
+ zoom.oninput=()=>{const cx=(size/2-x)/scale,cy=(size/2-y)/scale;scale=Math.max(size/img.width,size/img.height)*(zoom.value/100);x=size/2-cx*scale;y=size/2-cy*scale;draw()};
+ let drag=null;const pts=new Map();let pinch=null;
+ box.onpointerdown=e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});box.setPointerCapture(e.pointerId);
+  if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:+zoom.value};drag=null}
+  else drag={px:e.clientX,py:e.clientY,x,y}};
+ box.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);zoom.value=Math.min(300,Math.max(100,pinch.z*d/pinch.d));zoom.oninput();return}
+  if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;draw()};
+ box.onpointerup=box.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;drag=null};
+ o.querySelector('#crop-cancel').onclick=()=>o.remove();
+ o.querySelector('#crop-apply').onclick=()=>{
+  const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');
+  ctx.drawImage(img,-x/scale,-y/scale,size/scale,size/scale,0,0,512,512);
+  const url=c.toDataURL('image/jpeg',.88);
+  try{localStorage.setItem('zumm_profile_photo',url)}catch(e){toast('Photo too large.')}
+  if(parent)parent.querySelector('#pd-photo').src=url;
+  applyProfileData();o.remove();toast('Profile photo updated.');
+ };
+}
+</script></body>
 </html>
