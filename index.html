@@ -880,7 +880,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.1.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.1.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -986,7 +986,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.1.0-beta";
+const APP_VERSION="2.1.1-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2050,7 +2050,74 @@ function showPreCharge(id){
    checks.forEach(c=>c.checked=select);
    update();
  };
- btn.onclick=()=>{if(btn.disabled)return;m.remove();_scOrig(id)};
+ btn.onclick=()=>{if(btn.disabled)return;m.remove();showChargingLoading(id)};
+}
+
+function showChargingLoading(id){
+ if(state.wallet.balance<50){toast('Wallet Balance is low ('+fmtRs(state.wallet.balance)+'). Top up first.');return}
+ const station=state.stations.find(x=>x.id===id);
+ const steps=[
+  ['Initiating charging session','Creating your secure session'],
+  ['Waiting for server response','Confirming with Zumm server'],
+  ['Checking cable connection','Verifying connector and vehicle'],
+  ['Waiting for charger response','Charger is preparing to deliver power'],
+  ['Vehicle is charging','Power flow has started']
+ ];
+ let o=document.getElementById('charging-loading');if(o)o.remove();
+ o=document.createElement('div');o.id='charging-loading';
+ o.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:10000;padding:calc(34px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto';
+ o.innerHTML=`
+ <style>
+ @keyframes zummPulse{0%{transform:scale(.82);opacity:.55}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+ @keyframes zummSpin{to{transform:rotate(360deg)}}
+ @keyframes zummBolt{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+ .cl-step{transition:all .35s}
+ </style>
+ <div style="text-align:center;margin-top:18px">
+  <div style="position:relative;width:104px;height:104px;margin:0 auto">
+   <div style="position:absolute;inset:0;border-radius:50%;background:rgba(29,213,98,.22);animation:zummPulse 1.8s ease-out infinite"></div>
+   <div style="position:absolute;inset:12px;border-radius:50%;background:linear-gradient(145deg,#35d96f,#1DD562);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 34px rgba(29,213,98,.32)">
+    <svg viewBox="0 0 24 24" fill="#fff" style="width:42px;height:42px;animation:zummBolt 1.4s ease-in-out infinite"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+   </div>
+  </div>
+  <h1 style="font-size:27px;margin:26px 0 7px">Starting charge</h1>
+  <div style="color:#8a8f98;font-size:15px">${esc(station?station.name:'Zumm station')} · Connector ${window._selConn||1}</div>
+ </div>
+ <div style="background:#fff;border-radius:26px;padding:10px 20px;margin-top:34px">
+ ${steps.map((x,i)=>`
+  <div class="cl-step" data-step="${i}" style="display:flex;gap:15px;align-items:center;padding:17px 0;${i<4?'border-bottom:1px solid #f0f1f0;':''}opacity:.38">
+   <span class="cl-icon" style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#eef0ee;display:flex;align-items:center;justify-content:center;color:#9aa0a6;font-size:13px;font-weight:600">${i+1}</span>
+   <span style="flex:1"><span class="cl-title" style="display:block;font-size:16px;font-weight:600">${x[0]}</span><span style="display:block;color:#8a8f98;font-size:13.5px;margin-top:3px">${x[1]}</span></span>
+   <span class="cl-state" style="font-size:13px;color:#8a8f98"></span>
+  </div>`).join('')}
+ </div>
+ <div style="height:7px;background:#e7eae7;border-radius:999px;overflow:hidden;margin-top:24px"><div id="cl-progress" style="height:100%;width:0;background:linear-gradient(90deg,#19c85a,#1DD562);border-radius:999px;transition:width .55s ease"></div></div>
+ <div id="cl-status" style="text-align:center;color:#8a8f98;font-size:14px;margin-top:14px">Please keep the connector plugged in</div>`;
+ document.body.appendChild(o);
+ const rows=[...o.querySelectorAll('.cl-step')];
+ const spinner='<svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="2.6" stroke-linecap="round" style="width:19px;height:19px;animation:zummSpin .8s linear infinite"><path d="M20 12a8 8 0 1 1-2.3-5.6"/></svg>';
+ const tick='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="m5 12 4 4L19 6"/></svg>';
+ let i=0;
+ const run=()=>{
+  if(i>0){
+   const prev=rows[i-1],icon=prev.querySelector('.cl-icon');
+   prev.style.opacity='1';icon.innerHTML=tick;icon.style.background='#1DD562';icon.style.color='#fff';
+   prev.querySelector('.cl-state').textContent='Done';prev.querySelector('.cl-state').style.color='#0a8a3a';
+  }
+  o.querySelector('#cl-progress').style.width=(i/steps.length*100)+'%';
+  if(i>=steps.length){
+   o.querySelector('#cl-progress').style.width='100%';
+   o.querySelector('#cl-status').textContent='Charging started successfully';
+   o.querySelector('#cl-status').style.color='#0a8a3a';
+   setTimeout(()=>{o.remove();_scOrig(id)},750);
+   return;
+  }
+  const row=rows[i],icon=row.querySelector('.cl-icon');
+  row.style.opacity='1';icon.innerHTML=spinner;icon.style.background='#e7f9ee';
+  row.querySelector('.cl-state').textContent='Checking';row.querySelector('.cl-state').style.color='#0a8a3a';
+  i++;setTimeout(run,900);
+ };
+ run();
 }
 </script><script>
 function showHelp(){let m=document.getElementById('help-page');if(m)m.remove();m=document.createElement('div');m.id='help-page';m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9999;padding:calc(18px + env(safe-area-inset-top)) 20px 30px;overflow:auto';
