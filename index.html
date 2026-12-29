@@ -1024,7 +1024,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.1.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.1.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1130,7 +1130,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.1.7-beta";
+const APP_VERSION="2.1.8-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2565,15 +2565,15 @@ document.addEventListener('click',function(e){
  row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="#0a5c2a"/></svg>Wallet History</span><span style="color:#999;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>';
  ins.after(row);
  const sessions=[
-  {id:'ZUMM-482910375',station:'Ola Hypercharger',place:'Chembukkavu, Thrissur',date:'24 Dec 2026 · 9:30 PM',dur:'42 min',kwh:'6.9 kWh',amt:'₹124',type:'Charging'},
   {id:'ZUMM-391847562',station:'Wallet Top Up',place:'UPI',date:'24 Dec 2026 · 6:12 PM',dur:'—',kwh:'—',amt:'+₹500',type:'Top-up'},
-  {id:'ZUMM-275610493',station:'Zeon Charging',place:'Thrissur',date:'23 Dec 2026 · 7:45 PM',dur:'35 min',kwh:'5.4 kWh',amt:'₹98',type:'Charging'}];
+  {id:'ZUMM-284756193',station:'Wallet Top Up',place:'Card',date:'22 Dec 2026 · 11:04 AM',dur:'—',kwh:'—',amt:'+₹250',type:'Top-up'},
+  {id:'ZUMM-193847562',station:'Coupon Bonus',place:'ZUMM50',date:'20 Dec 2026 · 8:45 PM',dur:'—',kwh:'—',amt:'+₹50',type:'Bonus'}];
  row.onclick=()=>{
   let m=document.getElementById('wh-page');if(m)m.remove();
   m=document.createElement('div');m.id='wh-page';
   m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9998;padding:calc(18px + env(safe-area-inset-top)) 20px 40px;overflow:auto';
   m.innerHTML='<button onclick="document.getElementById(\'wh-page\').remove()" style="width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #eee;font-size:18px;margin-bottom:18px">‹</button><div style="font-size:24px;margin-bottom:16px">Wallet History</div>'
-  +sessions.map((x,i)=>'<button data-i="'+i+'" data-av="'+(r[4]?1:0)+'" style="width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span><span style="font-size:15px;display:block">'+x.station+'</span><span style="color:#999;font-size:12.5px">'+x.date+'</span></span><span style="font-size:15px;color:'+(x.amt.startsWith('+')?'#0a8a3a':'#111')+'">'+x.amt+'</span></button>').join('');
+  +sessions.map((x,i)=>'<button data-i="'+i+'" style="width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span><span style="font-size:15px;display:block">'+x.station+'</span><span style="color:#999;font-size:12.5px">'+x.date+'</span></span><span style="font-size:15px;color:'+(x.amt.startsWith('+')?'#0a8a3a':'#111')+'">'+x.amt+'</span></button>').join('');
   document.body.appendChild(m);
   m.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{
    const x=sessions[+b.dataset.i];
