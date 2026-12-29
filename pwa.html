@@ -1236,7 +1236,7 @@ img,svg,canvas{max-width:100%}
 #screen-profile .page{background:#fbfbfc}
 #screen-profile h1{font-size:28px;font-weight:600;letter-spacing:-.5px}
 #screen-profile .profile-card{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.04)}
-#screen-profile .avatar{width:60px;height:60px;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(29,213,98,.5)}
+#screen-profile .avatar{width:60px;height:56px;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(29,213,98,.5)}
 #screen-profile .profile-card b{font-size:19px;letter-spacing:-.3px}
 #screen-profile .menu-card,#screen-profile .set-card{background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;box-shadow:0 12px 32px rgba(0,0,0,.03)}
 #screen-profile .set-card h3{letter-spacing:1.2px;font-size:11.5px;color:#9aa0a8}
@@ -1280,7 +1280,7 @@ img,svg,canvas{max-width:100%}
 .gw-opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:18px;margin-top:12px;font-size:16px}
 .gw-opt.on{border-color:#1DD562;background:rgba(29,213,98,.07)}
 .pay-result{text-align:center;margin:auto 0}
-.pay-result .ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
+.pay-result .ic{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:44px;margin:0 auto 20px}
 .home-balance{background:linear-gradient(120deg,#0b0f0d 0%,#07301c 55%,#0d5c31 100%)!important;border-radius:30px!important;min-height:180px!important;padding:28px!important;box-shadow:none!important}
 .home-balance::after{content:"₹";position:absolute;right:8px;top:-38px;font-size:190px;color:rgba(255,255,255,.07);line-height:1;pointer-events:none}
 
@@ -1549,7 +1549,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.1.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.1.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1660,7 +1660,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.1.1-beta";
+const APP_VERSION="2.1.2-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2361,7 +2361,22 @@ function completeCharging(auto){
   const s=state.session; if(!s){ go("charge"); return; }
   clearInterval(state.tickTimer);
   const cost=Math.max(1,Math.round(sessionCost()));
+  const summary={
+    auto:!!auto,
+    reason:auto?'Battery full':'Stopped by you',
+    ended:new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),
+    station:s.stationName,
+    vehicle:(state.vehicles.find(v=>v.primary)||state.vehicles[0]||{}).name||'My vehicle',
+    connector:window._selConn||1,
+    duration:Math.max(1,Math.round(s.elapsedMin||0)),
+    energy:s.energyKwh||0,
+    battery:Math.round(s.pct||0),
+    cost:cost,
+    rate:18
+  };
   state.wallet.balance-=cost;
+  summary.balance=state.wallet.balance;
+  summary.txId="ZUMM"+Date.now().toString().slice(-8);
   state.wallet.tx.unshift({id:"tx"+Date.now(),type:"charge",title:"Charging · "+s.stationName,
     sub:"Today, "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+" · "+s.energyKwh.toFixed(1)+" kWh",
     amount:-cost});
@@ -2369,9 +2384,56 @@ function completeCharging(auto){
   const cc=store.get("chargeCounts",{})||{}; const cid=s.stationId||s.id||s.stationName; cc[cid]=(cc[cid]||0)+1; store.set("chargeCounts",cc);
   state.session=null;
   renderWallet(); renderCard();
-  document.querySelector('[data-nav="charge"]').classList.remove("charging");
-  toast((auto?"Fully charged. ":"Charging complete. ")+fmtRs(cost)+" paid from wallet. Balance "+fmtRs(state.wallet.balance)+".");
-  go("history");
+  const nav=document.querySelector('[data-nav="charge"]');if(nav)nav.classList.remove("charging");
+  showChargingSummary(summary);
+}
+function showChargingSummary(d){
+ let o=document.getElementById('charging-summary');if(o)o.remove();
+ o=document.createElement('div');o.id='charging-summary';
+ o.style.cssText='position:fixed;inset:0;background:linear-gradient(180deg,#eafaf0 0,#fbfbfc 42%);z-index:10000;padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto';
+ const duration=d.duration>=60?Math.floor(d.duration/60)+'h '+(d.duration%60)+'m':d.duration+' min';
+ o.innerHTML=`
+ <div style="text-align:center;margin-top:10px">
+  <div style="position:relative;width:92px;height:92px;margin:0 auto">
+   <div style="position:absolute;inset:0;border-radius:50%;border:1px solid rgba(29,213,98,.35)"></div>
+   <div style="position:absolute;inset:9px;border-radius:50%;background:rgba(29,213,98,.14)"></div>
+   <div style="position:absolute;inset:19px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 36px rgba(0,0,0,.22)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1DD562" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px"><path d="m5 12 4 4L19 6"/></svg>
+   </div>
+  </div>
+  <div style="color:#159447;font-size:11px;letter-spacing:2.2px;font-weight:600;margin-top:14px">ZUMM RECEIPT</div><h1 style="font-size:29px;letter-spacing:-.4px;margin:8px 0 10px">${d.auto?'Fully charged':'Charging complete'}</h1>
+  <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.05);border-radius:999px;padding:8px 13px;color:#555;font-size:13.5px">
+   <span style="width:7px;height:7px;border-radius:50%;background:#1DD562"></span>${esc(d.station)} · Connector ${d.connector}
+  </div>
+ </div>
+ <div style="position:relative;overflow:hidden;background:#101512;color:#fff;border-radius:32px;padding:20px 24px 18px;margin-top:18px;box-shadow:0 24px 48px rgba(16,21,18,.20)">
+  <div style="position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(29,213,98,.20);filter:blur(45px);right:-90px;top:-110px"></div>
+  <div style="position:relative;text-align:center">
+   <div style="color:#9fb3a6;font-size:12px;letter-spacing:1.6px">TOTAL PAID</div>
+   <div style="font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-1px;margin-top:10px">₹${d.cost.toLocaleString('en-IN')}</div>
+   <div style="display:inline-block;margin-top:12px;background:rgba(29,213,98,.16);color:#55e88a;border-radius:999px;padding:7px 12px;font-size:13px">Paid from Zumm wallet</div>
+  </div>
+  <div style="position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.10)">
+   <div style="text-align:center"><div style="font-size:21px;font-weight:600">${d.energy.toFixed(1)}</div><div style="color:#9fb3a6;font-size:12px;margin-top:5px">kWh used</div></div>
+   <div style="text-align:center;border-left:1px solid rgba(255,255,255,.10);border-right:1px solid rgba(255,255,255,.10)"><div style="font-size:21px;font-weight:600">${duration}</div><div style="color:#9fb3a6;font-size:12px;margin-top:5px">Duration</div></div>
+   <div style="text-align:center"><div style="font-size:21px;font-weight:600">${d.battery}%</div><div style="color:#9fb3a6;font-size:12px;margin-top:5px">Battery</div></div>
+  </div>
+ </div>
+ <div style="background:rgba(255,255,255,.94);border:1px solid rgba(29,213,98,.14);border-radius:28px;box-shadow:0 18px 38px rgba(20,40,28,.06);padding:8px 20px;margin-top:14px">
+  ${[
+    ['Stop reason',d.reason],
+    ['Vehicle',d.vehicle],
+    ['Charging rate','₹'+d.rate+' per kWh'],
+    ['Current wallet balance','₹'+Number(d.balance).toLocaleString('en-IN')],
+    ['Ended at',d.ended],
+    ['Transaction ID',d.txId]
+  ].map((x,i)=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;${i<5?'border-bottom:1px solid #f0f1f0;':''}"><span style="color:#8a8f98">${x[0]}</span><b>${esc(String(x[1]))}</b></div>`).join('')}
+ </div>
+ <button id="summary-done" style="width:100%;height:60px;border:0;border-radius:20px;background:#111;color:#fff;font-size:16px;font-weight:600;margin-top:14px;box-shadow:0 16px 30px rgba(0,0,0,.16)">Done</button>
+ <button id="summary-history" style="width:100%;height:52px;border:1px solid #e4e7e4;border-radius:18px;background:rgba(255,255,255,.9);color:#111;font-size:15px;font-weight:600;margin-top:10px">View history</button>`;
+ document.body.appendChild(o);
+ o.querySelector('#summary-done').onclick=()=>{o.remove();go('home')};
+ o.querySelector('#summary-history').onclick=()=>{o.remove();go('history')};
 }
 
 /* ---------- wallet / history ---------- */
