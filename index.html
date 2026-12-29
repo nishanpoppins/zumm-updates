@@ -1031,7 +1031,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.2.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.2.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1139,7 +1139,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.2.3-beta";
+const APP_VERSION="2.2.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2645,7 +2645,7 @@ document.addEventListener('click',function(e){
 (function(){const iv=setInterval(()=>{const ins=document.getElementById('insights-row');if(ins&&!document.getElementById('wallet-hist-row')){
  const row=document.createElement('button');row.id='wallet-hist-row';
  row.style.cssText='width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;margin:14px 0;font-size:16px;display:flex;justify-content:space-between;align-items:center';
- row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="#0a5c2a"/></svg>Wallet History</span><span style="color:#999;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>';
+ row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg>Wallet History</span><span style="color:#999;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>';
  ins.after(row);
  const sessions=[
   {id:'ZUMM-391847562',station:'Wallet Top Up',place:'UPI',date:'24 Dec 2026 · 6:12 PM',dur:'—',kwh:'—',amt:'+₹500',type:'Top-up'},
@@ -3059,7 +3059,7 @@ if(h&&!document.getElementById('sessions-ui')){
  const ui=document.getElementById('insights-row');
  const cv=[...prof.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='Current vehicle');
  if(ui&&cv){let card=cv.closest('.set-card')||cv.parentElement;
-  if(ui.parentElement!==card.parentElement||ui.nextElementSibling!==card)card.before(ui);}
+  /* order handled once */}
  const w=prof.querySelector('.home-balance');if(w){if(w.parentElement&&w.parentElement.classList.contains('set-card')){w.parentElement.style.padding='0';w.parentElement.style.background='transparent';w.parentElement.style.border='none'}w.style.width='100%';w.style.marginLeft='0'}
 },600)})();
 </script><script>
@@ -3074,7 +3074,7 @@ if(h&&!document.getElementById('sessions-ui')){
  // desired: wallet, wh after profile card; ui before current vehicle
  const profCard=wallet.parentElement;
  if(ui.nextElementSibling!==card)card.before(ui);
- if(wh.nextElementSibling===ui||wallet.nextElementSibling!==wh){ui.before(wh);wh.before(wallet)}
+ /* order handled once */
 },500)})();
 </script><script>
 (function(){setInterval(()=>{
@@ -3082,7 +3082,7 @@ if(h&&!document.getElementById('sessions-ui')){
  const wallet=prof.querySelector('.home-balance'),wh=document.getElementById('wallet-hist-row');
  const saved=[...prof.querySelectorAll('button')].find(b=>b.textContent.includes('Saved stations'));
  if(wallet&&wh&&saved){let card=saved.closest('.set-card')||saved.parentElement;
-  if(wallet.getBoundingClientRect().top>card.getBoundingClientRect().top){card.before(wallet);card.before(wh)}}
+  /* order handled once */}
 },500)})();
 </script><script>
 (function(){setInterval(()=>{
@@ -3240,7 +3240,7 @@ setInterval(()=>{
  const prof=document.getElementById('screen-profile');if(!prof)return;
  const wallet=prof.querySelector('.home-balance'),wh=document.getElementById('wallet-hist-row');
  if(wallet&&wh&&wallet.nextElementSibling!==wh)wallet.after(wh);
- const ap=document.getElementById('appearance-sec'),menu=prof.querySelector('.menu-card');
+ document.querySelectorAll('#appearance-sec').forEach((e,i)=>{if(i>0)e.remove()});const ap=document.getElementById('appearance-sec'),menu=prof.querySelector('.menu-card');
  if(ap&&menu&&menu.nextElementSibling!==ap)menu.after(ap);
 },500);
 </script>
