@@ -1549,7 +1549,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.1.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1660,7 +1660,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.9-beta";
+const APP_VERSION="2.1.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2657,18 +2657,74 @@ document.addEventListener('DOMContentLoaded',()=>{});
 (function(){const iv=setInterval(()=>{if(typeof startCharging==='function'&&!_scOrig){_scOrig=startCharging;window.startCharging=function(id){showPreCharge(id)};clearInterval(iv)}},300)})();
 function showPreCharge(id){
  let m=document.getElementById('precharge');if(m)m.remove();
+ const station=state.stations.find(x=>x.id===id);
+ const startBtn=document.getElementById('st-start');
+ const connText=startBtn?startBtn.textContent.replace('Start Charging · ',''):'Connector 1';
+ const firstAvail=station&&station.connectorStates?station.connectorStates.findIndex(x=>x.available):0;
+ const machineNo=window._selMachine||(firstAvail>=2?2:1);
+ const machineName=station&&station.zummOriginal?('Zumm DC '+(machineNo===2?120:Math.round(station.maxKw||180))+'kW'):station?((station.operator||station.name)+' · '+Math.round(station.maxKw||22)+'kW'):'';
+ const items=[
+  ['Vehicle parked','Parked and switched off'],
+  ['Port clean & dry','Charging port is clean and dry'],
+  ['Correct connector','Selected connector matches your vehicle'],
+  ['Connector connected','Properly connected to your vehicle']
+ ];
  m=document.createElement('div');m.id='precharge';
- m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end';
- m.innerHTML=`<div style="background:#fff;width:100%;border-radius:28px 28px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom))">
- <div style="font-size:20px;margin-bottom:6px">Before you start</div>
- <div style="color:#777;font-size:14px;margin-bottom:18px">Please confirm these are done</div>
- ${['Connector is properly connected to your vehicle','Correct connector is selected for your vehicle','Vehicle is parked and switched off','Charging port is clean and dry'].map((t,i)=>`<label style="display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #f0f0f0;font-size:15px"><input type="checkbox" class="pc-check" style="width:22px;height:22px;accent-color:#1DD562">${t}</label>`).join('')}
- <button id="pc-start" disabled style="width:100%;margin-top:20px;padding:17px;border-radius:16px;background:#111;color:#fff;font-size:16px;opacity:.35">Start Charging</button>
- <button onclick="document.getElementById('precharge').remove()" style="width:100%;margin-top:10px;padding:14px;border-radius:16px;background:#f3f3f3;font-size:15px">Cancel</button></div>`;
+ m.style.cssText='position:fixed;inset:0;background:rgba(8,12,10,.5);z-index:9999;display:flex;align-items:flex-end';
+ m.innerHTML=`<div style="background:#fbfbfc;width:100%;border-radius:30px 30px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box">
+ <div style="width:42px;height:5px;border-radius:999px;background:#d9dde2;margin:0 auto 20px"></div>
+ <div style="display:flex;align-items:center;gap:14px">
+  <div style="width:52px;height:52px;border-radius:17px;background:#e7f9ee;display:flex;align-items:center;justify-content:center;flex:0 0 52px"><svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+  <div style="flex:1"><div style="font-size:22px;font-weight:600">Before you start</div><div style="color:#8a8f98;font-size:14px;margin-top:3px">Confirm these checks to begin charging</div></div>
+ </div>
+ <div style="background:#eef0ee;color:#111;border-radius:20px;padding:16px 17px;margin:20px 0 14px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+   <div style="min-width:0"><div style="font-size:12px;color:#8a8f98">STATION</div><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px">${esc(station?station.name:'Zumm station')}</div><div style="color:#777;font-size:13px;margin-top:2px">${esc(machineName)}</div></div>
+   <span style="background:#dff5e6;color:#0a8a3a;border:1px solid #bdeccb;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">${esc(connText)}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #dde1dd;margin-top:14px;padding-top:13px">
+   <span style="display:flex;align-items:center;gap:8px;color:#777;font-size:13.5px"><svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M16 12h.01M4 9h16"/></svg>Wallet balance</span>
+   <b style="font-size:16px">₹${Number(state.wallet.balance||0).toLocaleString('en-IN')}</b>
+  </div>
+ </div>
+ <div style="display:grid;gap:10px">
+ ${items.map(t=>`<label class="pc-row" style="display:flex;gap:13px;align-items:center;background:#fff;border:0;border-radius:19px;padding:15px 16px;cursor:pointer;transition:all .2s">
+   <input type="checkbox" class="pc-check" style="position:absolute;opacity:0;pointer-events:none">
+   <span class="pc-box" style="width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid #d5d9dc;display:flex;align-items:center;justify-content:center;color:#fff;transition:all .2s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;opacity:0"><path d="m5 12 4 4L19 6"/></svg></span>
+   <span><span style="display:block;font-weight:600;font-size:15.5px">${t[0]}</span><span style="display:block;color:#8a8f98;font-size:13.5px;margin-top:2px">${t[1]}</span></span>
+ </label>`).join('')}
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px"><span id="pc-progress-text" style="color:#8a8f98;font-size:13px">0 of 4 confirmed</span><button id="pc-select-all" style="border:0;background:transparent;color:#0a8a3a;font-size:13px;font-weight:600;padding:4px 0">Select all</button></div>
+ <div style="height:6px;border-radius:999px;background:#e7eae7;overflow:hidden"><div id="pc-progress" style="height:100%;width:0;background:#1DD562;border-radius:999px;transition:width .25s"></div></div>
+ <button id="pc-start" disabled style="width:100%;height:64px;margin-top:18px;border:0;border-radius:22px;background:#111;color:#fff;font-size:16px;font-weight:600;opacity:.38">Slide to charge</button>
+ <button onclick="document.getElementById('precharge').remove()" style="width:100%;margin-top:10px;padding:15px;border:0;border-radius:17px;background:#eef0ee;color:#3d4348;font-size:15px;font-weight:600">Cancel</button></div>`;
+ m.onclick=e=>{if(e.target===m)m.remove()};
  document.body.appendChild(m);
  const btn=m.querySelector('#pc-start');
- m.querySelectorAll('.pc-check').forEach(c=>c.onchange=()=>{const ok=[...m.querySelectorAll('.pc-check')].every(x=>x.checked);btn.disabled=!ok;btn.style.opacity=ok?1:.35});
- btn.onclick=()=>{if(btn._dual){btn._dual=0;return}if(btn.dataset.av!=='1')return;m.remove();_scOrig(id)};
+ const update=()=>{
+   const checks=[...m.querySelectorAll('.pc-check')];
+   const count=checks.filter(x=>x.checked).length;
+   checks.forEach(c=>{
+     const row=c.closest('.pc-row'),box=row.querySelector('.pc-box'),tick=box.querySelector('svg');
+     row.style.background=c.checked?'#eefaf2':'#fff';
+     box.style.background=c.checked?'#1DD562':'transparent';
+     box.style.borderColor=c.checked?'#1DD562':'#d5d9dc';
+     tick.style.opacity=c.checked?'1':'0';
+   });
+   m.querySelector('#pc-progress').style.width=(count*25)+'%';
+   m.querySelector('#pc-progress-text').textContent=count+' of 4 confirmed';
+   const sa=m.querySelector('#pc-select-all');if(sa)sa.textContent=count===4?'Clear all':'Select all';
+   btn.disabled=count!==4;
+   btn.style.opacity=count===4?'1':'.38';
+ };
+ m.querySelectorAll('.pc-check').forEach(c=>c.onchange=update);
+ m.querySelector('#pc-select-all').onclick=()=>{
+   const checks=[...m.querySelectorAll('.pc-check')];
+   const select=checks.some(c=>!c.checked);
+   checks.forEach(c=>c.checked=select);
+   update();
+ };
+ btn.onclick=()=>{if(btn.disabled)return;m.remove();_scOrig(id)};
 }
 </script><script>
 function showHelp(){let m=document.getElementById('help-page');if(m)m.remove();m=document.createElement('div');m.id='help-page';m.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9999;padding:calc(18px + env(safe-area-inset-top)) 20px 30px;overflow:auto';
@@ -3377,27 +3433,27 @@ if(h&&!document.getElementById('sessions-ui')){
    btn.onpointercancel=()=>cancel();
    btn.onpointerup=btn.onpointerleave=()=>{if(_lp&&Date.now()-btn._t>3000&&Date.now()-btn._t<5000)toast('Long press for 5s to select 2 connectors at a time');cancel()}});d.querySelectorAll('.conn-row').forEach(btn=>btn.onclick=()=>{if(btn._dual){btn._dual=0;return}if(btn.dataset.av!=='1')return;
    d.querySelectorAll('.conn-row').forEach(x=>{x.style.borderColor='#eee';x.style.background='#fff';const r=x.querySelector('.conn-dot');if(r)r.style.borderColor='#ddd'});const _r=btn.querySelector('.conn-dot');if(_r)_r.style.borderColor='#1DD562';d.querySelectorAll('.conn-pill').forEach(x=>x.style.display='none');const _p=btn.querySelector('.conn-pill');if(_p)_p.style.display='inline-block';
-   btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';const sb=document.getElementById('st-start');if(sb)sb.textContent='Start Charging · Connector '+(+btn.dataset.i+1);window._selConn=+btn.dataset.i+1;});
+   btn.style.borderColor='#1DD562';btn.style.background='#eefaf2';const sb=document.getElementById('st-start');if(sb)sb.textContent='Start Charging · Connector '+(+btn.dataset.i+1);window._selConn=+btn.dataset.i+1;window._selMachine=btn.parentElement===d?1:2;});
  }
  // slide inside checklist popup
  const pc=document.getElementById('pc-start');
  if(pc&&!pc.dataset.slide){pc.dataset.slide='1';pc.classList.add('slide-charge');
-  pc.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none;color:#062b18';
-  const label=document.createElement('span');label.textContent='Slide to charge ⚡';pc.textContent='';pc.appendChild(label);
-  const knob=document.createElement('span');knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>';
-  knob.style.cssText='position:absolute;left:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
+  pc.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none;color:#fff';
+  const label=document.createElement('span');label.textContent='Slide to charge';pc.textContent='';pc.appendChild(label);
+  const knob=document.createElement('span');knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
+  knob.style.cssText='position:absolute;left:6px;top:50%;transform:translateY(-50%);width:84px;height:52px;border-radius:22px;background:linear-gradient(135deg,#35d96f,#1DD562);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(29,213,98,.35)';label.style.cssText='position:absolute;left:100px;right:14px;top:50%;transform:translateY(-50%);text-align:center;color:#fff';
   pc.appendChild(knob);
   let sx=0,drag=false;
   pc.addEventListener('touchstart',e=>{if(pc.disabled)return;drag=true;sx=e.touches[0].clientX},{passive:true});
-  pc.addEventListener('touchmove',e=>{if(!drag)return;const x=e.touches[0].clientX-sx,max=pc.offsetWidth-54;
-   knob.style.left=Math.max(5,Math.min(5+max,5+x))+'px';
+  pc.addEventListener('touchmove',e=>{if(!drag)return;const x=e.touches[0].clientX-sx,max=pc.offsetWidth-knob.offsetWidth-12;
+   knob.style.left=Math.max(6,Math.min(6+max,6+x))+'px';
    if(x>max*.85){drag=false;label.textContent='Charging…';pc.click()}},{passive:true});
-  pc.addEventListener('touchend',()=>{drag=false;knob.style.left='5px'});
+  pc.addEventListener('touchend',()=>{drag=false;knob.style.left='6px'});
   pc.addEventListener('mousedown',e=>{if(pc.disabled)return;drag=true;sx=e.clientX});
-  addEventListener('mousemove',e=>{if(!drag)return;const x=e.clientX-sx,max=pc.offsetWidth-54;
-   knob.style.left=Math.max(5,Math.min(5+max,5+x))+'px';
+  addEventListener('mousemove',e=>{if(!drag)return;const x=e.clientX-sx,max=pc.offsetWidth-knob.offsetWidth-12;
+   knob.style.left=Math.max(6,Math.min(6+max,6+x))+'px';
    if(x>max*.85){drag=false;label.textContent='Charging…';pc.click()}});
-  addEventListener('mouseup',()=>{drag=false;knob.style.left='5px'});
+  addEventListener('mouseup',()=>{drag=false;knob.style.left='6px'});
  }
 },600)})();
 </script><script>
