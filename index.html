@@ -702,7 +702,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 #st-start::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.18) 28%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.18) 72%,transparent 100%);transform:translateX(-180%) skewX(-18deg);animation:zummLightSweep 4s ease-in-out infinite;z-index:1}
 @keyframes zummLightSweep{0%,40%{transform:translateX(-180%) skewX(-18deg)}82%,100%{transform:translateX(340%) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){#st-start::after{animation:none}}
-</style></head>
+</style><style>.chev{display:inline-flex!important;align-items:center}</style></head>
 <body>
 <div id="app">
 
@@ -737,7 +737,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </button>
     <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
       Nearby Stations
-      <button style="font-size:13.5px;font-weight:600" onclick="go('charge')">See all →</button>
+      <button style="font-size:13.5px;font-weight:600" onclick="go('charge')">See all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
     </div>
     <div class="filter-row" id="home-filters"></div>
     <div id="home-list"></div>
@@ -791,12 +791,12 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
         <span id="charge-conn-pill" style="color:#0a8a3a;font-size:13px">Connector 1</span><br><b id="charge-station-name">—</b>
         <span class="sub"><span id="charge-plug">Type 2 • 22 kW</span> · <span id="charge-id">—</span></span>
       </span>
-      <span class="chev">›</span>
+      <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
     </button>
     <button class="station-row" onclick="showHelp()">
       <span class="menu-ic" style="color:#1DD562"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1DD562" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="17" r="1" fill="#1DD562"/></svg></span>
       <span style="flex:1;min-width:0;text-align:left"><b>Need help with charging?</b><span class="sub">Find your issue or reach out via chat</span></span>
-      <span class="chev">›</span>
+      <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
     </button>
     <div class="charge-actions">
       <button class="btn-complete" onclick="completeCharging()">Stop Charging</button>
@@ -842,17 +842,17 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
       <button class="menu-row" onclick="go('saved')">
         <span class="menu-ic"><span class="icon" data-icon="heart"></span></span>
         <span><b>Saved stations</b><span class="sub" id="menu-saved-sub">Your favourite chargers</span></span>
-        <span class="chev">›</span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
       </button>
       <button class="menu-row" onclick="showHomeCharger()">
         <span class="menu-ic"><span class="icon" data-icon="plug"></span></span>
         <span><b>Home Charger</b><span class="sub">Add & control your charger</span></span>
-        <span class="chev">›</span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
       </button>
       <button class="menu-row" onclick="go('vehicles')">
         <span class="menu-ic"><span class="icon" data-icon="bolt"></span></span>
         <span><b>My vehicles</b><span class="sub" id="menu-vehicles-sub">River Indie</span></span>
-        <span class="chev">›</span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
       </button>
     </div>
     <div class="set-card">
@@ -880,7 +880,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -979,7 +979,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.3-beta";
+const APP_VERSION="2.0.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1360,7 +1360,7 @@ function renderHome(){
   const sess=state.session;
   $("home-session").innerHTML=sess?`
     <div class="live-charge rise" onclick="go('charging')" role="button" aria-label="Open live charging data" style="cursor:pointer">
-      <div class="live-head"><span class="dot-live"></span>Charging now<span style="margin-left:auto;letter-spacing:0;text-transform:none;color:#6b7280;font-weight:600">Live data ›</span></div>
+      <div class="live-head"><span class="dot-live"></span>Charging now<span style="margin-left:auto;letter-spacing:0;text-transform:none;color:#6b7280;font-weight:600">Live data <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span></div>
       <div class="live-station">${esc(sess.stationName)}</div>
       <div class="vehicle-row">
         <div class="vehicle-main">
@@ -1404,7 +1404,7 @@ function renderHome(){
         <span class="nearby-main"><b>${esc(x.name)}</b>
         <span>${fmtDist(x.dist)} away${x.maxKw?` · ${Math.round(x.maxKw)} kW`:""}${typeof x.available==="number"&&x.connectors?` · ${x.available}/${x.connectors} available`:""}</span></span>
         <button class="fav-mini${isFav(x.id)?" on":""}" onclick="event.stopPropagation();toggleFav('${x.id}')" aria-label="Favourite"><span class="icon">${isFav(x.id)?ICONS.heartFill:ICONS.heart}</span></button>
-        <span class="chev">›</span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
       </div>
       <div class="station-expand"><div class="expand-inner">
         <p>${esc(x.address||state.area.label)}${x.types&&x.types.length?` · ${esc(x.types.join(", "))}`:""}${x.open24?" · Open 24×7":""}</p>
@@ -1515,7 +1515,7 @@ function renderSaved(){
     <button class="saved-row" onclick="openStation('${x.id}')">
       <span class="menu-ic" style="width:44px;height:44px;border-radius:14px;background:#f4f5f7;display:flex;align-items:center;justify-content:center;flex:none">${ICONS.bolt}</span>
       <span style="flex:1"><b>${esc(x.name)}</b><span>${fmtDist(x.dist)} away${x.maxKw?" · "+Math.round(x.maxKw)+" kW":""}${x.types&&x.types.length?" · "+esc(x.types.join(", ")):""}</span></span>
-      <span style="color:#9aa0a8;font-size:20px">›</span>
+      <span style="color:#9aa0a8;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
     </button>`).join("")
   :`<div style="text-align:center;padding:44px 20px">
       <div style="font-size:17px;font-weight:600">No saved stations yet</div>
@@ -2025,7 +2025,7 @@ document.addEventListener('click',function(e){const g=e.target.closest('.home-ba
  ins.style.display='none';
  const row=document.createElement('button');row.id='insights-row';
  row.style.cssText='width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;margin:14px 0;font-size:16px;display:flex;justify-content:space-between;align-items:center';
- row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>User Insights</span><span style="color:#999">›</span>';
+ row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>User Insights</span><span style="color:#999;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>';
  ins.before(row);
  row.onclick=()=>{
   let m=document.getElementById('insights-page');if(m)m.remove();
@@ -2158,7 +2158,7 @@ document.addEventListener('click',function(e){
 (function(){const iv=setInterval(()=>{const ins=document.getElementById('insights-row');if(ins&&!document.getElementById('wallet-hist-row')){
  const row=document.createElement('button');row.id='wallet-hist-row';
  row.style.cssText='width:100%;text-align:left;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;margin:14px 0;font-size:16px;display:flex;justify-content:space-between;align-items:center';
- row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="#0a5c2a"/></svg>Wallet History</span><span style="color:#999">›</span>';
+ row.innerHTML='<span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a5c2a" stroke-width="2" style="vertical-align:-5px;margin-right:10px"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="#0a5c2a"/></svg>Wallet History</span><span style="color:#999;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>';
  ins.after(row);
  const sessions=[
   {id:'ZUMM-482910375',station:'Ola Hypercharger',place:'Chembukkavu, Thrissur',date:'24 Dec 2026 · 9:30 PM',dur:'42 min',kwh:'6.9 kWh',amt:'₹124',type:'Charging'},
@@ -2604,7 +2604,7 @@ if(h&&!document.getElementById('sessions-ui')){
  b.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none';
  const knob=document.createElement('span');
  knob.style.cssText='position:absolute;left:5px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.15)';
- knob.textContent='›';b.appendChild(knob);
+ knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>';b.appendChild(knob);
  const label=document.createElement('span');label.textContent='Slide to start charging';
  label.style.cssText='position:relative;z-index:1';b.textContent='';b.appendChild(label);b.appendChild(knob);
  let startX=0,drag=false;
@@ -2638,7 +2638,7 @@ if(h&&!document.getElementById('sessions-ui')){
  if(pc&&!pc.dataset.slide){pc.dataset.slide='1';pc.classList.add('slide-charge');
   pc.style.cssText+=';position:relative;overflow:hidden;touch-action:none;user-select:none;color:#062b18';
   const label=document.createElement('span');label.textContent='Slide to charge ⚡';pc.textContent='';pc.appendChild(label);
-  const knob=document.createElement('span');knob.textContent='›';
+  const knob=document.createElement('span');knob.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>';
   knob.style.cssText='position:absolute;left:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
   pc.appendChild(knob);
   let sx=0,drag=false;
