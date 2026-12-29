@@ -880,7 +880,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -986,7 +986,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.8-beta";
+const APP_VERSION="2.0.9-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1204,6 +1204,28 @@ async function fetchOsmStations(){
   }
   throw lastErr||new Error("Live sources unreachable");
 }
+
+function ensureConnectorStates(s){
+  if(!s)return s;
+  const total=Math.max(1,+s.connectors||((+s.machines||1)*2));
+  s.connectors=total;
+  if(Array.isArray(s.connectorStates)&&s.connectorStates.length===total){
+    s.available=s.connectorStates.filter(x=>x&&x.available).length;return s;
+  }
+  const mk=kind=>kind==='available'?{label:'Available',color:'#0a8a3a',available:true}:kind==='faulted'?{label:'Faulted',color:'#d33',available:false}:{label:'Charging · '+(20+Math.floor(Math.random()*70))+'%',color:'#d97706',available:false};
+  let states=[];
+  if(s.zummOriginal&&s.available!==0){
+    states=Array.from({length:total},()=>mk(['available','faulted','charging'][Math.floor(Math.random()*3)]));
+  }else{
+    const avail=(typeof s.available==='number')?Math.max(0,Math.min(total,s.available)):Math.min(1,total);
+    states=Array.from({length:total},(_,i)=>mk(i<avail?'available':(i%2?'faulted':'charging')));
+    // shuffle unavailable/available positions for non-Zumm demo realism, count stays exact
+    for(let i=states.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[states[i],states[j]]=[states[j],states[i]]}
+  }
+  s.connectorStates=states;
+  s.available=states.filter(x=>x.available).length;
+  return s;
+}
 async function refreshStations(manual){
   if(state.loading) return;
   state.loading=true; renderCard(); renderChips();
@@ -1221,7 +1243,7 @@ async function refreshStations(manual){
       if(act){ const img=document.querySelector(".xmas>img"); if(img) img.src=act.image; } } }catch(e){}
   stations.forEach(s=>{ s.dist=haversine(state.area.lat,state.area.lng,s.lat,s.lng); });
   stations.sort((a,b)=>a.dist-b.dist);
-  state.stations=stations; state.source=source; state.loading=false;
+  stations.forEach(ensureConnectorStates); state.stations=stations; state.source=source; state.loading=false;
   if(!stations.find(s=>s.id===state.selectedId)) state.selectedId=stations[0]?stations[0].id:null;
   renderCard(); renderChips(); renderMap(); renderHome();
   $("kv-source").textContent=sourceLabel();
@@ -1430,6 +1452,7 @@ function selectConnector(el,type){
 }
 function openStation(id){
   const s=state.stations.find(x=>x.id===id); if(!s) return;
+  ensureConnectorStates(s);
   state.selectedId=id;
   const types=(s.types&&s.types.length)?s.types:["Type 2"];
   const total=s.connectors||types.length;
@@ -1473,7 +1496,7 @@ function openStation(id){
       <div class="st-sub"><span id="st-address">${esc(s.postalAddress||s.address||state.area.label)}</span><br>${total} connector${total>1?"s":""} · ${esc(types.join(" · "))} · ${fmtDist(s.dist)} away</div>
       <div class="st-stats">
         <div onclick="openReviews('${s.id}')" style="cursor:pointer"><b>${dispRating}</b><span>★★★★★</span></div>
-        <div><b style="color:#16a34a">${dispAvail}</b><span style="color:#16a34a">Connectors<br>available</span></div>
+        <div><b style="color:${dispAvail?'#16a34a':'#d33'}">${dispAvail}</b><span style="color:${dispAvail?'#16a34a':'#d33'}">Connector${dispAvail===1?'':'s'}<br>available</span></div>
         <div><b style="font-size:14px">${esc(s.hours||"Open 24×7")}</b><span>Open<br>hours</span></div>
       </div>
       <hr class="st-hr">
@@ -1502,7 +1525,7 @@ function openStation(id){
     </div>
     <div class="st-bottom"><div class="in">
       <div class="st-price"><b>₹${state.settings.priceKwh}</b> per kWh · ${availTxt}</div>
-      <button class="btn-reserve" id="st-start" onclick="startCharging('${s.id}')">Start Charging · Connector 1</button>
+      <button class="btn-reserve" id="st-start" onclick="startCharging('${s.id}')" ${dispAvail?'':'disabled style="background:#d7dbe0;color:#7a8078"'}>${dispAvail?'Start Charging · Connector '+(s.connectorStates.findIndex(x=>x.available)%2+1):'No connectors available'}</button>
     </div></div>`;
   paintIcons($("station-page"));
   go("station");
@@ -2652,9 +2675,14 @@ if(h&&!document.getElementById('sessions-ui')){
  const heads=[...st.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()==='Choose Connectors');
  if(heads.length&&!st.querySelector('#conn-list')){
   const d=document.createElement('div');d.id='conn-list';d.style.cssText='display:grid;gap:10px;margin:12px 0';
-  const _zumm=(document.body.innerText||'').includes('Zumm');const _st=[['Available','#0a8a3a',true],['Faulted','#d33',false],['Charging · '+(20+Math.floor(Math.random()*70))+'%','#d97706',false]];const _r1=_st[Math.floor(Math.random()*3)];let _r2=_st[Math.floor(Math.random()*3)];const rows=_zumm?[['Connector 1','Machine 1 · Type 2 · 22 kW',_r1[0],_r1[1],_r1[2]],['Connector 2','Machine 1 · Type 2 · 22 kW',_r2[0],_r2[1],_r2[2]]]:[['Connector 1','Type 2 · 22 kW','Available','#0a8a3a',true],['Connector 2','Type 2 · 22 kW','Charging · 45%','#d97706',false],['Connector 3','Type 2 · 22 kW','Faulted','#d33',false]];
-  const _hub=(document.body.innerText||'').includes('Zumm EV Hub');d.innerHTML='<div style="color:#888;font-weight:600">Zumm DC 180kW</div>'+rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" data-av="'+(r[4]?1:0)+'" '+' '+' style="display:block;text-align:left;background:'+(r[4]&&i===rows.findIndex(x=>x[4])?'#eefaf2':'#fff')+';border:2px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">'+r[0]+'</b></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="color:#0a8a3a;font-weight:600;font-size:13px">Fast Charging</span><span style="color:#888;line-height:1">CCS 2 · Upto 60kW</span><span style="color:'+r[3]+';line-height:1">'+r[2]+'</span></span>'+(r[2].startsWith('Charging')?'<span class="notify-btn" style="background:#111;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;margin-right:8px;pointer-events:auto">Notify</span>':'')+'<span class="conn-pill" style="display:'+(r[4]&&i===rows.findIndex(x=>x[4])?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(r[4]&&i===rows.findIndex(x=>x[4])?'#1DD562':'#ddd')+'"></span></span></button>').join('');
-  if(_hub){const h=document.createElement('div');h.innerHTML='<div style="border-top:1px solid #eee;margin-top:14px;padding-top:14px;color:#888;font-weight:600">Zumm DC 120kW</div>';const _c=d.querySelectorAll('.conn-row');_c.forEach(x=>{const y=x.cloneNode(true);y.style.borderColor='#eee';y.style.background='#fff';const pp=y.querySelector('.conn-pill');if(pp)pp.style.display='none';const dd=y.querySelector('.conn-dot');if(dd)dd.style.borderColor='#ddd';h.appendChild(y)});d.appendChild(h);heads[0].after(d)}else heads[0].after(d);
+  const _station=state.stations.find(x=>x.id===state.selectedId);if(_station)ensureConnectorStates(_station);
+  const _states=(_station&&_station.connectorStates)||[{label:'Available',color:'#0a8a3a',available:true},{label:'Faulted',color:'#d33',available:false}];
+  const _hub=!!(_station&&(+_station.machines||1)>1);
+  const _firstAvail=_states.findIndex(x=>x.available);
+  const rows=(_hub?_states.slice(0,2):_states).map((st,i)=>['Connector '+(_hub?i%2+1:i+1),'',st.label,st.color,st.available]);
+  const _label=_station&&_station.zummOriginal?'Zumm DC '+Math.round(_station.maxKw||180)+'kW':(_station?((_station.operator||_station.name)+' · '+Math.round(_station.maxKw||22)+'kW'):'');
+  d.innerHTML='<div style="color:#888;font-weight:600">'+_label+'</div>'+rows.map((r,i)=>'<button class="conn-row" data-i="'+i+'" data-av="'+(r[4]?1:0)+'" '+' '+' style="display:block;text-align:left;background:'+(r[4]&&i===_firstAvail?'#eefaf2':'#fff')+';border:2px solid '+(r[4]&&i===_firstAvail?'#1DD562':'#eee')+';border-radius:20px;padding:12px 14px;opacity:'+(r[4]?'1':'.75')+'"><span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">'+r[0]+'</b></span><span style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:56px;height:56px;border-radius:16px;background:#f1f1f1;display:grid;place-items:center;font-size:24px"><svg width="34" height="42" viewBox="0 0 34 42"><rect x="4" y="3" width="26" height="24" rx="12" fill="#bbb"/><circle cx="12" cy="12" r="3" fill="#555"/><circle cx="22" cy="12" r="3" fill="#555"/><circle cx="17" cy="19" r="3" fill="#555"/><rect x="6" y="29" width="22" height="10" rx="5" fill="#bbb"/><circle cx="13" cy="34" r="3" fill="#555"/><circle cx="21" cy="34" r="3" fill="#555"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="color:#0a8a3a;font-weight:600;font-size:13px">Fast Charging</span><span style="color:#888;line-height:1">CCS 2 · Upto 60kW</span><span style="color:'+r[3]+';line-height:1">'+r[2]+'</span></span>'+(r[2].startsWith('Charging')?'<span class="notify-btn" style="background:#111;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;margin-right:8px;pointer-events:auto">Notify</span>':'')+'<span class="conn-pill" style="display:'+(r[4]&&i===_firstAvail?'inline-block':'none')+';background:#1DD562;color:#062b18;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:8px">Selected</span><span class="conn-dot" style="width:28px;height:28px;border-radius:50%;border:6px solid '+(r[4]&&i===_firstAvail?'#1DD562':'#ddd')+'"></span></span></button>').join('');
+  if(_hub){const h=document.createElement('div');h.innerHTML='<div style="border-top:1px solid #eee;margin-top:14px;padding-top:14px;color:#888;font-weight:600">Zumm DC 120kW</div>';const _c=d.querySelectorAll('.conn-row');_c.forEach((x,ci)=>{const y=x.cloneNode(true);const st=_states[ci+2];const gi=ci+2;y.dataset.i=ci;y.dataset.av=st&&st.available?'1':'0';y.style.opacity=st&&st.available?'1':'.75';const sel=gi===_firstAvail;y.style.borderColor=sel?'#1DD562':'#eee';y.style.background=sel?'#eefaf2':'#fff';const pp=y.querySelector('.conn-pill');if(pp)pp.style.display=sel?'inline-block':'none';const dd=y.querySelector('.conn-dot');if(dd)dd.style.borderColor=sel?'#1DD562':'#ddd';const spans=y.querySelectorAll('span');spans.forEach(sp=>{if(/^(Available|Faulted|Charging)/.test(sp.textContent.trim())&&sp.children.length===0){sp.textContent=st.label;sp.style.color=st.color}});const nb=y.querySelector('.notify-btn');if(nb&&!st.label.startsWith('Charging'))nb.remove();if(!nb&&st.label.startsWith('Charging')){const n=document.createElement('span');n.className='notify-btn';n.textContent='Notify';n.style.cssText='background:#111;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;margin-right:8px;pointer-events:auto';const pill=y.querySelector('.conn-pill');pill.before(n)}h.appendChild(y)});d.appendChild(h);heads[0].after(d)}else heads[0].after(d);
   d.querySelectorAll('.notify-btn').forEach(n=>n.onclick=e=>{e.stopPropagation();n.textContent='Notified';n.style.background='#1DD562';n.style.color='#062b18';toast('We will notify when charging completes')});d.querySelectorAll('.conn-row').forEach(btn=>{let _lp=null,_sx=0,_sy=0;
    const machineOf=x=>x.parentElement===d?1:2;
    const isSel=x=>{const pp=x.querySelector('.conn-pill');return pp&&pp.style.display!=='none'};
