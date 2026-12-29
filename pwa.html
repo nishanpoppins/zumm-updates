@@ -1666,6 +1666,11 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
       </div>
     </div>
     <div class="menu-card">
+      <button class="menu-row" onclick="go('vehicles')">
+        <span class="menu-ic"><span class="icon" data-icon="bolt"></span></span>
+        <span><b>My vehicles</b><span class="sub" id="menu-vehicles-sub">Manage your EVs and primary vehicle</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
+      </button>
       <button class="menu-row" onclick="go('saved')">
         <span class="menu-ic"><span class="icon" data-icon="heart"></span></span>
         <span><b>Saved stations</b><span class="sub" id="menu-saved-sub">Your favourite chargers</span></span>
@@ -1674,11 +1679,6 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
       <button class="menu-row" onclick="showHomeCharger()">
         <span class="menu-ic"><span class="icon" data-icon="plug"></span></span>
         <span><b>Home Charger</b><span class="sub">Add & control your charger</span></span>
-        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
-      </button>
-      <button class="menu-row" onclick="go('vehicles')">
-        <span class="menu-ic"><span class="icon" data-icon="bolt"></span></span>
-        <span><b>My vehicles</b><span class="sub" id="menu-vehicles-sub">Manage your EVs and primary vehicle</span></span>
         <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:-3px" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></span>
       </button>
     </div>
@@ -1700,7 +1700,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.2.7-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.2.8-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1813,7 +1813,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.2.7-beta";
+const APP_VERSION="2.2.8-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3990,6 +3990,14 @@ setInterval(()=>{
   body.style.display='block';o.appendChild(body);document.body.appendChild(o);
   o.querySelector('#settings-back').onclick=()=>{body.style.display='none';wrap.appendChild(body);o.remove()};
  };
+},600);
+</script>
+<script>
+setInterval(()=>{
+ const prof=document.getElementById('screen-profile');if(!prof)return;
+ const wrap=document.getElementById('settings-wrap');
+ const help=[...prof.querySelectorAll('.set-card')].find(c=>c.textContent.includes('Help Centre'));
+ if(wrap&&help&&help.nextElementSibling!==wrap)wrap.before(help);
 },600);
 </script>
 </body>
