@@ -1549,13 +1549,20 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
         <button class="btn-black" id="update-btn" style="display:none" onclick="applyUpdate()">Update now</button>
       </div>
       <p class="hint">Updates install inside the app — no need to reinstall the APK.</p>
+    </div>
+    <div class="set-card" style="padding:0;overflow:hidden">
+      <button onclick="logout()" style="width:100%;display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff;border:0;text-align:left;color:#d33;font-size:16px;font-weight:600">
+        <span style="width:42px;height:42px;border-radius:14px;background:#fff1f1;display:flex;align-items:center;justify-content:center;flex:0 0 42px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></svg></span>
+        <span>Log out</span>
+        <span style="margin-left:auto;color:#d8a7a7;display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="m9.5 5 7 7-7 7"/></svg></span>
+      </button>
     </div>
     <div style="padding:28px 0 8px"><svg style="width:120px;height:auto;display:block;margin:0 auto" width="2311" height="439" viewBox="0 0 2311 439" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M2.27734 55.6035L323.221 55.7825L322.904 103.312C321.1 97.6285 323.695 57.1665 317.164 58.0575C295.894 60.9575 277.625 59.4415 256.477 58.3585C241.639 57.5995 224.905 58.0695 209.977 58.0975L91.5583 58.2695C79.5303 58.3075 61.0493 60.5775 49.8243 59.2245C39.3743 57.9655 11.5833 62.0195 4.99135 58.1325C1.70935 59.3365 5.59235 61.8065 2.58635 66.4255L2.27734 55.6035Z" fill="#181818"/>
@@ -1653,7 +1660,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.5-beta";
+const APP_VERSION="2.0.6-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
