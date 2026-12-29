@@ -697,6 +697,11 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 .tp-pad button{padding:15px 0!important;font-size:28px!important}
 .tp-add{border-radius:16px!important;padding:18px!important}
 .tp-add:disabled{background:#e3e7e4!important;color:#68706a!important;opacity:1!important}
+</style><style>
+#st-start{position:relative!important;overflow:hidden!important;isolation:isolate;color:#fff!important}
+#st-start::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.18) 28%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.18) 72%,transparent 100%);transform:translateX(-180%) skewX(-18deg);animation:zummLightSweep 4s ease-in-out infinite;z-index:1}
+@keyframes zummLightSweep{0%,40%{transform:translateX(-180%) skewX(-18deg)}82%,100%{transform:translateX(340%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){#st-start::after{animation:none}}
 </style></head>
 <body>
 <div id="app">
@@ -875,7 +880,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.2-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.3-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -974,7 +979,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.2-beta";
+const APP_VERSION="2.0.3-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
