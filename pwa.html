@@ -1549,7 +1549,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.4-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.5-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1653,7 +1653,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.4-beta";
+const APP_VERSION="2.0.5-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3339,26 +3339,43 @@ if(h&&!document.getElementById('sessions-ui')){
 <script>
 function showHomeCharger(){
  let o=document.getElementById('home-charger-page');
- if(!o){o=document.createElement('div');o.id='home-charger-page';o.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:999;overflow:auto;padding:20px';
- o.innerHTML=`<button onclick="document.getElementById('home-charger-page').remove()" style="width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #eee;font-size:22px">‹</button>
- <h1 style="margin:16px 0 4px">My Home Charger</h1><p style="color:#888;margin:0 0 20px">Add your charger and control it from Zumm.</p>
- <div id="hc-body"></div>`;document.body.appendChild(o)}
+ const back='<button aria-label="Back" onclick="document.getElementById(\'home-charger-page\').remove()" style="width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#fff;border:1px solid #e7e7e7;display:flex;align-items:center;justify-content:center;color:#111"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="m14.5 5-7 7 7 7"/></svg></button>';
+ const plug='<svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v5"/></svg>';
+ if(!o){o=document.createElement('div');o.id='home-charger-page';document.body.appendChild(o)}
+ o.style.cssText='position:fixed;inset:0;background:#fbfbfc;z-index:9999;overflow:auto;padding:calc(20px + var(--safe-t)) 20px calc(28px + var(--safe-b));box-sizing:border-box';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:14px">'+back+'<div><h1 style="margin:0;font-size:24px">Home Charger</h1><p style="color:#8a8f98;margin:3px 0 0;font-size:14px">Add and control your charger from Zumm.</p></div></div><div id="hc-body" style="margin-top:24px"></div>';
  const b=o.querySelector('#hc-body');const saved=localStorage.getItem('zummHomeCharger');
- if(!saved){b.innerHTML=`<div style="background:#fff;border:1px solid #eee;border-radius:22px;padding:20px">
- <b>Add your home charger</b><p style="color:#888">Enter the charger serial number printed on the charger or scan its QR code.</p>
- <input id="hc-name" placeholder="Charger name (e.g. Home)" style="width:100%;padding:14px;border:1px solid #eee;border-radius:14px;margin:8px 0;box-sizing:border-box">
- <input id="hc-serial" placeholder="Serial number" style="width:100%;padding:14px;border:1px solid #eee;border-radius:14px;margin:8px 0;box-sizing:border-box">
- <button onclick="document.getElementById('hc-serial').value='ZUMM-HOME-001'" style="width:100%;padding:14px;border-radius:14px;background:#f1f1f1;border:0;margin:8px 0">Scan QR code</button>
- <button onclick="addHomeCharger()" style="width:100%;padding:16px;border-radius:14px;background:#1DD562;border:0;font-weight:600">Add charger</button></div>`}
- else{const c=JSON.parse(saved);b.innerHTML=`<div style="background:#111;color:#fff;border-radius:22px;padding:20px">
- <div style="display:flex;justify-content:space-between"><b>${c.name}</b><span style="color:#1DD562">● Online</span></div>
- <p style="color:#aaa">${c.serial} · 7.4 kW AC</p><h2 id="hc-state">Ready</h2><p id="hc-kwh" style="color:#aaa">0.0 kWh this session</p>
- <button id="hc-toggle" onclick="toggleHomeCharger()" style="width:100%;padding:16px;border-radius:14px;background:#1DD562;border:0;font-weight:600">Start charging</button></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
- <button onclick="toast('Schedule set for 11:00 PM')" style="padding:16px;border-radius:16px;background:#fff;border:1px solid #eee">Schedule<br><span style="color:#888">11:00 PM</span></button>
- <button onclick="toast('Charge limit 80%')" style="padding:16px;border-radius:16px;background:#fff;border:1px solid #eee">Charge limit<br><span style="color:#888">80%</span></button>
- <button onclick="toast('Access: only you')" style="padding:16px;border-radius:16px;background:#fff;border:1px solid #eee">Access<br><span style="color:#888">Only you</span></button>
- <button onclick="localStorage.removeItem('zummHomeCharger');showHomeCharger()" style="padding:16px;border-radius:16px;background:#fff;border:1px solid #eee;color:#d33">Remove charger</button></div>`}
+ if(!saved){b.innerHTML=`
+ <div style="background:linear-gradient(145deg,#eafff1,#f7fff9 58%,#fff);border:1px solid #dff5e6;border-radius:26px;padding:24px">
+  <div style="width:64px;height:64px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center">${plug}</div>
+  <h2 style="margin:18px 0 6px;font-size:22px">Add your home charger</h2>
+  <p style="color:#7a8078;margin:0;line-height:1.45">Enter the serial number printed on your charger, or scan its QR code.</p>
+ </div>
+ <div style="background:#fff;border:1px solid #eee;border-radius:26px;padding:20px;margin-top:14px">
+  <label style="display:block;font-size:13px;color:#8a8f98;margin:0 0 8px">Charger name</label>
+  <input id="hc-name" placeholder="Home" style="width:100%;padding:15px;border:1px solid #e7e7e7;border-radius:16px;margin:0 0 16px;box-sizing:border-box;font-size:16px;background:#fbfbfc">
+  <label style="display:block;font-size:13px;color:#8a8f98;margin:0 0 8px">Serial number</label>
+  <input id="hc-serial" placeholder="ZUMM-HOME-001" style="width:100%;padding:15px;border:1px solid #e7e7e7;border-radius:16px;margin:0;box-sizing:border-box;font-size:16px;background:#fbfbfc">
+  <button onclick="document.getElementById('hc-serial').value='ZUMM-HOME-001'" style="width:100%;padding:15px;border-radius:16px;background:#fff;border:1px solid #e7e7e7;margin:16px 0 10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="width:20px;height:20px"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>Scan QR code</button>
+  <button onclick="addHomeCharger()" style="width:100%;padding:17px;border-radius:16px;background:#1DD562;border:0;font-weight:600;color:#fff;font-size:16px">Add charger</button>
+ </div>`}
+ else{const c=JSON.parse(saved);b.innerHTML=`
+ <div style="position:relative;overflow:hidden;background:#101613;color:#fff;border-radius:28px;padding:24px">
+  <div style="position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(29,213,98,.28);right:-90px;top:-110px"></div>
+  <div style="position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(29,213,98,.18);right:-35px;top:-55px"></div>
+  <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:14px">
+   <div><div style="font-size:13px;color:#aeb8b1">HOME CHARGER</div><h2 style="margin:6px 0 4px;font-size:24px">${esc(c.name)}</h2><div style="color:#aeb8b1;font-size:14px">${esc(c.serial)} · 7.4 kW AC</div></div>
+   <span style="background:rgba(29,213,98,.16);color:#5ee58f;border:1px solid rgba(29,213,98,.35);padding:7px 11px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap">● Online</span>
+  </div>
+  <div style="position:relative;margin-top:34px"><div id="hc-state" style="font-size:30px;font-weight:600">Ready</div><div id="hc-kwh" style="color:#aeb8b1;margin-top:5px">0.0 kWh this session</div></div>
+  <button id="hc-toggle" onclick="toggleHomeCharger()" style="position:relative;width:100%;padding:17px;border-radius:16px;background:#1DD562;border:0;font-weight:600;color:#fff;font-size:16px;margin-top:24px">Start charging</button>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+  <button onclick="toast('Schedule set for 11:00 PM')" style="padding:18px;border-radius:22px;background:#fff;border:1px solid #eee;text-align:left"><svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" style="width:24px;height:24px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div style="font-weight:600;margin-top:12px">Schedule</div><div style="color:#8a8f98;margin-top:3px">11:00 PM</div></button>
+  <button onclick="toast('Charge limit 80%')" style="padding:18px;border-radius:22px;background:#fff;border:1px solid #eee;text-align:left"><svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" style="width:24px;height:24px"><rect x="2" y="7" width="17" height="10" rx="3"/><path d="M22 11v2M6 11v2M10 11v2M14 11v2"/></svg><div style="font-weight:600;margin-top:12px">Charge limit</div><div style="color:#8a8f98;margin-top:3px">80%</div></button>
+  <button onclick="toast('Access: only you')" style="padding:18px;border-radius:22px;background:#fff;border:1px solid #eee;text-align:left"><svg viewBox="0 0 24 24" fill="none" stroke="#0a8a3a" stroke-width="1.9" stroke-linecap="round" style="width:24px;height:24px"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div style="font-weight:600;margin-top:12px">Access</div><div style="color:#8a8f98;margin-top:3px">Only you</div></button>
+  <button onclick="localStorage.removeItem('zummHomeCharger');showHomeCharger()" style="padding:18px;border-radius:22px;background:#fff;border:1px solid #f3dddd;text-align:left;color:#d33"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="width:24px;height:24px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><div style="font-weight:600;margin-top:12px">Remove</div><div style="color:#c58a8a;margin-top:3px">Charger</div></button>
+ </div>`}
 }
 function addHomeCharger(){const n=document.getElementById('hc-name').value||'Home';const s=document.getElementById('hc-serial').value;if(!s){toast('Enter serial number');return}localStorage.setItem('zummHomeCharger',JSON.stringify({name:n,serial:s}));toast('Home charger added');showHomeCharger()}
 let hcOn=false,hcKwh=0,hcTimer=null;
