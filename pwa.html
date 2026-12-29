@@ -1700,7 +1700,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.2.8-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.2.9-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1813,7 +1813,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.2.8-beta";
+const APP_VERSION="2.2.9-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3583,8 +3583,7 @@ if(h&&!document.getElementById('sessions-ui')){
  const prof=document.getElementById('screen-profile');if(!prof)return;
  prof.querySelectorAll('*').forEach(el=>{
   if(el.children.length===0&&el.textContent.trim()==='Nishan'&&!el.dataset.done){el.textContent='Nishan Zumm';el.dataset.done='1';
-   const sub=document.createElement('div');sub.style.cssText='color:#888;font-size:13px;margin-top:4px;line-height:1.6';
-   sub.innerHTML='nishan@zumm.com<br>+91 9876 5432 10';el.after(sub);}
+   }
  });
  const row=document.getElementById('insights-row');
  if(row&&!row.dataset.icon2){row.dataset.icon2='1';
@@ -3954,7 +3953,7 @@ function showProfileDetails(done){
  const curPhoto=localStorage.getItem('zumm_profile_photo')||document.querySelector('#screen-profile .avatar img')?.src||'';
  o.querySelector('#pd-photo').src=curPhoto;
  o.querySelector('#pd-photo-btn').onclick=()=>o.querySelector('#pd-photo-file').click();
- o.querySelector('#pd-photo-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{localStorage.setItem('zumm_profile_photo',r.result);o.querySelector('#pd-photo').src=r.result;applyProfileData();toast('Profile photo updated.')};r.readAsDataURL(f)};
+ o.querySelector('#pd-photo-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);const url=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('zumm_profile_photo',url)}catch(e){toast('Photo too large.')}o.querySelector('#pd-photo').src=url;applyProfileData();toast('Profile photo updated.')};img.src=r.result};r.readAsDataURL(f)};
  o.querySelector('#pd-back').onclick=()=>{o.remove();if(done)done()};
  o.querySelector('#pd-save').onclick=()=>{
   const name=o.querySelector('#pd-name').value.trim(),email=o.querySelector('#pd-email').value.trim(),phone=o.querySelector('#pd-phone').value.trim();
