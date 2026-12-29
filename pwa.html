@@ -1549,7 +1549,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.0.6-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.0.7-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1660,7 +1660,7 @@ button{min-height:44px}button[style*="border-radius:50%"],.st-round{min-width:44
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.0.6-beta";
+const APP_VERSION="2.0.7-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2091,7 +2091,7 @@ function renderHome(){
         <p>${esc(x.address||state.area.label)}${x.types&&x.types.length?` · ${esc(x.types.join(", "))}`:""}${x.open24?" · Open 24×7":""}</p>
         <div class="btn-row">
           <button class="btn-grey" onclick="navigateTo('${x.id}')">Navigate</button>
-          <button class="btn-black" onclick="startCharging('${x.id}')">Start Charging</button>
+          <button class="btn-black" onclick="openStation('${x.id}')">View Station</button>
         </div>
       </div></div>
     </div>`).join("");
