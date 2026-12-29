@@ -988,7 +988,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
           <span style="color:#0a8a3a;font-size:10.5px;letter-spacing:1px;font-weight:600">SELECTED VEHICLE</span>
           <b id="sel-veh-name" style="color:#111;font-size:19px;display:block;margin-top:8px">River Indie</b>
           <span id="sel-veh-type" style="color:#6f767f;font-size:13.5px;display:block;margin-top:4px">KL 08 CD 4521</span>
-          <span style="display:inline-block;margin-top:8px;margin-left:-9px;background:rgba(0,0,0,.1);color:#111;border:0;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600">Type 2 charging</span>
+          <span style="display:inline-block;margin-top:8px;background:rgba(0,0,0,.1);color:#111;border:0;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600">Type 2 charging</span>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
           <span style="background:#12b84f;color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700">Primary</span>
@@ -1031,7 +1031,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.2.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.2.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1139,7 +1139,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.2.5-beta";
+const APP_VERSION="2.2.6-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
