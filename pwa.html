@@ -1515,7 +1515,7 @@ body.dark .chev,body.dark .heart-btn{color:#c9d2cc!important;opacity:1!important
 body.dark #bottom-nav .nav-gif{filter:invert(1) brightness(2.2)!important;opacity:1!important}
 body.dark button svg{filter:brightness(1.35)}
 body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-radius:18px!important;box-shadow:none!important}
-</style><style>#ticket-overlay:not(.show){display:none!important;visibility:hidden!important;pointer-events:none!important}</style></head>
+</style><style>#ticket-overlay:not(.show){display:none!important;visibility:hidden!important;pointer-events:none!important}</style><style>button[aria-label="Back"],.back-btn,.st-back,.round-btn{box-shadow:none!important}</style></head>
 <body>
 <div id="app">
 
@@ -1693,7 +1693,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.1.5-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.1.6-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1804,7 +1804,7 @@ body.dark #bottom-nav button.on{background:rgba(29,213,98,.30)!important;border-
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.1.5-beta";
+const APP_VERSION="2.1.6-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
