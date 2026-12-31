@@ -1077,7 +1077,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.6.0-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.6.1-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1185,7 +1185,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.6.0-beta";
+const APP_VERSION="2.6.1-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -1201,7 +1201,7 @@ async function checkForUpdate(manual){
       pendingUpdate=d;
       if(st)st.textContent="v"+d.version+" available";
       if(btn)btn.style.display="";
-      toast("Update available: v"+d.version+" — Profile → Update now");
+      showUpdatePopup(d);
     }else{
       if(st)st.textContent="You're up to date";
       if(btn)btn.style.display="none";
@@ -1212,11 +1212,28 @@ async function checkForUpdate(manual){
     if(manual)toast("Update check failed — try again later");
   }
 }
+
+function showUpdatePopup(d){
+  if(document.getElementById("update-popup"))return;
+  const o=document.createElement("div");o.id="update-popup";
+  o.style.cssText="position:fixed;inset:0;z-index:10002;background:rgba(10,18,13,.45);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:20px;box-sizing:border-box";
+  o.innerHTML=`<div style="width:100%;max-width:412px;background:#fff;border-radius:30px;padding:28px 24px 24px;box-sizing:border-box;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)">
+    <img src="data:image/png;base64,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" alt="Zumm" style="width:72px;height:72px;border-radius:24px;display:block;margin:0 auto;border:1px solid #e5e7eb;box-sizing:border-box;box-shadow:0 8px 20px rgba(0,0,0,.08)">
+    <div style="display:inline-block;margin-top:18px;background:#e7f9ee;color:#0a8a3a;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px">v${d.version}</div>
+    <div style="font-size:24px;font-weight:600;margin-top:12px;color:#111">Update available</div>
+    <p style="margin:8px 0 0;color:#8a8f98;font-size:14px;line-height:1.5">A new version of Zumm is ready with improvements and fixes. Update now for the best experience.</p>
+    <button id="upd-now" style="width:100%;margin-top:22px;padding:17px;border:0;border-radius:18px;background:#1DD562;color:#fff;font-size:16px;font-weight:600">Update now</button>
+    <button id="upd-later" style="width:100%;margin-top:10px;padding:15px;border:0;border-radius:18px;background:#f1f2f4;color:#111;font-size:15px;font-weight:500">Later</button>
+  </div>`;
+  document.body.appendChild(o);
+  o.querySelector("#upd-later").onclick=()=>o.remove();
+  o.querySelector("#upd-now").onclick=()=>{o.remove();applyUpdate();};
+}
 function applyUpdate(){
   if(!pendingUpdate)return;
   toast("Downloading update…");
   if(window.ZummNative&&ZummNative.applyUpdate){ZummNative.applyUpdate(pendingUpdate.url);}
-  else toast("Open the Android app to install the update");
+  else{toast("Updating…");setTimeout(()=>location.href=location.pathname+"?v="+Date.now(),600);}
 }
 setTimeout(()=>checkForUpdate(false),2500);
 </script>
