@@ -1077,7 +1077,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.6.1-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.6.2-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1185,7 +1185,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.6.1-beta";
+const APP_VERSION="2.6.2-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2885,6 +2885,7 @@ if(h&&!document.getElementById('sessions-ui')){
   {st:'Zeon Charging',status:'Failed',amt:0,kwh:0,date:'23 Dec 2026, 7:40 PM',dur:'0 min',start:'7:40 PM',end:'—',conn:'Type 2 · Connector 1',charger:'Zeon 60kW',tx:'ZUMM-275610493',stop:'Connection Failed'}];
  const d=document.createElement('div');d.id='sessions-ui';d.style.cssText='padding:6px 6px 110px';
  let filter='All',sort='newest';
+
  function render(){
   let list=S.filter(x=>filter==='All'||x.status===filter);
   if(sort==='oldest')list=[...list].reverse();
@@ -3443,7 +3444,7 @@ setInterval(()=>{const b=document.getElementById('bell-btn');if(b&&!document.get
 </script><script>
 function recentSearches(){try{return JSON.parse(localStorage.getItem('zumm_recent_search')||'[]')}catch(e){return[]}}
 function recentStations(){try{return JSON.parse(localStorage.getItem('zumm_recent_stations')||'[]')}catch(e){return[]}}
-function saveRecentStation(id){const st=(window.state?.stations||[]).find(x=>x.id===id);if(!st)return;let r=recentStations().filter(x=>x.id!==id);r.unshift({id:st.id,name:st.name,available:st.available,connectors:st.connectors});localStorage.setItem('zumm_recent_stations',JSON.stringify(r.slice(0,8)))}
+function saveRecentStation(id){const st=(state.stations||[]).find(x=>x.id===id);if(!st)return;let r=recentStations().filter(x=>x.id!==id);r.unshift({id:st.id,name:st.name,available:st.available,connectors:st.connectors});localStorage.setItem('zumm_recent_stations',JSON.stringify(r.slice(0,8)))}
 function saveRecent(q){q=q.trim();if(!q)return;let r=recentSearches().filter(x=>x.toLowerCase()!==q.toLowerCase());r.unshift(q);localStorage.setItem('zumm_recent_search',JSON.stringify(r.slice(0,8)))}
 function showSearchPage(){
  let o=document.getElementById('search-page');if(o)o.remove();
@@ -3459,22 +3460,38 @@ function showSearchPage(){
  document.body.appendChild(o);
  const input=o.querySelector('#search-input'),results=o.querySelector('#search-results');
  o.querySelector('#search-back').onclick=()=>o.remove();
+
+ function stationCard(x){
+  const dist=x.dist!=null?(x.dist<1?Math.round(x.dist*1000)+' m away':x.dist.toFixed(1)+' km away'):'';
+  const sub=[dist,x.maxKw?x.maxKw+' kW':'',(x.types&&x.types[0])||'CCS2',`${x.available??0}/${x.connectors||2} available`].filter(Boolean).join(' · ');
+  return `<div class="search-card" data-id="${x.id}" style="background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:26px;padding:20px;margin-bottom:12px;text-align:left">
+   <div style="display:flex;align-items:center;gap:10px">
+    <span style="width:36px;height:36px;border-radius:50%;background:#d9f7e3;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0a8a3a"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
+    <b style="flex:1;font-size:18px;color:#111">${x.name}</b>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/></svg>
+   </div>
+   <div style="color:#8a8f98;font-size:14px;margin-top:12px;line-height:1.5">${x.address||''}</div><div style="color:#8a8f98;font-size:14px;margin-top:2px;line-height:1.5">${sub}</div></div>`;
+ }
+ function bindCards(){
+  results.querySelectorAll('.search-card').forEach(b=>b.onclick=()=>{saveRecentStation(b.dataset.id);o.remove();openStation(b.dataset.id)});
+ }
+
  function render(){
   const q=input.value.trim().toLowerCase();
   if(!q){
    const r=recentStations();
    results.innerHTML=r.length?`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:17px;margin:0">Recent</h2><button id="clear-recent" style="background:none;border:0;color:#0a8a3a;font-size:14px;font-weight:600">Clear recent</button></div>`+
-    r.map(x=>`<button class="recent-station" data-id="${x.id}" style="width:100%;display:block;padding:18px;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:22px;margin-bottom:10px;text-align:left"><b style="display:block;font-size:16px">${x.name}</b><span style="display:block;color:#8a8f98;font-size:14px;margin-top:4px">${x.available??0}/${x.connectors||2} available · ₹18 per kWh + 18% GST included</span></button>`).join('')
+    r.map(x=>stationCard(state.stations.find(y=>y.id===x.id)||x)).join('')
    :'<p style="color:#8a8f98">No recent searches</p>';
    const clr=results.querySelector('#clear-recent');
    if(clr)clr.onclick=()=>{localStorage.removeItem('zumm_recent_stations');localStorage.removeItem('zumm_recent_search');render()};
-   results.querySelectorAll('.recent-station').forEach(b=>b.onclick=()=>{saveRecentStation(b.dataset.id);o.remove();openStation(b.dataset.id)});
+   bindCards();
    return;
   }
-  const list=(window.state?.stations||[]).filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(a.dist||0)-(b.dist||0));
-  results.innerHTML=list.length?list.map(x=>`<button class="search-result" data-id="${x.id}" style="width:100%;display:block;padding:18px;background:#fff;border:1px solid rgba(0,0,0,.05);border-radius:22px;margin-bottom:10px;text-align:left"><b style="display:block;font-size:16px">${x.name}</b><span style="display:block;color:#8a8f98;font-size:14px;margin-top:4px">${x.available??0}/${x.connectors||2} available · ₹18 per kWh + 18% GST included</span></button>`).join('')
+  const list=(state.stations||[]).filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(a.dist||0)-(b.dist||0));
+  results.innerHTML=list.length?list.map(x=>stationCard(x)).join('')
    :'<p style="color:#8a8f98">No stations found</p>';
-  results.querySelectorAll('.search-result').forEach(b=>b.onclick=()=>{saveRecentStation(b.dataset.id);o.remove();openStation(b.dataset.id)});
+  bindCards();
  }
  input.oninput=render;
  input.onkeydown=e=>{if(e.key==='Enter'){saveRecent(input.value);render()}};
