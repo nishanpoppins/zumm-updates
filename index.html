@@ -349,7 +349,7 @@ a.link{color:#111214;font-weight:600}
 .amount-row{display:flex;gap:10px;margin-top:16px}
 .amount-btn{flex:1;padding:15px 0;border-radius:14px;border:1.5px solid var(--line);font-size:16px;font-weight:600;background:#fbfbfc}
 .amount-btn.on{border-color:#111214;background:#111214;color:#fff}
-#toast{position:fixed;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,16px);background:#111214;color:#fff;font-size:14px;font-weight:500;padding:13px 20px;border-radius:999px;z-index:1200;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,16px);background:#111214;color:#fff;font-size:14px;font-weight:500;padding:13px 20px;border-radius:999px;z-index:10001;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .spinner{width:24px;height:24px;border:3px solid var(--line);border-top-color:#111214;border-radius:50%;margin:0 auto;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1077,7 +1077,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.5.9-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.6.0-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1185,7 +1185,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.5.9-beta";
+const APP_VERSION="2.6.0-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -2141,8 +2141,9 @@ function obLogin(){ $("ob-skip").style.display="none"; $("ob-dots").style.displa
 function obSendOtp(){ const v=$("ob-phone").value.replace(/\D/g,""); if(v.length<10){toast("Enter a valid mobile number");return;} obPhone=v; haptic(); window._otp=String(Math.floor(1000+Math.random()*9000)); window._otpExp=Date.now()+5*60*1000; window._otpTry=0; setTimeout(()=>toast("Demo OTP: "+window._otp),600);
   $("ob-title").textContent="Enter OTP"; $("ob-sub").textContent="OTP sent to +91 "+v;
   $("ob-form").innerHTML='<div class="otp-row">'+[0,1,2,3].map(i=>'<input class="otp-box" type="tel" inputmode="numeric" maxlength="1" oninput="otpMove(this)">').join("")+'</div>';
-  $("ob-btn").textContent="Verify & Login"; $("ob-btn").onclick=obVerify; $("ob-note").innerHTML='<button onclick="obLogin()" style="color:#6b7280">Change number</button>';
+  $("ob-btn").textContent="Verify & Login"; $("ob-btn").onclick=obVerify; $("ob-note").innerHTML='<button onclick="obLogin()" style="color:#6b7280">Change number</button> · <button onclick="obSendOtp2()" style="color:#0a8a3a;font-weight:600">Resend OTP</button>';
   setTimeout(()=>document.querySelector(".otp-box").focus(),80); }
+function obSendOtp2(){window._otp=String(Math.floor(1000+Math.random()*9000));window._otpExp=Date.now()+5*60*1000;window._otpTry=0;toast("Demo OTP: "+window._otp)}
 function otpMove(el){ el.value=el.value.replace(/\D/g,""); if(el.value&&el.nextElementSibling)el.nextElementSibling.focus(); }
 function obVerify(){ const code=[...document.querySelectorAll(".otp-box")].map(i=>i.value).join("");
   if(Date.now()>(window._otpExp||0)){toast("OTP expired. Resend OTP.");return;} if(code!==window._otp){window._otpTry=(window._otpTry||0)+1;toast(window._otpTry>=3?"Too many attempts. Resend OTP.":"Wrong OTP");if(window._otpTry>=3)window._otp=null;return;}
