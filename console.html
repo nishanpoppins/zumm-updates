@@ -170,7 +170,7 @@ pwd.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 function logout(){sessionStorage.removeItem('zummAdmin');location.reload()}
 if(sessionStorage.zummAdmin)login.style.display='none';
 
-const PAGES=[['home','Home','home'],['stations','Stations','bolt'],['banners','Banners','banner'],
+const PAGES=[['home','Home','home'],['stations','Stations','bolt'],['ocpp','OCPI / OCPP','plug'],['banners','Banners','banner'],
  ['revenue','Revenue','rupee'],['users','Users','users'],['vehicles','Vehicles','car'],
  ['coupons','Coupons','coupon'],['reviews','Reviews','star'],['settings','Settings','gear']];
 nav.innerHTML=PAGES.map(p=>'<a data-p="'+p[0]+'" onclick="go(\''+p[0]+'\')">'+ic(p[2])+p[1]+'</a>').join('');
@@ -326,6 +326,60 @@ function render(keepFocus){
    searchBar('Search reviews…','Add Review',"openForm('reviews')")+
    table('reviews',['Station','User','Stars','Review'],rows);
  }
+
+ if(cur==='ocpp'){
+  const c=ocppCfg();
+  const rows=DB.stations.map(st=>{
+    const cpId=st.chargePointId||('ZUMM-'+String(st.id||st.name).toUpperCase().replace(/[^A-Z0-9]+/g,'-'));
+    const ep=ocppEndpoint(cpId);
+    return '<tr><td><b>'+esc(st.name)+'</b><br><small style="color:#888">'+esc(st.city||st.address||'')+'</small></td>'+
+    '<td><input id="cp-'+esc(st.id)+'" value="'+esc(cpId)+'" style="min-width:150px"></td>'+
+    '<td style="word-break:break-all;font-size:13px;color:#555">'+(ep?esc(ep):'<span style="color:#aaa">Enter server URL</span>')+'</td>'+
+    '<td>'+(st.connectors||2)+'</td>'+
+    '<td id="ocpp-status-'+esc(cpId)+'"><span class="pill grey">Not connected</span></td>'+
+    '<td style="white-space:nowrap"><button class="btn ghost small" onclick="copyText(ocppEndpoint(document.getElementById(\'cp-'+esc(st.id)+'\').value.trim()))">Copy endpoint</button> '+
+    '<button class="btn small" onclick="saveOcpp();testOcpp(document.getElementById(\'cp-'+esc(st.id)+'\').value.trim())">Test</button></td></tr>';
+  }).join('');
+  main.innerHTML=head('OCPI / OCPP Connection','Connect real charging stations to Zumm — OCPP for chargers, OCPI for roaming partners')+
+
+  '<h2 style="margin:6px 0 12px;font-size:20px">OCPI — Roaming partner API</h2>'+
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:22px">'+
+   '<div class="card"><small>Partner OCPI URL (versions endpoint base)</small>'+
+    '<input id="ocpi-url" placeholder="https://partner.example.com/ocpi" value="'+esc(ocpiCfg().url||'')+'" style="margin-top:10px">'+
+    '<small style="display:block;margin-top:8px;color:#888">Test calls GET {URL}/versions with your token.</small></div>'+
+   '<div class="card"><small>OCPI version</small>'+
+    '<select id="ocpi-version" style="margin-top:10px"><option '+(ocpiCfg().version!=='2.1.1'?'selected':'')+'>2.2.1</option><option '+(ocpiCfg().version==='2.1.1'?'selected':'')+'>2.1.1</option></select>'+
+    '<small style="display:block;margin-top:8px;color:#888">Modules: Locations, Sessions, CDRs, Tariffs, Tokens, Commands.</small></div>'+
+   '<div class="card"><small>Party ID / Country code</small>'+
+    '<div style="display:flex;gap:8px;margin-top:10px"><input id="ocpi-party" placeholder="ZUM" maxlength="3" value="'+esc(ocpiCfg().partyId||'ZUM')+'"><input id="ocpi-country" placeholder="IN" maxlength="2" value="'+esc(ocpiCfg().country||'IN')+'" style="max-width:80px"></div>'+
+    '<small style="display:block;margin-top:8px;color:#888">Your OCPI party identity, e.g. IN / ZUM.</small></div>'+
+   '<div class="card"><small>Credentials token</small>'+
+    '<input id="ocpi-token" type="password" placeholder="OCPI token" value="'+esc(ocpiCfg().token||'')+'" style="margin-top:10px">'+
+    '<small style="display:block;margin-top:8px;color:#888">Saved only in this browser, never published.</small></div>'+
+   '<div class="card"><small>Role</small>'+
+    '<select id="ocpi-role" style="margin-top:10px"><option '+(ocpiCfg().role!=='EMSP'?'selected':'')+'>CPO</option><option '+(ocpiCfg().role==='EMSP'?'selected':'')+'>EMSP</option></select>'+
+    '<small style="display:block;margin-top:8px;color:#888">CPO = your stations. EMSP = partner stations in Zumm app.</small></div>'+
+   '<div class="card"><small>Status</small><div id="ocpi-status" style="margin-top:12px"><style>#ocpi-status .pill{float:none}</style><span class="pill grey">Not connected</span></div>'+
+    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn green" onclick="saveOcpi()">Save OCPI setup</button><button class="btn" onclick="testOcpi()">Test connection</button></div></div>'+
+  '</div>'+
+  '<h2 style="margin:6px 0 12px;font-size:20px">OCPP — Charger connection</h2>'+
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">'+
+   '<div class="card"><small>Central system (server) URL</small>'+
+    '<input id="ocpp-url" placeholder="wss://ocpp.zumm.in/ocpp" value="'+esc(c.url||'')+'" style="margin-top:10px">'+
+    '<small style="display:block;margin-top:8px;color:#888">Your OCPP server address. Each charger connects to this URL + its Charge Point ID.</small></div>'+
+   '<div class="card"><small>OCPP version</small>'+
+    '<select id="ocpp-version" style="margin-top:10px"><option '+(c.version!=='2.0.1'?'selected':'')+'>1.6</option><option '+(c.version==='2.0.1'?'selected':'')+'>2.0.1</option></select>'+
+    '<small style="display:block;margin-top:8px;color:#888">Most chargers in India use OCPP 1.6J.</small></div>'+
+   '<div class="card"><small>Auth key (optional)</small>'+
+    '<input id="ocpp-auth" type="password" placeholder="Charger auth key" value="'+esc(c.authKey||'')+'" style="margin-top:10px">'+
+    '<small style="display:block;margin-top:8px;color:#888">Saved only in this browser. Set the same key in the charger.</small></div>'+
+   '<div class="card"><small>Heartbeat interval (seconds)</small>'+
+    '<input id="ocpp-heartbeat" type="number" value="'+esc(c.heartbeat||300)+'" style="margin-top:10px">'+
+    '<div style="margin-top:14px"><button class="btn green" onclick="saveOcpp()">Save OCPP setup</button></div></div>'+
+  '</div>'+
+  '<div class="card" style="margin-top:14px;padding:0;overflow:auto"><table><thead><tr><th>Station</th><th>Charge Point ID</th><th>Charger endpoint URL</th><th>Connectors</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="note" style="margin-top:14px"><b>How to connect a real charger:</b> 1) Enter your OCPP central system server URL above and Save. 2) Copy the station endpoint URL. 3) Paste it in the charger config (OCPP server / central system URL) with the same Charge Point ID. 4) Restart the charger — it sends BootNotification and appears online. <b>Note:</b> this console saves the setup and tests if the server is reachable. Live charger control (start/stop, status, meter values) needs the OCPP central system backend hosted on a server — GitHub Pages cannot receive charger connections.</div>';
+ }
  if(cur==='settings'){
   main.innerHTML=head('Settings','App, feed and console')+
   '<div class="grid">'+
@@ -344,6 +398,53 @@ function render(keepFocus){
  }
  if(keepFocus){const s=main.querySelector('input[type=search]');
   if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}
+}
+
+// ---- OCPP connection setup ----
+function ocppCfg(){try{return JSON.parse(localStorage.getItem('zummOcpp')||'{}')}catch(e){return{}}}
+function ocppEndpoint(cpId){const c=ocppCfg();const base=(c.url||'').trim().replace(/\/+$/,'');return base?base+'/'+encodeURIComponent(cpId):''}
+function saveOcpp(){
+  const cfg={url:document.getElementById('ocpp-url').value.trim(),version:document.getElementById('ocpp-version').value,
+    authKey:document.getElementById('ocpp-auth').value,heartbeat:document.getElementById('ocpp-heartbeat').value};
+  DB.stations.forEach(st=>{const el=document.getElementById('cp-'+st.id);if(el)st.chargePointId=el.value.trim()});
+  localStorage.setItem('zummOcpp',JSON.stringify(cfg));save();toast('OCPP setup saved');render(true);
+}
+function copyText(t){if(!t){toast('Enter OCPP server URL first');return}navigator.clipboard&&navigator.clipboard.writeText(t);toast('Endpoint copied')}
+function testOcpp(cpId){
+  const url=ocppEndpoint(cpId);const st=document.getElementById('ocpp-status-'+cpId);
+  if(!url){toast('Enter OCPP server URL first');return}
+  if(st)st.innerHTML='<span class="pill grey">Testing…</span>';
+  const proto=ocppCfg().version==='2.0.1'?'ocpp2.0.1':'ocpp1.6';
+  let done=false;let ws;
+  try{ws=new WebSocket(url,proto)}catch(e){if(st)st.innerHTML='<span class="pill red">Invalid URL</span>';return}
+  const timer=setTimeout(()=>{if(done)return;done=true;try{ws.close()}catch(e){}if(st)st.innerHTML='<span class="pill red">No response</span>'},8000);
+  ws.onopen=()=>{if(done)return;done=true;clearTimeout(timer);if(st)st.innerHTML='<span class="pill">Reachable</span>';toast('OCPP server reachable');try{ws.close()}catch(e){}};
+  ws.onerror=()=>{if(done)return;done=true;clearTimeout(timer);if(st)st.innerHTML='<span class="pill red">Cannot connect</span>'};
+}
+
+// ---- OCPI connection setup ----
+function ocpiCfg(){try{return JSON.parse(localStorage.getItem('zummOcpi')||'{}')}catch(e){return{}}}
+function saveOcpi(){
+  const cfg={url:document.getElementById('ocpi-url').value.trim(),version:document.getElementById('ocpi-version').value,
+    partyId:document.getElementById('ocpi-party').value.trim(),country:document.getElementById('ocpi-country').value.trim(),
+    token:document.getElementById('ocpi-token').value,role:document.getElementById('ocpi-role').value};
+  localStorage.setItem('zummOcpi',JSON.stringify(cfg));toast('OCPI setup saved');render(true);
+}
+async function testOcpi(){
+  saveOcpiSilent();
+  const c=ocpiCfg();const st=document.getElementById('ocpi-status');
+  if(!c.url){toast('Enter OCPI partner URL first');return}
+  if(st)st.innerHTML='<span class="pill grey">Testing…</span>';
+  try{
+    const r=await fetch(c.url.replace(/\/+$/,'')+'/versions',{headers:{'Authorization':'Token '+c.token}});
+    if(st)st.innerHTML=r.ok?'<span class="pill">Connected</span>':'<span class="pill red">HTTP '+r.status+'</span>';
+  }catch(e){if(st)st.innerHTML='<span class="pill red">Cannot connect</span>'}
+}
+function saveOcpiSilent(){
+  const el=document.getElementById('ocpi-url');if(!el)return;
+  localStorage.setItem('zummOcpi',JSON.stringify({url:el.value.trim(),version:document.getElementById('ocpi-version').value,
+    partyId:document.getElementById('ocpi-party').value.trim(),country:document.getElementById('ocpi-country').value.trim(),
+    token:document.getElementById('ocpi-token').value,role:document.getElementById('ocpi-role').value}));
 }
 function resetDemo(){if(!confirm('Reset console to demo seed data?'))return;
  DB=JSON.parse(JSON.stringify(SEED));save();render(true);toast('Demo data restored')}
