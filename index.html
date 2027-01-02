@@ -462,7 +462,7 @@ img,svg,canvas{max-width:100%}
 .btn-reserve{width:100%;background:#1DD562;color:#0b2e18;font-size:16px;font-weight:600;padding:17px;border-radius:14px}
 @media(min-width:600px){.st-sheet{padding:30px 34px 0}.st-hero{height:340px}}
 
-.charge-row{display:flex;align-items:center;gap:10px;margin-top:18px}
+.charge-row{display:flex;align-items:center;gap:12px;margin-top:24px}
 .charge-left-block{flex:1;text-align:left;min-width:0}
 .charge-left-block .vehicle-name{font-size:16px;color:#111214;font-weight:600}
 .charge-left-block .charge-pct-big{margin-top:6px}
@@ -1077,7 +1077,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
     </div>
     <div class="set-card">
       <h3>App update</h3>
-      <div class="kv"><span>Current version</span><b id="app-version">2.6.3-beta</b></div>
+      <div class="kv"><span>Current version</span><b id="app-version">2.6.4-beta</b></div>
       <div class="kv"><span>Status</span><b id="update-status">Not checked yet</b></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn-grey" onclick="checkForUpdate(true)">Check for updates</button>
@@ -1185,7 +1185,7 @@ body{font-family:"Inter",sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",san
 <script src="vendor/leaflet.js"></script>
 <script>
 /* ---------- in-app updates ---------- */
-const APP_VERSION="2.6.3-beta";
+const APP_VERSION="2.6.4-beta";
 const UPDATE_FEED="https://nishanpoppins.github.io/zumm-updates/version.json";
 let pendingUpdate=null;
 function verParts(v){return String(v).replace(/[^0-9.]/g,"").split(".").filter(Boolean).map(Number);}
@@ -3517,5 +3517,237 @@ const PROFILE_ICONS={"User Insights": "<svg xmlns=\"http://www.w3.org/2000/svg\"
 setInterval(()=>{document.querySelectorAll('#screen-profile button,#screen-profile div').forEach(el=>{const t=(el.textContent||'').trim();for(const k in PROFILE_ICONS){if(t.startsWith(k)&&el.querySelector('svg')&&!el.dataset.iconUpdated){const old=el.querySelector('svg');old.outerHTML=PROFILE_ICONS[k];el.dataset.iconUpdated='1'}}})},700);
 </script><script>
 setInterval(()=>{document.querySelectorAll('button,div').forEach(el=>{if((el.textContent||'').trim().startsWith('User Insights')){const svg=el.querySelector('svg');if(svg){svg.style.setProperty('color','#0a8a3a','important');svg.querySelectorAll('path').forEach(x=>x.setAttribute('fill','#0a8a3a'))}}})},700);
-</script></body>
+</script><script>
+(function(){
+const PLACES={Thrissur:[10.5276,76.2144],Kochi:[9.9312,76.2673],Kozhikode:[11.2588,75.7804],Thiruvananthapuram:[8.5241,76.9366],Palakkad:[10.7867,76.6548],Bengaluru:[12.9716,77.5946],Kannur:[11.8745,75.3704],Kottayam:[9.5916,76.5222],Alappuzha:[9.4981,76.3388],Wayanad:[11.6854,76.1320],Coimbatore:[11.0168,76.9558],Mysuru:[12.2958,76.6394],Chalakudy:[10.3076,76.3328],Angamaly:[10.1965,76.3863],Kollam:[8.8932,76.6141],Malappuram:[11.0510,76.0711]};
+const NETWORKS=['Zeon','ChargeMOD','KSEB','Tata Power','Ola Hypercharger'];
+const VEHICLES=[['Tata Nexon EV',40.5,150],['Tata Punch EV',35,140],['MG ZS EV',50.3,160],['Mahindra XUV400',39.4,155],['Hyundai Kona EV',39.2,145]];
+let S={from:'Thrissur',to:'Kozhikode',waypoints:[],soc:80,arrSoc:20,chargerSoc:15,maxCharge:80,strategy:'quickest',alt:'fastest',vehicle:0,avoidTolls:false,avoidHighways:false,networks:['Zeon','ChargeMOD','KSEB'],depart:'09:00'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('zumm_trip_settings')||'{}'))}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg=(p,s=20)=>`<svg class="t2ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+back:svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
+edit:svg('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14.5 7.5 3 3"/>',16),
+car:svg('<path d="M5 15.5 6.4 9.8A2 2 0 0 1 8.3 8.3h7.4a2 2 0 0 1 1.9 1.5L19 15.5"/><path d="M4 15.5h16v2.7a.8.8 0 0 1-.8.8h-.9a.8.8 0 0 1-.8-.8v-.7H6.5v.7a.8.8 0 0 1-.8.8h-.9a.8.8 0 0 1-.8-.8v-2.7z"/><path d="M7 12.6h.01M17 12.6h.01"/>'),
+battery:svg('<rect x="2.5" y="8" width="16" height="8" rx="2.5"/><path d="M21.5 11v2"/><path d="M6 11v2M9.5 11v2" stroke="#1DD562"/>'),
+origin:svg('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6" fill="#1DD562" stroke="none"/>'),
+pin:svg('<path d="M12 20.5S5.8 15.6 5.8 10.4a6.2 6.2 0 1 1 12.4 0c0 5.2-6.2 10.1-6.2 10.1z"/><circle cx="12" cy="10.3" r="2.2"/>'),
+waypoint:svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/>'),
+swap:svg('<path d="M8 4.5v13M5.2 14.7 8 17.5l2.8-2.8M16 19.5v-13M13.2 9.3 16 6.5l2.8 2.8"/>'),
+plus:svg('<path d="M12 5.5v13M5.5 12h13"/>',16),
+x:svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',16),
+clock:svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>'),
+sliders:svg('<path d="M4 7h9M17.5 7H20M4 17h3.5M12 17h8"/><circle cx="15" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/>'),
+route:svg('<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h.5"/>'),
+plug:svg('<path d="M9 3.5V8M15 3.5V8M6.5 8h11v2.5a5.5 5.5 0 0 1-11 0V8z"/><path d="M12 16v4.5"/>',16),
+toll:svg('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-2a2.5 2.5 0 0 0 0-5v-2z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/>',18),
+road:svg('<path d="M6 20.5 9.5 3.5M18 20.5 14.5 3.5"/><path d="M12 17.5v-2.5M12 11.5V9M12 5.5V4"/>',18),
+bolt:svg('<path d="M13.2 2.8 5 13.6h5.4L9.2 21.2l8.2-10.8h-5.4l1.2-7.6z"/>',14),
+nav:svg('<path d="M20 4 10.8 20a.7.7 0 0 1-1.3-.3L7.6 13a.7.7 0 0 0-.4-.4L4.4 10.7a.7.7 0 0 1 .2-1.3L19.2 3.2a.7.7 0 0 1 .8.8z"/><path d="M7.6 13 20 4"/>',18),
+bookmark:svg('<path d="M6.5 3.8h11V20L12 15.8 6.5 20V3.8z"/>',18),
+chevD:svg('<path d="m6 9.5 6 6 6-6"/>',18),
+chevU:svg('<path d="m6 14.5 6-6 6 6"/>',18)};
+const tile=(ic,cls='')=>`<span class="t2tile ${cls}">${ic}</span>`;
+function distKm(a,b){const A=PLACES[a],B=PLACES[b];if(!A||!B)return 180;const R=6371,dLa=(B[0]-A[0])*Math.PI/180,dLo=(B[1]-A[1])*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(A[0]*Math.PI/180)*Math.cos(B[0]*Math.PI/180)*Math.sin(dLo/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h))*1.28)}
+function fmtMin(m){m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min'}
+function clock(base,add){let[h,m]=base.split(':').map(Number);let t=h*60+m+Math.round(add);t=((t%1440)+1440)%1440;let H=Math.floor(t/60),M=t%60,ap=H>=12?'PM':'AM';H=H%12||12;return H+':'+String(M).padStart(2,'0')+' '+ap}
+function plan(){
+ const v=VEHICLES[S.vehicle],cap=v[1],wh=v[2]*(S.alt==='energy'?0.92:1);
+ const pts=[S.from,...S.waypoints.filter(Boolean),S.to];
+ let total=0;for(let i=0;i<pts.length-1;i++)total+=distKm(pts[i],pts[i+1]);
+ if(S.avoidHighways)total=Math.round(total*1.08);
+ const kmPerPct=cap*1000/wh/100;
+ const chargeTo=S.strategy==='quickest'?Math.min(70,S.maxCharge):S.strategy==='fewer'?Math.min(80,S.maxCharge):S.maxCharge;
+ let soc=S.soc,remaining=total,elapsed=0,stops=[],legs=[],covered=0,guard=0;
+ const speed=S.alt==='energy'?48:58;
+ while(remaining>0&&guard++<12){
+  const isLastLeg=(soc-S.arrSoc)*kmPerPct>=remaining;
+  let driveKm,arriveSoc;
+  if(isLastLeg){driveKm=remaining;arriveSoc=soc-driveKm/kmPerPct}
+  else{driveKm=Math.max(30,(soc-S.chargerSoc)*kmPerPct);if(driveKm>=remaining){driveKm=remaining;arriveSoc=soc-driveKm/kmPerPct}
+   else arriveSoc=S.chargerSoc}
+  const driveMin=driveKm/speed*60;
+  legs.push({km:Math.round(driveKm),min:driveMin,fromSoc:Math.round(soc),toSoc:Math.round(arriveSoc)});
+  elapsed+=driveMin;covered+=driveKm;remaining-=driveKm;soc=arriveSoc;
+  if(remaining>0){
+   const needKm=remaining,needSoc=Math.min(chargeTo,S.arrSoc+needKm/kmPerPct);
+   const toSoc=Math.max(needSoc,Math.min(chargeTo,soc+25));
+   const kwh=(toSoc-soc)/100*cap;
+   const kw=S.networks.length&&stops.length%3===2?60:120;
+   const chargeMin=kwh/(kw*0.72)*60+4;
+   const net=S.networks.length?S.networks[stops.length%S.networks.length]:NETWORKS[stops.length%NETWORKS.length];
+   const A=PLACES[S.from]||[10.5,76.2],B=PLACES[S.to]||[11,76],t=Math.min(1,covered/total),la=A[0]+(B[0]-A[0])*t,lo=A[1]+(B[1]-A[1])*t;
+   const near=Object.keys(PLACES).sort((a,b)=>((PLACES[a][0]-la)**2+(PLACES[a][1]-lo)**2)-((PLACES[b][0]-la)**2+(PLACES[b][1]-lo)**2))[0];
+   stops.push({name:net+' Charging',place:near,atKm:Math.round(covered),arriveSoc:Math.round(soc),toSoc:Math.round(toSoc),min:chargeMin,kwh,kw,cost:Math.round(kwh*18*1.18),time:clock(S.depart,elapsed)});
+   elapsed+=chargeMin;soc=toSoc;
+  }
+ }
+ return{total,driveMin:total/speed*60,chargeMin:stops.reduce((a,s)=>a+s.min,0),elapsed,stops,legs,arriveSoc:Math.round(soc),cost:stops.reduce((a,s)=>a+s.cost,0),range:Math.round(S.soc*kmPerPct),vehicle:v};
+}
+function css(){return `<style>
+#trip2{position:fixed;inset:0;background:#f7f7f5;z-index:9998;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 120px;color:#111;font-family:Inter,system-ui,sans-serif}
+#trip2 h1,#trip2 h2,#trip2 h3{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+#trip2 .card{background:#fff;border:0;border-radius:22px;padding:22px;margin-bottom:20px}
+#trip2 b{font-weight:500}
+#trip2 .optbtn{width:100%;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-family:Inter,sans-serif;text-align:left}
+#trip2 .sum{font-size:13px;color:#888;margin-top:2px}
+#trip2 .big{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:24px;font-weight:500;letter-spacing:-.02em}
+#trip2 .lbl{font-size:12px;color:#888;margin-bottom:8px}
+#trip2 input[type=text],#trip2 select,#trip2 input[type=time]{width:100%;padding:14px;border-radius:14px;background:#f5f5f3;border:1px solid transparent;font-size:16px;box-sizing:border-box;font-family:Inter,sans-serif}
+#trip2 input[type=range]{width:100%;accent-color:#1DD562}
+#trip2 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:#f0f0ee;border-radius:14px;padding:4px;gap:4px}
+#trip2 .seg button{border:0;background:transparent;min-height:48px;padding:11px 4px;border-radius:11px;font-size:13px;font-family:Inter,sans-serif;color:#555}
+#trip2 .seg button.on{background:#111;color:#fff}
+#trip2 .chip{border:1px solid #e5e5e0;background:#fff;border-radius:999px;min-height:44px;padding:9px 14px;font-size:13px;font-family:Inter,sans-serif}
+#trip2 .chip.on{background:#e9fbef;border-color:#1DD562;color:#0a5c2a}
+#trip2 .row{display:flex;align-items:center;gap:10px}
+#trip2 .num{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+#trip2 .tog{width:48px!important;min-width:48px;max-width:48px;height:28px!important;min-height:28px;flex:none;padding:0;box-sizing:border-box;border-radius:999px;background:#e5e5e0;border:0;position:relative;flex:none}
+#trip2 .tog:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+#trip2 .tog.on{background:#1DD562}#trip2 .tog.on:after{left:23px}
+#trip2 .cta{transition:transform .25s,opacity .25s;position:fixed;left:18px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));background:#111;color:#fff;border:0;border-radius:18px;padding:17px;font-size:16px;font-family:'Plus Jakarta Sans',sans-serif;z-index:2}
+#trip2 .socbar{height:8px;background:#eee;border-radius:99px;overflow:hidden}#trip2 .socbar i{display:block;height:100%;background:#1DD562;border-radius:99px}
+#trip2 .tl{position:relative;padding-left:26px}#trip2 .tl:before{content:'';position:absolute;left:8px;top:10px;bottom:10px;width:2px;background:#e3e3de}
+#trip2 .dot{position:absolute;left:-26px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #111;display:flex;align-items:center;justify-content:center}
+#trip2 .dot.charge{border-color:#1DD562;background:#e9fbef;color:#0a5c2a}
+#trip2{background:#f6f6f3}
+#trip2 .card{border-radius:24px;padding:22px}
+#trip2 .t2ic{display:block;flex:none}
+#trip2 .t2tile{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:#f1f1ee;color:#3c423e;display:flex;align-items:center;justify-content:center}
+#trip2 .t2tile.green{background:#e9fbef;color:#0a7a35}
+#trip2 .t2tile.dark{background:#111;color:#fff}
+#trip2 select,#trip2 input[type=time]{background:#f4f4f1;border-radius:16px;min-height:52px;outline:none}
+#trip2 select:focus,#trip2 input[type=time]:focus{background:#fff;box-shadow:inset 0 0 0 1.5px #1DD562}
+#trip2 .iconbtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid #e7e7e2;background:#fff;color:#222;display:flex;align-items:center;justify-content:center}
+#trip2 .iconbtn:active{background:#e9fbef}
+#trip2 input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer}
+#trip2 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#1DD562 var(--p,50%),#e8e8e3 var(--p,50%))}
+#trip2 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:2px solid #1DD562}
+#trip2 input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#e8e8e3}
+#trip2 input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#1DD562}
+#trip2 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #1DD562}
+#trip2 .seg{border-radius:16px}#trip2 .seg button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px}
+#trip2 .chip{display:inline-flex;align-items:center;gap:7px}
+#trip2 .optlbl{display:flex;align-items:center;gap:9px;font-size:14px}
+#trip2 .optlbl .t2tile{width:34px;height:34px;flex-basis:34px;border-radius:11px}
+#trip2 .tl{padding-left:30px}#trip2 .tl:before{left:10px;top:14px;bottom:34px;background:linear-gradient(#1DD562,#e0e0da 55%)}
+#trip2 .dot{left:-30px;width:22px;height:22px;box-sizing:border-box}
+#trip2 .dot.origin{border-color:#111}#trip2 .dot.origin:after{content:'';width:7px;height:7px;border-radius:50%;background:#1DD562}
+#trip2 .dot.dest{border-color:#111;background:#111;color:#fff}
+#trip2 .actbtn{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:14px!important;padding-left:8px!important;padding-right:8px!important}
+#trip2 .cta{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:20px}
+</style>`}
+function open(){
+ document.getElementById('trip2')?.remove();
+ S._view='plan';const m=document.createElement('div');m.id='trip2';document.body.appendChild(m);render(m);
+}
+function save(){try{localStorage.setItem('zumm_trip_settings',JSON.stringify(S))}catch(e){}}
+function render(m){
+ const p=plan();const view=S._view==='result'?'result':'plan';const saved=JSON.parse(localStorage.getItem('zumm_saved_plans')||'[]');
+ const placeOpts=sel=>Object.keys(PLACES).map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
+ m.innerHTML=css()+`
+ <div class="row" style="margin-bottom:22px"><button id="t2-back" class="iconbtn" aria-label="Back">${I.back}</button>
+ <div><h1 style="font-size:22px;margin:0;letter-spacing:-.02em">Trip Planner</h1><div style="font-size:12px;color:#888;display:flex;align-items:center;gap:5px;margin-top:2px">${view==='result'?I.edit+'Edit plan':'Demo plan'}</div></div></div>
+
+ ${view==='plan'?`
+ <div class="card">
+  <div class="row">${tile(I.car,'green')}
+  <div style="flex:1"><select id="t2-veh" style="padding:10px">${VEHICLES.map((v,i)=>`<option value="${i}" ${i===S.vehicle?'selected':''}>${v[0]}</option>`).join('')}</select>
+  <div style="font-size:12px;color:#888;margin-top:5px" class="num">${p.vehicle[1]} kWh · ~${Math.round(p.vehicle[1]*1000/p.vehicle[2])} km full range</div></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:20px"><span class="optlbl">${tile(I.battery)}Battery</span><b class="num" id="t2-soc-v">${S.soc}% · ~${p.range} km</b></div>
+  <input type="range" id="t2-soc" min="10" max="100" value="${S.soc}" style="--p:${(S.soc-10)/90*100}%"></div>
+
+ <div class="card">
+  <div class="row">${tile(I.origin,'green')}<select id="t2-from">${placeOpts(S.from)}</select>
+  <button id="t2-swap" class="iconbtn" aria-label="Swap">${I.swap}</button></div>
+  <div id="t2-wps">${S.waypoints.map((w,i)=>`<div class="row" style="margin-top:10px">${tile(I.waypoint)}<select data-wp="${i}">${placeOpts(w)}</select><button data-wpx="${i}" class="iconbtn" style="width:40px;height:40px;flex-basis:40px" aria-label="Remove waypoint">${I.x}</button></div>`).join('')}</div>
+  <button id="t2-addwp" class="chip" style="margin-top:12px;display:inline-flex;gap:6px;align-items:center">${I.plus} Add waypoint</button>
+  <div class="row" style="margin-top:12px">${tile(I.pin,'dark')}<select id="t2-to">${placeOpts(S.to)}</select></div>
+  <div class="row" style="margin-top:14px">${tile(I.clock)}<span style="font-size:14px;flex:1">Leave</span><input type="time" id="t2-depart" value="${S.depart}" style="width:130px;padding:10px"></div></div>
+
+ <div class="card"><button class="optbtn" id="t2-opt"><span class="row" style="gap:12px">${tile(I.sliders)}<span><span style="font-size:15px">Plan options</span><div class="sum">${{quickest:'Quickest',fewer:'Fewer stops',fewest:'Fewest stops'}[S.strategy]} · arrive ${S.arrSoc}%${S.avoidTolls?' · no tolls':''}${S.avoidHighways?' · no highways':''}</div></span></span><span style="color:#999">${S._opt?I.chevU:I.chevD}</span></button>
+ <div id="t2-optbody" style="display:${S._opt?'block':'none'};margin-top:16px">
+  <div class="optlbl" style="margin-bottom:10px">${tile(I.route)}Charging strategy</div>
+  <div class="seg" id="t2-strategy">${[['quickest','Quickest'],['fewer','Fewer stops'],['fewest','Fewest stops']].map(x=>`<button data-v="${x[0]}" class="${S.strategy===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><span style="font-size:14px">Arrive with</span><b class="num">${S.arrSoc}%</b></div>
+  <input type="range" id="t2-arr" min="5" max="60" value="${S.arrSoc}" style="--p:${(S.arrSoc-5)/55*100}%">
+  <div class="row" style="justify-content:space-between"><span style="font-size:14px">Min at charger</span><b class="num">${S.chargerSoc}%</b></div>
+  <input type="range" id="t2-chg" min="5" max="40" value="${S.chargerSoc}" style="--p:${(S.chargerSoc-5)/35*100}%">
+  <div class="row" style="justify-content:space-between"><span style="font-size:14px">Max charge</span><b class="num">${S.maxCharge}%</b></div>
+  <input type="range" id="t2-max" min="50" max="100" value="${S.maxCharge}" style="--p:${(S.maxCharge-50)/50*100}%">
+  <div class="optlbl" style="margin:14px 0 10px">${tile(I.plug)}Networks</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap" id="t2-nets">${NETWORKS.map(n=>`<button class="chip ${S.networks.includes(n)?'on':''}" data-n="${n}">${I.plug}${n}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><span class="optlbl">${tile(I.toll)}Avoid tolls</span><button class="tog ${S.avoidTolls?'on':''}" id="t2-tolls"></button></div>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="optlbl">${tile(I.road)}Avoid highways</span><button class="tog ${S.avoidHighways?'on':''}" id="t2-hwy"></button></div></div></div>
+
+ `:''}
+ ${view==='result'?`<div id="t2-result">${resultHTML(p)}</div>`:''}
+
+ ${view==='plan'&&saved.length?`<div class="card"><div class="optlbl" style="font-size:15px;margin-bottom:6px">${tile(I.bookmark)}Saved</div>${saved.map((s,i)=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0ee"><span style="font-size:14px">${esc(s.from)} → ${esc(s.to)}<br><span style="color:#888;font-size:12px" class="num">${s.total} km · ${s.stops} stops · ₹${s.cost}</span></span><button class="chip" data-load="${i}">Load</button></div>`).join('')}</div>`:''}
+ ${view==='plan'?`<button class="cta" id="t2-plan">${I.route}<span>Plan route · <span class="num">${p.total} km · ${fmtMin(p.elapsed)}</span></span></button>`:''}`;
+ bind(m,p);
+}
+function resultHTML(p){
+ const altChips=[['fastest','Fastest'],['energy','Saves energy'],['fewer','Fewer stops']];
+ let tl=`<div style="position:relative;margin-bottom:24px"><span class="dot origin"></span><b style="font-size:15px">${esc(S.from)}</b> <span style="color:#888;font-size:13px" class="num">Depart ${clock(S.depart,0)} · ${S.soc}%</span></div>`;
+ p.legs.forEach((leg,i)=>{
+  tl+=`<div style="position:relative;margin:-12px 0 20px;color:#888;font-size:13px" class="num">Drive ${leg.km} km · ${fmtMin(leg.min)} · ${leg.fromSoc}% → ${leg.toSoc}%</div>`;
+  const st=p.stops[i];
+  if(st)tl+=`<div style="position:relative;margin-bottom:24px"><span class="dot charge">${I.bolt}</span>
+   <div style="background:#f4faf6;border:0;border-radius:18px;padding:16px">
+   <div class="row" style="justify-content:space-between"><b style="font-size:15px">${esc(st.name)}</b><span class="num" style="font-size:13px">₹${st.cost}</span></div>
+   <div style="color:#777;font-size:13px;margin-top:3px">${esc(st.place)} · ${st.atKm} km into trip · ${st.time}</div>
+   <div class="row" style="justify-content:space-between;margin-top:12px;font-size:13px"><span class="num">Arrive ${st.arriveSoc}%</span><span class="num" style="color:#0a5c2a">Charge to ${st.toSoc}%</span><span class="num">${fmtMin(st.min)}</span></div>
+   <div class="socbar" style="margin-top:8px"><i style="width:${st.toSoc}%"></i></div>
+   <div style="color:#888;font-size:12px;margin-top:7px" class="num">${st.kw} kW DC · ${st.kwh.toFixed(1)} kWh · ₹18/kWh + GST included</div></div></div>`;
+ });
+ tl+=`<div style="position:relative"><span class="dot dest">${svg('<path d="M12 17.5S7.6 13.9 7.6 10.2a4.4 4.4 0 1 1 8.8 0c0 3.7-4.4 7.3-4.4 7.3z"/><circle cx="12" cy="10.1" r="1.6"/>',13)}</span><b style="font-size:15px">${esc(S.to)}</b> <span style="color:#888;font-size:13px" class="num">Arrive ${clock(S.depart,p.elapsed)} · ${p.arriveSoc}%</span></div>`;
+ // schematic route
+ const pts=[[30,86],[90,62],[150,74],[210,40],[270,52],[330,24]];
+ const pins=p.stops.map((s,i)=>{const t=(i+1)/(p.stops.length+1);const x=30+t*300,y=86-t*62+Math.sin(t*9)*10;return `<circle cx="${x}" cy="${y}" r="11" fill="#e9fbef" stroke="#1DD562" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="#0a5c2a">${i+1}</text>`}).join('');
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:18px;margin:0">${esc(S.from)} → ${esc(S.to)}</h2><span style="font-size:11px;background:#fff7e0;color:#8a6d00;padding:4px 9px;border-radius:99px">DEMO</span></div>
+ <div class="big num">${fmtMin(p.elapsed)} · ${p.stops.length} stop${p.stops.length===1?'':'s'} · ₹${p.cost}</div>
+ <div class="sum num">${p.total} km · drive ${fmtMin(p.driveMin)}${p.chargeMin?' · charge '+fmtMin(p.chargeMin):''} · arrive ${p.arriveSoc}%</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0" id="t2-alts">${altChips.map(a=>`<button class="chip ${S.alt===a[0]?'on':''}" data-alt="${a[0]}">${a[1]}</button>`).join('')}</div>
+ </div>
+ <div class="card"><div class="tl">${tl}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px">
+ <a id="t2-nav" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(S.from)}&destination=${encodeURIComponent(S.to)}${p.stops.length?'&waypoints='+p.stops.map(s=>encodeURIComponent(s.place)).join('|'):''}" class="actbtn" style="background:#1DD562;color:#062b12;text-decoration:none;text-align:center;padding:15px;border-radius:16px;font-size:15px;font-weight:500">${I.nav}Start navigation</a>
+ <button id="t2-save" class="actbtn" style="background:#fff;color:#111;border:1px solid #e5e5e0;padding:15px;border-radius:16px;font-size:15px">${I.bookmark}Save plan</button></div></div>`;
+}
+function bind(m,p){
+ const q=s=>m.querySelector(s),qa=s=>[...m.querySelectorAll(s)];
+ q('#t2-back').onclick=()=>{if(S._view==='result'){S._view='plan';render(m);m.scrollTop=0}else m.remove()};
+ const upd=()=>{save();render(m)};
+ const veh=q('#t2-veh');if(veh)veh.onchange=e=>{S.vehicle=+e.target.value;upd()};
+ const socEl=q('#t2-soc');if(socEl)socEl.oninput=e=>{S.soc=+e.target.value;socEl.style.setProperty('--p',((S.soc-10)/90*100)+'%');q('#t2-soc-v').textContent=S.soc+'% · ~'+Math.round(plan().range)+' km'};if(socEl)socEl.onchange=upd;
+ const fr=q('#t2-from');if(fr)fr.onchange=e=>{S.from=e.target.value;upd()};
+ const toEl=q('#t2-to');if(toEl)toEl.onchange=e=>{S.to=e.target.value;upd()};
+ const sw=q('#t2-swap');if(sw)sw.onclick=()=>{[S.from,S.to]=[S.to,S.from];upd()};
+ const aw=q('#t2-addwp');if(aw)aw.onclick=()=>{S.waypoints.push('Kochi');upd()};
+ qa('[data-wp]').forEach(el=>el.onchange=e=>{S.waypoints[+el.dataset.wp]=e.target.value;upd()});
+ qa('[data-wpx]').forEach(el=>el.onclick=()=>{S.waypoints.splice(+el.dataset.wpx,1);upd()});
+ const opt=q('#t2-opt');if(opt)opt.onclick=()=>{S._opt=!S._opt;render(m)};
+ const dep=q('#t2-depart');if(dep)dep.onchange=e=>{S.depart=e.target.value||'09:00';upd()};
+ qa('#t2-strategy button').forEach(b=>b.onclick=()=>{S.strategy=b.dataset.v;upd()});
+ const arr=q('#t2-arr');if(arr)arr.onchange=e=>{S.arrSoc=+e.target.value;upd()};
+ const chg=q('#t2-chg');if(chg)chg.onchange=e=>{S.chargerSoc=+e.target.value;upd()};
+ const mx=q('#t2-max');if(mx)mx.onchange=e=>{S.maxCharge=+e.target.value;upd()};
+ qa('#t2-nets .chip').forEach(b=>b.onclick=()=>{const n=b.dataset.n;S.networks=S.networks.includes(n)?S.networks.filter(x=>x!==n):[...S.networks,n];upd()});
+ const tl2=q('#t2-tolls');if(tl2)tl2.onclick=()=>{S.avoidTolls=!S.avoidTolls;upd()};
+ const hw=q('#t2-hwy');if(hw)hw.onclick=()=>{S.avoidHighways=!S.avoidHighways;upd()};
+ qa('#t2-alts .chip').forEach(b=>b.onclick=()=>{S.alt=b.dataset.alt;if(S.alt==='fewer')S.strategy='fewest';upd()});
+ const planBtn=q('#t2-plan');if(planBtn)planBtn.onclick=()=>{S._view='result';save();render(m);m.scrollTop=0};
+ const sv=q('#t2-save');if(sv)sv.onclick=()=>{const a=JSON.parse(localStorage.getItem('zumm_saved_plans')||'[]');a.unshift({from:S.from,to:S.to,total:p.total,stops:p.stops.length,cost:p.cost,settings:{...S}});localStorage.setItem('zumm_saved_plans',JSON.stringify(a.slice(0,10)));try{toast('Plan saved')}catch(e){}render(m)};
+ qa('[data-load]').forEach(b=>b.onclick=()=>{const a=JSON.parse(localStorage.getItem('zumm_saved_plans')||'[]');if(a[+b.dataset.load]){Object.assign(S,a[+b.dataset.load].settings);upd()}});
+}
+document.addEventListener('click',function(e){
+ const b=e.target.closest('#home-row3 button');if(!b||b.dataset.k!=='Trip Planner')return;
+ e.preventDefault();e.stopImmediatePropagation();open();
+},true);
+window.__zummTrip={open,plan,get S(){return S}};
+})();
+</script>
+</body>
 </html>
