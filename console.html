@@ -143,29 +143,25 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 const ICONS={
- home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
- bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
- plug:'<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v4"/>',
- image:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3.5 3.5L17 13l3 3.5"/>',
- wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/>',
- users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 20c.8-3.2 2.8-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 15.2c2 .3 3.4 1.9 4 4.3"/>',
- car:'<path d="M4.5 16.5 6 9.8A2 2 0 0 1 8 8.3h8a2 2 0 0 1 2 1.5l1.5 6.7"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="20" r="0"/><path d="M7 20v1.5M17 20v1.5"/>',
- ticket:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/>',
- star:'<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.6l5.9-.8z"/>',
- help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5v1.2M12 17h.01"/>',
- gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
- search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/>',
- refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/>',
- menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
- eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
- pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
- chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
- shield:'<path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/>',
- bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
- card:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/>',
- leaf:'<path d="M5 19C5 11 11 5 20 4c-.5 9-5.5 15-13 15"/><path d="M5 19c2-5 6-9 10-11"/>',
+ home:'<path d="M3 11Q3 9.5 4.2 8.6L10.2 3.8Q12 2.36 13.8 3.8L19.8 8.6Q21 9.5 21 11V18Q21 21 18 21H6Q3 21 3 18Z"/><path d="M9.5 16.5H14.5"/>',
+ bolt:'<path d="M4 21V6Q4 3 7 3H12Q15 3 15 6V21M2 21H17"/><path d="M10.2 7L7.4 11.5H11.6L8.8 16"/><path d="M15 12H16Q18 12 18 14V15.5A1.75 1.75 0 0 0 21.5 15.5V8L19 5.5"/>',
+ plug:'<path d="M8 7H21L17 3M16 17H3L7 21"/><path d="M2 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM16 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>',
+ image:'<path d="M5.5 4.5H18.5Q21.5 4.5 21.5 7.5V16.5Q21.5 19.5 18.5 19.5H5.5Q2.5 19.5 2.5 16.5V7.5Q2.5 4.5 5.5 4.5Z"/><path d="M3.5 18.7L11.5 11.2Q13.5 9.3 15.5 11.2L21.5 16.8M6.8 9H7.2"/>',
+ wallet:'<path d="M3 6V17.5Q3 20.5 6 20.5H18Q21 20.5 21 17.5V10.5Q21 7.5 18 7.5H5A2 2 0 0 1 5 3.5H15Q17 3.5 17 5.5V7.5"/><path d="M16 14H17"/>',
+ users:'<path d="M5 7a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z"/><path d="M2.5 20V18.5C2.5 15.6 5 14 8.5 14S14.5 15.6 14.5 18.5V20"/><path d="M16 3.5a3.5 3.5 0 0 1 0 7M17.8 14.3Q21.5 15.2 21.5 18.5V20"/>',
+ car:'<path d="M4 10.5L5.7 6Q6.4 4 8.5 4H15.5Q17.6 4 18.3 6L20 10.5"/><path d="M5.5 10.5H18.5Q21.5 10.5 21.5 13.5V16Q21.5 18 19.5 18H4.5Q2.5 18 2.5 16V13.5Q2.5 10.5 5.5 10.5Z"/><path d="M5 18V20M19 18V20M6.5 14.25H7.5M16.5 14.25H17.5"/>',
+ ticket:'<path d="M2.5 9V7Q2.5 4.5 5 4.5H19Q21.5 4.5 21.5 7V9A3 3 0 0 0 21.5 15V17Q21.5 19.5 19 19.5H5Q2.5 19.5 2.5 17V15A3 3 0 0 0 2.5 9Z"/><path d="M14 9V10M14 14V15"/>',
+ star:'<path d="M10.9 3.5Q12 1.3 13.1 3.5L15.4 8.1L20.5 8.9Q22.9 9.3 21.2 11L17.5 14.6L18.4 19.7Q18.8 22.1 16.6 21L12 18.6L7.4 21Q5.2 22.1 5.6 19.7L6.5 14.6L2.8 11Q1.1 9.3 3.5 8.9L8.6 8.1Z"/>',
+ help:'<path d="M3 13V11A9 9 0 0 1 21 11V16Q21 21.5 15.5 21.5H12"/><path d="M3 12Q3 10 5 10H7V17H5Q3 17 3 15ZM21 12Q21 10 19 10H17V17H20.9"/>',
+ gear:'<path d="M10 3Q10.2 2 11.2 2H12.8Q13.8 2 14 3L14.5 4.7L17 6.1L18.7 5.7Q19.6 5.4 20.1 6.3L21 7.9Q21.5 8.8 20.8 9.5L19.5 10.7V13.3L20.8 14.5Q21.5 15.2 21 16.1L20.1 17.7Q19.6 18.6 18.7 18.3L17 17.9L14.5 19.3L14 21Q13.8 22 12.8 22H11.2Q10.2 22 10 21L9.5 19.3L7 17.9L5.3 18.3Q4.4 18.6 3.9 17.7L3 16.1Q2.5 15.2 3.2 14.5L4.5 13.3V10.7L3.2 9.5Q2.5 8.8 3 7.9L3.9 6.3Q4.4 5.4 5.3 5.7L7 6.1L9.5 4.7Z"/><path d="M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z"/>',
+ menu:'<path d="M3 6H21M3 12H16M3 18H21"/>',
+ search:'<path d="M3 10.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0ZM16 16L21 21"/>',
+ refresh:'<path d="M3.5 9A9 9 0 0 1 19 6.35L21 9M21 4V9H16"/><path d="M20.5 15A9 9 0 0 1 5 17.65L3 15M3 20V15H8"/>',
+ eye:'<path d="M2 12C6 2.5 18 2.5 22 12C18 21.5 6 21.5 2 12Z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>',
+ battery:'<path d="M5 5.5H15.5Q18.5 5.5 18.5 8.5V15.5Q18.5 18.5 15.5 18.5H5Q2 18.5 2 15.5V8.5Q2 5.5 5 5.5ZM22 10V14"/><path d="M6.5 10V14M10.5 10V14"/>',
+ plugOrbit:'<path d="M6 7H18V11A6 6 0 0 1 6 11Z"/><path d="M9 2.5V7M15 2.5V7M12 17V21.5"/>',
 };
-const icon=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
+const icon=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
 
 // ---------- seed data (mirrors Space console getConsole) ----------
 function seed(){
@@ -206,7 +202,7 @@ let page="home",range=14,query="";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
 // ---------- login ----------
 function renderLogin(){
- const orbs=[["bolt",128,8],["pin",232,62],["car",248,168],["wallet",196,248],["leaf",84,256],["bell",16,196],["shield",8,84]];
+ const orbs=[["wallet",232,62],["car",248,168],["battery",84,256],["plugOrbit",8,84]];
  $("#login").innerHTML=`
  <section class="login-card">
   <div class="logo">${LOGO}</div>
