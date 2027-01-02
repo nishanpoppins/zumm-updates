@@ -270,7 +270,7 @@ function renderShell(){
   <button class="btn sm hide-m" onclick="loadFeed();toast('Live feed refreshed')">${icon("refresh")} Refresh live</button>
   <span class="badge">Super Admin</span>
   <button class="btn sm hide-m" onclick="logout()">Logout</button>
-  <button class="btn green sm" onclick="openPublish()">Publish to App</button>`;
+  <button class="btn green sm" id="publish-btn" onclick="publishToApp(this)">Publish to App</button>`;
  $("#bottomnav").innerHTML=[["home","Home","home"],["stations","Stations","bolt"],["revenue","Revenue","wallet"]].map(n=>
   `<button class="${page===n[0]?"on":""}" onclick="go('${n[0]}')">${icon(n[2])}${n[1]}</button>`).join("")+
   `<button onclick="document.getElementById('sidebar').classList.toggle('open')">${icon("menu")}Menu</button>`;
@@ -402,7 +402,7 @@ $("#modalbg").addEventListener("click",e=>{if(e.target.id==="modalbg")closeModal
 function editItem(coll,id){
  const item=id?DB[coll].find(x=>x.id===id):{};
  editing={coll,id};
- openModal(`<h2>${id?"Edit":"Add"} ${coll.slice(0,-1)}</h2><p class="sub">Saved in this browser. Use Publish to App to export stations/banners JSON for the repo.</p>
+ openModal(`<h2>${id?"Edit":"Add"} ${coll.slice(0,-1)}</h2><p class="sub">Saved in this browser. Tap Publish to App and the app updates on next open.</p>
  ${FIELDS[coll].map(f=>`<div class="field"><label>${f[1]}</label><div class="wrap"><input id="f-${f[0]}" value="${esc(item[f[0]]??"")}"></div></div>`).join("")}
  <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:6px">
  <button class="btn" onclick="closeModal()">Cancel</button>
@@ -501,7 +501,7 @@ function reviewAction(id,st){DB.reviews.find(r=>r.id===id).status=st;save();rend
 function renderHelp(){
  $("#main").innerHTML=head("Help &amp; Support","Console help and support channels.")
  +`<div class="grid g2">
-  <div class="card"><h3>Publishing to the app</h3><p class="sub" style="line-height:1.7">Edit stations or banners here, tap <b>Publish to App</b>, copy or download <span class="mono">stations.json</span> / <span class="mono">banners.json</span>, and paste them into the <span class="mono">nishanpoppins/zumm-updates</span> repo. The app syncs daily.</p></div>
+  <div class="card"><h3>Publishing to the app</h3><p class="sub" style="line-height:1.7">Edit stations or banners here, tap <b>Publish to App</b> — no popup, no copy-paste. The backend writes <span class="mono">stations.json</span> / <span class="mono">banners.json</span> to the repo and the app updates on next open. Set Backend URL + Admin key once in Settings.</p></div>
   <div class="card"><h3>Real stations (OCPI / OCPP)</h3><p class="sub" style="line-height:1.7">Use the <b>OCPI / OCPP</b> page for partner and charger connection setup. Live charger control needs the hosted backend — production tokens stay on the server only.</p>
    <button class="btn green sm" onclick="go('ocpp')">Open OCPI / OCPP</button></div>
   <div class="card"><h3>Demo vs live data</h3><p class="sub" style="line-height:1.7"><span class="pill">LIVE</span> stations and app feed version. <span class="pill demo">DEMO</span> users, revenue, transactions and reviews until the backend is connected.</p></div>
@@ -519,6 +519,10 @@ function renderSettings(){
    <label class="check" style="margin-bottom:20px"><input type="checkbox" id="set-maint" ${s.maintenance?"checked":""}> Maintenance mode</label><br>
    <button class="btn green" onclick="saveSettings()">Save settings</button>
    <p class="sub" style="margin-top:14px">Feed version <span class="mono">${esc(DB.feedVersion)}</span> <span class="pill">LIVE</span></p></div>
+  <div class="card"><h3>Publish backend</h3><p class="sub">Publish to App sends stations/banners to this backend, which updates the app. Enter once.</p>
+   <div class="field"><label>Backend URL</label><div class="wrap"><input id="set-backend-url" placeholder="https://api.example.com" value="${esc(localStorage.getItem("zummBackendUrl")||"")}"></div></div>
+   <div class="field"><label>Admin key</label><div class="wrap"><input id="set-admin-key" type="password" placeholder="Backend admin key" value="${esc(localStorage.getItem("zummAdminKey")||"")}"></div></div>
+   <button class="btn green" onclick="saveBackend()">Save backend</button></div>
   <div class="card"><h3>Features</h3><p class="sub">App feature switches (browser-local on this page)</p>
    ${DB.features.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0f2f0">
     <span>${esc(f.name)}</span><button class="switch ${f.active?"on":""}" aria-label="Toggle ${esc(f.name)}" onclick="toggleActive('features','${f.id}')"></button></div>`).join("")}
@@ -534,15 +538,26 @@ function saveSettings(){
 // ---------- publish ----------
 function stationsJSON(){return JSON.stringify(DB.stations.filter(s=>s.active).map(s=>({id:s.id,name:s.name,operator:s.operator,address:s.address,lat:s.lat,lng:s.lng,kw:s.kw,connectors:s.connectors,available:s.available})),null,2)}
 function bannersJSON(){return JSON.stringify(DB.banners.map(b=>({id:b.id,title:b.title,subtitle:b.subtitle,image:b.image||"",active:!!b.active,order:b.order||0})),null,2)}
-function openPublish(){
- openModal(`<h2>Publish to App</h2><p class="sub">Copy or download each JSON, then paste it into the <span class="mono">nishanpoppins/zumm-updates</span> repo as <span class="mono">stations.json</span> and <span class="mono">banners.json</span>. The app syncs daily. This GitHub page cannot write to the repo by itself.</p>
- <div class="field"><label>stations.json</label><textarea id="pub-stations" readonly>${esc(stationsJSON())}</textarea></div>
- <div style="display:flex;gap:9px;margin-bottom:18px"><button class="btn sm" onclick="copyText(document.getElementById('pub-stations').value)">Copy</button>
- <button class="btn sm" onclick="download('stations.json',stationsJSON(),'application/json')">Download</button></div>
- <div class="field"><label>banners.json</label><textarea id="pub-banners" readonly>${esc(bannersJSON())}</textarea></div>
- <div style="display:flex;gap:9px"><button class="btn sm" onclick="copyText(document.getElementById('pub-banners').value)">Copy</button>
- <button class="btn sm" onclick="download('banners.json',bannersJSON(),'application/json')">Download</button>
- <button class="btn green sm" style="margin-left:auto" onclick="closeModal()">Done</button></div>`);
+function saveBackend(){
+ localStorage.setItem("zummBackendUrl",$("#set-backend-url").value.trim().replace(/\/+$/,""));
+ localStorage.setItem("zummAdminKey",$("#set-admin-key").value);
+ toast("Backend saved");
+}
+async function publishToApp(btn){
+ const url=(localStorage.getItem("zummBackendUrl")||"").replace(/\/+$/,"");
+ const key=localStorage.getItem("zummAdminKey")||"";
+ if(!url||!key){toast("Set Backend URL + Admin key in Settings first");go("settings");return}
+ const old=btn?btn.textContent:"";
+ if(btn){btn.disabled=true;btn.textContent="Publishing…"}
+ try{
+  const r=await fetch(url+"/api/publish",{method:"POST",
+   headers:{"Content-Type":"application/json","x-admin-key":key},
+   body:JSON.stringify({stations:JSON.parse(stationsJSON()),banners:JSON.parse(bannersJSON())})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+  toast("Published — app will update on next open");
+ }catch(e){toast("Publish failed: "+e.message)}
+ if(btn){btn.disabled=false;btn.textContent=old||"Publish to App"}
 }
 function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Copied"))}
 // ---------- OCPI / OCPP (preserved from GitHub console, same shell) ----------
