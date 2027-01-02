@@ -1,465 +1,628 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zumm Console — Super Admin</title><link rel="icon" href="zumm-logo.svg">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zumm Console — Super Admin</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%231dd562%27 d=%27M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z%27/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:400}
-body{margin:0;background:#dde2df;color:#111}
-button{cursor:pointer}input,select,textarea{font:inherit}
-.shell{margin:16px;background:#f4f4f2;border-radius:28px;min-height:calc(100vh - 32px);display:flex;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.08)}
-aside{width:232px;flex:0 0 232px;background:#fff;border-radius:22px;margin:10px;padding:24px 18px;display:flex;flex-direction:column}
-aside img.logo{width:138px}.role{color:#888;font-size:13px;margin:10px 4px 0}
-nav{margin-top:24px;flex:1}nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;color:#333;text-decoration:none;cursor:pointer;font-size:15px;margin:2px 0}
-nav a:hover{background:#f6f6f6}nav a.on{background:#eafff1;color:#067a34}
-nav a svg,.ic{width:19px;height:19px;flex:0 0 19px}
-.sidefoot{color:#999;font-size:13px;line-height:2}.sidefoot a{color:#555;cursor:pointer;text-decoration:none}
-main{flex:1;padding:28px 30px 90px;min-width:0}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:30px;letter-spacing:-.6px;margin:4px 0 6px}.sub{color:#888;margin:0 0 20px;font-size:14px}
-.pillbtn{background:#fff;border:1px solid #eee;border-radius:99px;padding:9px 16px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px}
-.card{background:#fff;border:1px solid #f0f0ee;border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
-.card small{color:#888;font-size:13px}.num{font-size:33px;letter-spacing:-1px;margin:9px 0 5px}
-.pill{background:#dcffe8;color:#067a34;border-radius:99px;padding:3px 9px;font-size:12px;float:right}
-.pill.grey{background:#f1f1f1;color:#777}.pill.red{background:#ffe3e3;color:#c0392b}
-.tag{display:inline-block;background:#fff3d6;color:#8a6d00;border-radius:6px;padding:2px 7px;font-size:11px;letter-spacing:.6px}
-.tag.live{background:#dcffe8;color:#067a34}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
-.toolbar input[type=search]{flex:1;min-width:180px}
-input,select,textarea{padding:13px 15px;border:1px solid #e5e5e5;border-radius:13px;background:#fff;width:100%;font-size:15px}
-input:focus,select:focus,textarea:focus{outline:2px solid #1DD562;border-color:transparent}
-.btn{background:#111;color:#fff;border:0;padding:13px 19px;border-radius:13px;font-size:15px}
-.btn.green{background:#1DD562;color:#062b18}.btn.ghost{background:#fff;color:#111;border:1px solid #e5e5e5}
-.btn.small{padding:8px 13px;font-size:13px;border-radius:10px}.btn.danger{background:#fff;color:#c0392b;border:1px solid #f3caca}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #f0f0ee;border-radius:18px;overflow:hidden}
-th,td{padding:13px 16px;border-bottom:1px solid #f3f3f3;text-align:left;font-size:14.5px;vertical-align:middle}
-th{color:#888;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase}
-tr:last-child td{border-bottom:0}.rowbtns{white-space:nowrap}.rowbtns button{margin-left:6px}
-.empty{background:#fff;border:1px dashed #ddd;border-radius:20px;padding:44px 20px;text-align:center;color:#888}
-.dark{background:#111;color:#fff;border-color:#111}.dark small{color:#aaa}
-.bar{height:10px;border-radius:99px;background:#1DD562}.barwrap{background:#f1f1f1;border-radius:99px;overflow:hidden}
-.seg{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:14px 0}
-.legend{display:flex;justify-content:space-between;font-size:13.5px;color:#666;padding:5px 0}
-.modal{position:fixed;inset:0;background:rgba(20,25,22,.45);display:none;place-items:center;z-index:60;padding:16px}
-.modal.open{display:grid}.sheet{background:#fff;border-radius:24px;padding:26px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
-.sheet h2{margin:0 0 16px;font-size:21px;letter-spacing:-.4px}
-.frow{margin-bottom:12px}.frow label{display:block;font-size:13px;color:#888;margin-bottom:6px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:13px 22px;border-radius:99px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%)}
-.note{background:#eafff1;border:1px solid #c8f5d8;border-radius:16px;padding:15px 18px;font-size:14px;color:#14532d;margin:14px 0;line-height:1.55}
-pre{background:#111;color:#b8f5cd;border-radius:16px;padding:16px;overflow:auto;font-size:12.5px;max-height:260px}
-#login{position:fixed;inset:0;background:linear-gradient(135deg,#e8f6ff,#ffeef2);z-index:99;padding:20px}
-#login .box{background:#fff;border-radius:28px;height:100%;display:flex;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.10)}
-.lleft{flex:1;padding:34px;overflow:auto}.lleft img.logo{width:150px}
-.formwrap{max-width:430px;margin:7vh auto 0}
-.badge{width:64px;height:64px;background:#1DD562;border-radius:18px;display:grid;place-items:center;margin:0 auto}
-.badge svg{width:34px;height:34px}
-.lright{flex:1;background:linear-gradient(180deg,#dff3ff,#eafff1);border-radius:24px;margin:14px;padding:40px 30px;text-align:center;position:relative;overflow:hidden}
-.lright h1{font-size:34px}.lright .accent{color:#067a34}
-.orbit{width:430px;height:430px;max-width:88%;aspect-ratio:1;border:1px solid rgba(255,255,255,.9);border-radius:50%;margin:48px auto 34px;position:relative}
-.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.9);border-radius:50%;inset:16%}
-.orbit:after{inset:32%}
-.oi{position:absolute;width:66px;height:66px;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.09);z-index:2;color:#111}
-.oi svg{width:31px;height:31px}
-.centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:112px;height:112px;background:#111;border-radius:50%;display:grid;place-items:center;z-index:2}
-.centre svg{width:52px;height:52px}
-.dots{letter-spacing:8px;font-size:13px}
-.bottomnav{display:none}
-@media(max-width:860px){
- aside{display:none}.shell{margin:0;border-radius:0;min-height:100vh}main{padding:20px 16px 110px}
- .lright{display:none}#login{padding:0}#login .box{border-radius:0}.formwrap{margin-top:5vh}
- .bottomnav{display:flex;position:fixed;left:12px;right:12px;bottom:12px;background:#111;border-radius:22px;padding:9px 6px;z-index:50;justify-content:space-around}
- .bottomnav a{color:#bbb;text-decoration:none;font-size:10.5px;text-align:center;cursor:pointer;padding:4px 2px}
- .bottomnav a svg{width:21px;height:21px;display:block;margin:0 auto 3px}
- .bottomnav a.on{color:#1DD562}
- th:nth-child(n+5),td:nth-child(n+5){display:none}
+:root{--bg:#e8e8e5;--card:#fff;--ink:#14181a;--muted:#7a8288;--line:#e7e9e6;--accent:#1dd562;--accent-dark:#0c8a3e;--green-bg:#e9fbef;--amber:#b7791f;--amber-bg:#fdf3d7;--red:#d64545;--radius:20px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:20px;font-weight:400}
+button,input,select,textarea{font:inherit}b,strong{font-weight:500}button{cursor:pointer}.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.logo svg{height:26px;width:auto;display:block}
+/* login */
+#login{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;padding:22px;gap:22px}
+.login-card{background:#fff;border-radius:28px;padding:38px 44px;display:flex;flex-direction:column}
+.login-card .logo svg{height:30px}
+.login-mid{margin:auto 0;max-width:400px;width:100%}
+.login-mid h1{font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:-0.025em}
+.login-mid p{color:var(--muted);margin:0 0 28px}
+.field{margin-bottom:16px}.field label{display:block;font-size:14px;font-weight:400;margin-bottom:7px}
+.field .wrap{position:relative}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;background:#fbfcfb;outline:none}
+.field input:focus{border-color:var(--accent)}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);padding:6px}
+.row-between{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:4px 0 20px}
+.row-between a{color:var(--accent-dark);text-decoration:none;font-weight:500}
+.check{display:flex;gap:8px;align-items:center;color:#444}.check input{accent-color:var(--accent-dark);width:16px;height:16px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.green{background:var(--accent);border-color:var(--accent);color:#06280f}
+.btn.dark{background:#14181a;border-color:#14181a;color:#fff}
+.btn.block{width:100%;padding:15px;font-size:14px;font-weight:500}
+.btn.sm{padding:7px 13px;font-size:14px;font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}
+.sample-note{margin-top:18px;background:var(--green-bg);border-radius:14px;padding:12px 15px;font-size:12px;line-height:16px;color:#33513c;line-height:1.55}
+.login-err{color:var(--red);font-size:14px;min-height:18px;margin-bottom:8px}
+.orbit{background:linear-gradient(150deg,#d9f7e3,#b9efcb 55%,#9fe8b8);border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.orbit h2{font-size:28px;font-weight:600;letter-spacing:-0.025em;margin:26px 0 8px}
+.orbit p{color:#3d5a46;margin:0;max-width:340px;line-height:1.55}
+.orbit-stage{position:relative;width:300px;height:300px}
+.ring{position:absolute;border:1.5px dashed rgba(12,138,62,.35);border-radius:50%}
+.ring.r1{inset:0}.ring.r2{inset:52px}.ring.r3{inset:104px;border-style:solid;border-color:rgba(12,138,62,.18)}
+.orbit-center{position:absolute;inset:118px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(12,90,40,.18)}
+.orbit-center svg{width:30px;height:30px;color:var(--accent-dark)}
+.orb{position:absolute;width:46px;height:46px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(12,90,40,.16);animation:float 5s ease-in-out infinite}
+.orb svg{width:20px;height:20px;color:#223}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.dots{display:flex;gap:7px;margin-top:26px}.dots i{width:8px;height:8px;border-radius:99px;background:rgba(12,138,62,.3)}.dots i.on{width:26px;background:var(--accent-dark)}
+/* shell */
+#app{display:none;grid-template-columns:228px 1fr;gap:18px;padding:18px;min-height:100dvh}
+.sidebar{background:#fff;border-radius:26px;padding:22px 14px;display:flex;flex-direction:column;position:sticky;top:18px;height:calc(100dvh - 36px);overflow:auto}
+.sidebar .logo{padding:2px 10px}.tagline{color:var(--muted);font-size:12px;line-height:16px;padding:6px 10px 18px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:11px;border:0;background:none;text-align:left;padding:11px 13px;border-radius:999px;font-size:14px;font-weight:400;color:#2b3134;width:100%}
+.nav button svg{width:19px;height:19px;flex:none}
+.nav button.on{background:var(--green-bg);color:var(--accent-dark);font-weight:500}
+.nav .count{margin-left:auto;background:#eef1ee;color:#556;border-radius:99px;font-size:11px;padding:2px 8px;font-weight:500}
+.nav .count.alert{background:var(--accent);color:#06280f}
+.nav-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.admin-card{background:#f4f7f4;border-radius:18px;padding:14px;margin-top:14px}
+.admin-card b{font-size:14px;font-weight:500}.admin-card small{display:block;color:var(--muted);margin-top:3px;line-height:1.5;font-size:12px}
+.maincol{min-width:0}
+.topbar{position:sticky;top:18px;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:999px;padding:9px 10px 9px 20px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(20,30,20,.07);margin-bottom:18px}
+.topbar .search{flex:1;display:flex;gap:9px;align-items:center;color:var(--muted);min-width:0}
+.topbar .search input{border:0;outline:none;background:none;width:100%;font-size:14px;font-weight:400}
+.badge{background:var(--green-bg);color:var(--accent-dark);border-radius:999px;padding:7px 13px;font-weight:500;font-size:12px;line-height:16px;white-space:nowrap}
+#main{animation:enter .35s ease}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:4px 2px 18px}
+.page-head h1{font-size:24px;font-weight:500;margin:0;letter-spacing:-0.025em}
+.page-head p{color:var(--muted);margin:5px 0 0;font-size:14px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:500}.card .sub{color:var(--muted);font-size:12px;line-height:16px;margin:0 0 14px}
+.kpi small{color:var(--muted);font-size:12px;line-height:16px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.kpi .val{font-size:28px;font-weight:500;letter-spacing:-0.025em;margin:9px 0 7px}
+.delta{font-size:11px;font-weight:500;border-radius:99px;padding:3px 9px;background:var(--green-bg);color:var(--accent-dark)}
+.delta.down{background:#fdecec;color:var(--red)}
+.pill{display:inline-flex;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:500;background:var(--green-bg);color:var(--accent-dark)}
+.pill.demo{background:var(--amber-bg);color:var(--amber)}
+.pill.grey{background:#eef1ee;color:#667}.pill.red{background:#fdecec;color:var(--red)}
+.tabs{display:inline-flex;background:#fff;border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;font-weight:400;font-size:14px;color:#556}
+.tabs button.on{background:#14181a;color:#fff;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;line-height:16px;font-weight:500;padding:10px 10px;border-bottom:1px solid var(--line)}
+td{font-size:14px;font-weight:400;padding:12px 10px;border-bottom:1px solid #f0f2f0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tbl-wrap{overflow-x:auto}
+.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;line-height:16px;font-weight:500}
+.icon-btn.danger{color:var(--red)}
+.switch{width:44px;height:25px;border-radius:99px;border:0;background:#d8ddd8;position:relative;vertical-align:middle}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)}.switch.on:after{left:22px}
+.dark-panel{background:#101613;color:#e8f2ea;border-radius:var(--radius);padding:22px}
+.dark-panel h3{margin:0 0 4px}.dark-panel .sub{color:#93a89a;font-size:12px;line-height:16px;margin:0 0 16px}
+.funnel-row{display:grid;grid-template-columns:130px 1fr 64px;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+.bar-track{background:#eef1ee;border-radius:99px;height:10px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:99px}
+.dark-panel .bar-track{background:#243129}
+.seg{display:flex;height:16px;border-radius:99px;overflow:hidden}.seg i{display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--muted);margin-top:10px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,20,16,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.modal{background:#fff;border-radius:24px;padding:26px;width:min(560px,100%);max-height:88dvh;overflow:auto}
+.modal h2{margin:0 0 6px;font-size:20px;font-weight:500;letter-spacing:-0.025em}.modal .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.55}
+.modal textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;line-height:16px;min-height:120px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);background:#14181a;color:#fff;border-radius:999px;padding:12px 22px;font-weight:500;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:90}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.topbar svg,.btn svg,.eye svg{width:18px;height:18px;flex:none}.banner-ph svg{width:46px;height:46px}.btn{white-space:nowrap}
+.bottom-nav{display:none}
+.drawer-btn{display:none}
+@media(max-width:1020px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){
+ #login{grid-template-columns:1fr;padding:14px}.orbit{display:none}.login-card{padding:28px 24px}
+ #app{grid-template-columns:1fr;padding:12px 12px 96px}
+ .sidebar{position:fixed;left:12px;top:12px;bottom:12px;width:248px;z-index:70;transform:translateX(-115%);transition:.28s;box-shadow:0 24px 60px rgba(0,0,0,.2);height:auto}
+ .sidebar.open{transform:none}
+ .drawer-btn{display:inline-flex}
+ .topbar{top:12px}.topbar .badge,.topbar .hide-m{display:none}
+ .g4,.g3,.g2{grid-template-columns:1fr}
+ .bottom-nav{display:flex;position:fixed;left:14px;right:14px;bottom:14px;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-radius:999px;padding:7px;box-shadow:0 16px 40px rgba(20,30,20,.16)}
+ .bottom-nav button{flex:1;border:0;background:none;border-radius:999px;padding:9px 2px;font-size:11px;font-weight:400;color:#556;display:flex;flex-direction:column;align-items:center;gap:3px}
+ .bottom-nav button svg{width:20px;height:20px}
+ .bottom-nav button.on{background:var(--green-bg);color:var(--accent-dark);font-weight:500}
+ .page-head h1{font-size:24px}
 }
 </style></head><body>
-
-<div id="login"><div class="box">
- <div class="lleft"><img class="logo" src="zumm-logo.svg" alt="zumm">
-  <div class="formwrap">
-   <div class="badge" id="badgeIc"></div>
-   <h1 style="text-align:center;margin-top:18px">Login to your account!</h1>
-   <p style="text-align:center;color:#888">Super Admin · enter your user ID and password</p>
-   <div class="frow"><label>User ID</label><input id="uid" placeholder="nishan" autocomplete="username"></div>
-   <div class="frow"><label>Password</label>
-    <div style="position:relative"><input id="pwd" type="password" placeholder="••••••••" autocomplete="current-password">
-    <button type="button" onclick="pwd.type=pwd.type==='password'?'text':'password'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#888;font-size:13px">Show</button></div></div>
-   <div style="display:flex;justify-content:space-between;align-items:center;font-size:14.5px">
-    <label><input type="checkbox" checked style="width:auto"> Remember me</label>
-    <a href="#" onclick="toast('Sample login — User ID nishan, password zumm@123');return false" style="color:#067a34">Forgot Password?</a></div>
-   <button class="btn green" style="width:100%;margin:20px 0 8px" onclick="doLogin()">Login</button>
-   <p id="err" style="color:#d33;text-align:center;min-height:20px"></p>
-   <p style="text-align:center;color:#aaa;font-size:13px">Sample / testing login</p>
-  </div></div>
- <div class="lright">
-  <h1>Charge Better <span class="accent">Everywhere</span></h1>
-  <div class="orbit" id="orbit"></div>
-  <p style="font-size:16.5px;line-height:1.6">Manage <b>stations, banners, revenue and users</b> for a smooth charging experience anywhere.</p>
-  <p class="dots">● ○ ○</p>
+<div id="login"></div>
+<div id="app">
+ <aside class="sidebar" id="sidebar"></aside>
+ <div class="maincol">
+  <div class="topbar" id="topbar"></div>
+  <main id="main"></main>
  </div>
-</div></div>
-
-<div class="shell">
- <aside><img class="logo" src="zumm-logo.svg" alt="zumm">
-  <p class="role">Super Admin · Nishan</p>
-  <nav id="nav"></nav>
-  <div class="sidefoot"><a onclick="go('settings')">Help &amp; Support</a><br><a onclick="go('settings')">Settings</a><br><a onclick="logout()">Logout</a></div>
- </aside>
- <main id="main"></main>
 </div>
-<div class="bottomnav" id="bottomnav"></div>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<nav class="bottom-nav" id="bottomnav"></nav>
+<div class="modal-bg" id="modalbg"><div class="modal" id="modal"></div></div>
 <div id="toast"></div>
-
 <script>
 "use strict";
-const P={
-home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
-bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#1DD562" stroke="#1DD562"/>',
-banner:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.4"/>',
-rupee:'<path d="M6 3h12M6 8h12M9.5 13c5.5 0 5.5-5 0-5H6m3.5 5L6 21l7-8"/>',
-users:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
-car:'<path d="M5 16l2-7h10l2 7M4 16h16v4h-2.5M4 20h2.5"/><circle cx="8" cy="18" r="1.7"/><circle cx="16" cy="18" r="1.7"/>',
-scooter:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h6l3-8h3M9 10h4"/>',
-plug:'<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>',
-map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
-card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
-battery:'<rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3M14 11v3"/>',
-coupon:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v2M13 11v2M13 16v2"/>',
-star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.3 1.1 6.1L12 17.2 6.4 20.1 7.5 14 3 9.7l6.2-.9z"/>',
-gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'};
-const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';
-badgeIc.innerHTML=ic('bolt');
-orbit.innerHTML='<div class="centre">'+ic('bolt')+'</div>'+
- [['car','left:50%;top:-33px;transform:translateX(-50%)'],['scooter','left:-33px;top:34%'],
-  ['plug','right:-33px;top:34%'],['map','left:9%;bottom:4%'],['card','right:9%;bottom:4%'],
-  ['battery','left:50%;bottom:-33px;transform:translateX(-50%)']]
- .map(x=>'<div class="oi" style="'+x[1]+'">'+ic(x[0])+'</div>').join('');
+const LOGO=`<svg width="2311" height="439" viewBox="0 0 2311 439" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.27734 55.6035L323.221 55.7825L322.904 103.312C321.1 97.6285 323.695 57.1665 317.164 58.0575C295.894 60.9575 277.625 59.4415 256.477 58.3585C241.639 57.5995 224.905 58.0695 209.977 58.0975L91.5583 58.2695C79.5303 58.3075 61.0493 60.5775 49.8243 59.2245C39.3743 57.9655 11.5833 62.0195 4.99135 58.1325C1.70935 59.3365 5.59235 61.8065 2.58635 66.4255L2.27734 55.6035Z" fill="#181818"/>
+<path d="M470.848 55.7285C470.797 57.6025 470.772 59.4766 470.773 61.3516L470.521 205.143C470.52 214.258 470.183 224.143 470.531 233.093C471.802 265.807 464.932 307.619 490.451 333.105C502.455 345.095 523.193 352.136 539.641 351.354C632.648 346.93 622.294 269.266 622.273 202.712L622.252 55.7734L720.284 55.7764C721.096 78.8974 720.482 102.778 720.424 126.002L720.692 206.97L720.501 352.306C720.499 372.238 721.826 407.014 720.147 425.665C687.109 425.861 654.071 425.841 621.033 425.601C621.25 400.46 621.297 375.317 621.173 350.175C595.542 408.244 547.35 440.909 481.573 431.89C454.907 428.234 431.858 419.079 412.285 399.626C394.882 382.059 382.658 360.036 376.956 335.975C369.569 305.541 371.947 251.762 371.946 218.699L371.978 55.8096L470.848 55.7285ZM1690.78 132.794C1710.92 49.271 1824.31 22.3609 1885.36 78.5908C1934.03 123.418 1926.85 204.26 1926.59 265.423L1926.43 425.834L1827.81 425.686C1828.14 374.011 1828.2 322.335 1828.01 270.659C1827.98 238.61 1830.51 201.686 1823.07 170.593C1810.97 120.004 1725.34 118.682 1708.1 164.161C1693.12 203.682 1700.97 256.293 1698.7 298.008C1698.76 339.353 1697.5 385.664 1699.19 425.796L1600.88 425.656L1601.17 272.424C1601.2 243.477 1602.69 213.202 1599.07 184.533C1594.75 150.238 1573.71 130.53 1538.67 130.833C1503.46 131.139 1481 152.889 1475.66 187.359C1471.17 216.385 1474.47 246.72 1473.4 276.032C1473.61 325.177 1472.88 374.81 1473.45 423.832L1473.48 425.744C1461.09 425.761 1378.81 427.505 1374.65 424.564L1374.33 423.303C1374.31 422.902 1374.29 422.496 1374.27 422.087C1374.22 420.858 1374.17 419.593 1374.13 418.299C1374 413.985 1373.96 409.347 1373.97 404.64C1373.99 397.108 1374.12 389.399 1374.16 382.559C1374.16 381.704 1374.16 380.862 1374.16 380.036L1374.25 300.896L1374.15 55.7061L1439.43 55.6641C1447.24 55.6571 1466.6 55.2339 1473.16 56.5479C1473.22 71.6388 1474.37 107.651 1471.2 120.267C1481.07 103.939 1489.06 90.9591 1503.22 77.9551C1539.9 44.2631 1600.13 40.7267 1642.44 65.6426C1669.17 81.3826 1681.23 104.701 1690.78 132.794ZM933.155 57.0146C997.595 34.7876 1059.03 60.1505 1083.75 124.062C1084.6 126.259 1085.43 128.463 1086.25 130.672C1106.12 76.7509 1155.14 44.2527 1212.68 49.8457C1223.89 50.9357 1234.47 52.3064 1245.11 56.2754C1273.63 67.0384 1296.69 88.7252 1309.18 116.536C1325.51 152.763 1324.48 191.268 1324.44 229.784L1324.41 290.737L1324.47 425.714L1225.24 425.722L1225.4 272.295C1225.36 243.099 1226.73 212.439 1222.76 183.738C1221 171.061 1215.12 156.013 1206.09 147.701C1170.83 115.236 1105.5 130.299 1098.41 181.752C1094.59 209.504 1095.59 231.615 1095.57 258.342L1095.6 369.096C1095.74 387.991 1095.77 406.885 1095.69 425.781C1085.06 425.799 1000.19 426.577 997.565 424.792C997.055 421.734 996.965 421.038 997.205 417.957C997.109 404.288 997.181 390.617 997.435 376.949L997.555 371.095L997.556 371.093C996.786 329.419 998.496 287.473 997.756 245.784C996.476 214.471 1002.85 171.221 978.766 147.063C956.246 124.462 911.565 125.707 889.825 148.902C872.32 167.58 869.535 194.816 869.595 219.281C869.765 288.069 868.737 357.013 869.427 425.783C836.878 425.773 804.018 425.974 771.502 425.572L771.398 55.708L869.056 55.8057C869.058 78.2744 868.851 100.742 868.437 123.207C880.685 95.0332 903.796 67.1437 933.155 57.0146ZM323.222 55.7822L322.905 103.312L323.102 135.737C314.332 145.913 304.673 155.553 295.48 165.362C239.181 225.442 180.559 283.719 125.109 344.557C191.554 344.431 263.152 345.867 329.063 344.371C328.996 354.973 329.447 377.098 328.435 386.731C328.435 386.733 328.435 386.735 328.436 386.736C328.94 399.667 328.582 412.458 328.95 425.315H328.948L328.949 425.317C305.755 425.534 278.883 426.263 255.985 425.432C216.739 426.067 176.159 425.498 136.806 425.521C91.2038 425.745 45.6009 425.69 0 425.358L0.222656 345.648C5.10966 340.066 14.3303 332.003 19.8643 326.285C31.0982 314.676 42.3474 303.059 53.5703 291.438L132.459 208.73C155.793 184.348 179.39 160.345 201.954 135.253C178.96 136.362 151.487 135.796 128.18 135.842L2.25684 135.871L2.58691 66.4258L2.27832 55.6035L323.222 55.7822Z" fill="#0F0F0F"/>
+<path d="M2136.52 1.69629C2149.86 0.623289 2235.16 -1.82309 2242.96 2.33691C2244.29 3.04701 2245.9 4.62802 2246.34 6.08789C2247.33 9.3227 2246.65 12.2153 2245.49 15.2852C2237.89 35.2921 2226.37 54.8935 2216.88 74.1455C2201.59 105.158 2187 136.79 2171.05 167.422C2208.9 166.976 2247.05 167.049 2284.67 166.925C2320.72 166.806 2313.45 189.603 2295.44 208.313C2287.56 216.492 2280.4 227.623 2271.94 235.796C2265.28 244.672 2237.99 279.066 2230.42 286.438C2227.58 290.584 2209.42 313.26 2205.98 315.855L2205.99 315.856C2198.85 325.318 2190.4 335.215 2182.54 344.152C2158.18 371.86 2135.96 402.535 2111.61 430.08L2111.6 430.078V430.079C2099.6 445.581 2083.89 437.426 2077.84 421.122C2082.1 403.303 2098.2 364.712 2105.34 346.205C2116.35 317.704 2128.18 282.376 2140.57 255.196C2119.85 255.575 2034.22 258.491 2020.74 252.887C2017.51 251.543 2015.8 249.152 2014.6 245.918C2013.18 242.063 2013.76 237.779 2014.96 233.947C2020.88 215.097 2035.8 186 2044.34 166.785C2064.9 120.51 2085.19 73.8764 2106.82 28.1016C2109.76 21.8756 2116.72 6.39727 2123.22 4.19727C2127.52 2.73831 2131.99 2.06029 2136.52 1.69629Z" fill="#1DD562"/>
+</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const ICONS={
+ home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
+ bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
+ plug:'<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v4"/>',
+ image:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3.5 3.5L17 13l3 3.5"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/>',
+ users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 20c.8-3.2 2.8-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 15.2c2 .3 3.4 1.9 4 4.3"/>',
+ car:'<path d="M4.5 16.5 6 9.8A2 2 0 0 1 8 8.3h8a2 2 0 0 1 2 1.5l1.5 6.7"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="20" r="0"/><path d="M7 20v1.5M17 20v1.5"/>',
+ ticket:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/>',
+ star:'<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.6l5.9-.8z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5v1.2M12 17h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+ pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+ shield:'<path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/>',
+ leaf:'<path d="M5 19C5 11 11 5 20 4c-.5 9-5.5 15-13 15"/><path d="M5 19c2-5 6-9 10-11"/>',
+};
+const icon=(n,cls="")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
 
-const SEED={
- stations:[
-  {id:'demo-ola',name:'Ola Hypercharger',city:'Thrissur',address:'SH69, Chembukkavu, Thrissur 680022',lat:10.53,lng:76.21,connectors:2,available:2,maxKw:60,types:'Type 2',price:18,operator:'OLA Electric',active:true,demo:true},
-  {id:'demo-zeon',name:'Zeon Charging Station',city:'Thrissur',address:'Thrissur, Kerala',lat:10.55,lng:76.23,connectors:4,available:3,maxKw:120,types:'CCS2, Type 2',price:18,operator:'Zeon',active:true,demo:true},
-  {id:'demo-kseb',name:'KSEB Charging Station',city:'Thrissur',address:'Thrissur, Kerala',lat:10.50,lng:76.20,connectors:2,available:1,maxKw:50,types:'CCS2',price:18,operator:'KSEB',active:true,demo:true}],
- banners:[{id:'demo-xmas',title:'Merry Christmas',subtitle:'Charge. Zumm. Go.',image:'',active:true,demo:true}],
- users:[{id:'u-nishan',name:'Nishan KV',city:'Thrissur',vehicle:'River Indie',wallet:250,spent:222,sessions:2,active:true,demo:true}],
- vehicles:[
-  {id:'v-river',owner:'Nishan KV',name:'River Indie',type:'Scooter',reg:'',connector:'Type 2',primary:true,demo:true},
-  {id:'v-ola',owner:'Nishan KV',name:'Ola S1 Pro',type:'Scooter',reg:'KL71F1164',connector:'Type 2',primary:false,demo:true}],
- coupons:[{id:'c-zumm50',code:'ZUMM50',bonus:50,redeemed:0,active:true,demo:true}],
- reviews:[{id:'r-1',station:'Ola Hypercharger',user:'Nishan KV',stars:5,text:'Fast and easy to use.',demo:true}],
- transactions:[
-  {id:'t-1',user:'Nishan KV',type:'Charging',station:'Ola Hypercharger',kwh:6.9,amount:-124,date:'2026-12-24'},
-  {id:'t-2',user:'Nishan KV',type:'Top-up',station:'',kwh:0,amount:500,date:'2026-12-24'},
-  {id:'t-3',user:'Nishan KV',type:'Charging',station:'Zeon Charging Station',kwh:5.4,amount:-98,date:'2026-12-25'}]};
+// ---------- seed data (mirrors Space console getConsole) ----------
+function seed(){
+ const st=(id,name,op,addr,lat,lng,kw,conn,avail)=>({id,name,operator:op,address:addr,lat,lng,kw,connectors:conn,available:avail,active:true,chargePointId:"ZUMM-"+id.toUpperCase()});
+ const users=[["Nishan","Thrissur","River Indie",250,"active"],["Anjali Menon","Kochi","Ather 450X",480,"active"],["Arun Kumar","Thrissur","Tata Nexon EV",1250,"active"],["Rahul Nair","Kozhikode","MG ZS EV",760,"active"],["Sneha Pillai","Kochi","Ola S1 Pro",320,"active"],["Divya Raj","Palakkad","Tata Punch EV",540,"active"],["Kiran Jose","Thrissur","Hyundai Creta Electric",980,"active"],["Meera Das","Kottayam","TVS iQube",210,"active"],["Vishnu Prasad","Kozhikode","Mahindra BE 6",1500,"active"],["Fathima Shirin","Malappuram","Bajaj Chetak",175,"active"],["Demo Blocked User","Thrissur","Ola S1 Air",0,"blocked"]]
+  .map((u,i)=>({id:"u"+(i+1),name:u[0],city:u[1],vehicle:u[2],wallet:u[3],status:u[4],joined:"2026-12-"+String(10+i).padStart(2,"0")}));
+ const txNames=["Anjali Menon","Arun Kumar","Rahul Nair","Sneha Pillai","Divya Raj","Kiran Jose","Meera Das","Vishnu Prasad"];
+ const txStations=["Zeon Charging Station","Ola Hypercharger","KSEB Charging Station","EVOK","EV Point"];
+ const transactions=Array.from({length:24},(_,i)=>({id:"TXN"+(2400-i),user:txNames[i%8],station:txStations[i%5],type:i%3===2?"Top-up":"Charging",kwh:i%3===2?0:+(8+(i*1.7)%26).toFixed(1),amount:i%3===2?[250,500,1000][i%3]:Math.round(160+(i*37)%480),status:i%11===10?"Failed":"Success",date:"2026-12-"+String(28-(i%18)).padStart(2,"0")}));
+ return {
+  stations:[st("ola","Ola Hypercharger","Ola Electric","MG Road, Thrissur",10.5276,76.2144,120,3,2),
+   st("unnamed1","Unnamed Station","OpenStreetMap","Round South, Thrissur",10.524,76.215,60,2,1),
+   st("zeon","Zeon Charging Station","Zeon Charging","NH 544, Thrissur",10.54,76.23,120,3,1),
+   st("kseb1","KSEB Charging Station","KSEB","Punkunnam, Thrissur",10.53,76.2,50,2,2),
+   st("evok","EVOK","EVOK","Ayyanthole, Thrissur",10.515,76.19,60,2,0),
+   st("evpoint","EV Point","EV Point","East Fort, Thrissur",10.522,76.225,30,2,1),
+   st("unnamed2","Unnamed Station","OpenStreetMap","Ollur, Thrissur",10.49,76.24,60,2,2),
+   st("kseb2","KSEB Charging Station","KSEB","Mannuthy, Thrissur",10.55,76.26,50,2,1)],
+  banners:[{id:"banner-1",title:"Merry Christmas",subtitle:"Snow banner · ambient snow sound on Home",image:"",active:true,order:0}],
+  coupons:[{id:"c1",code:"ZUMM50",title:"₹50 off top-up",amount:50,redeemed:14,active:true},{id:"c2",code:"WELCOME100",title:"₹100 off first charge",amount:100,redeemed:6,active:true}],
+  users,
+  vehicles:users.slice(0,8).map((u,i)=>({id:"v"+(i+1),owner:u.name,model:u.vehicle,plate:"KL-08-"+(1000+i*137),type:i<3?"2 Wheeler":"4 Wheeler",primary:i===0})),
+  reviews:[{id:"r1",user:"Anjali Menon",station:"Zeon Charging Station",rating:5,text:"Fast charging, clean station. App worked smoothly.",status:"pending"},
+   {id:"r2",user:"Rahul Nair",station:"Ola Hypercharger",rating:4,text:"Good speed. One connector was busy when I reached.",status:"pending"},
+   {id:"r3",user:"Sneha Pillai",station:"KSEB Charging Station",rating:5,text:"Open 24/7, very helpful at night.",status:"approved"},
+   {id:"r4",user:"Kiran Jose",station:"EV Point",rating:3,text:"Slow at peak time, otherwise fine.",status:"approved"}],
+  transactions,
+  features:["Trip Planner","Community","Buy","Home Charger","Wallet History","User Insights","Saved Stations","Notifications","SOS","Invoice Download","Dark Mode (disabled)"].map((n,i)=>({id:"f"+(i+1),name:n,active:n!=="Dark Mode (disabled)"})),
+  wallet:{balance:5000},
+  settings:{appName:"Zumm – EV Charging",tagline:"Charge. Zumm. Go.",pricePerKwh:18,gstIncluded:true,supportEmail:"",maintenance:false},
+  feedVersion:"—"
+ };
+}
 let DB;
-try{DB=JSON.parse(localStorage.getItem('zummConsoleDB'))||null}catch(e){DB=null}
-if(!DB||!DB.stations){DB=JSON.parse(JSON.stringify(SEED));save()}
-function save(){try{localStorage.setItem('zummConsoleDB',JSON.stringify(DB))}catch(e){}}
-let feedVersion='—',feedStations=[],feedBanners=[];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-
+try{DB=JSON.parse(localStorage.getItem("zummConsoleV2"))||seed()}catch(e){DB=seed()}
+function save(){try{localStorage.setItem("zummConsoleV2",JSON.stringify(DB))}catch(e){}}
+let page="home",range=14,query="";
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+// ---------- login ----------
+function renderLogin(){
+ const orbs=[["bolt",128,8],["pin",232,62],["car",248,168],["wallet",196,248],["leaf",84,256],["bell",16,196],["shield",8,84]];
+ $("#login").innerHTML=`
+ <section class="login-card">
+  <div class="logo">${LOGO}</div>
+  <div class="login-mid">
+   <h1>Login to your account!</h1>
+   <p>Super Admin console for the Zumm EV charging app.</p>
+   <div class="field"><label>User ID</label><div class="wrap"><input id="li-user" autocomplete="username" placeholder="Enter user ID"></div></div>
+   <div class="field"><label>Password</label><div class="wrap"><input id="li-pass" type="password" autocomplete="current-password" placeholder="Enter password">
+    <button class="eye" aria-label="Show password" onclick="const i=document.getElementById('li-pass');i.type=i.type==='password'?'text':'password'">${icon("eye")}</button></div></div>
+   <div class="login-err" id="li-err"></div>
+   <div class="row-between"><label class="check"><input type="checkbox" id="li-remember"> Remember me</label>
+    <a href="#" onclick="toast('Sample login — password reset is not available');return false">Forgot Password ?</a></div>
+   <button class="btn green block" onclick="doLogin()">Login</button>
+   <div class="sample-note"><b>Sample login</b> — User ID <b class="mono">nishan</b> · Password <b class="mono">zumm@123</b><br>This GitHub page login is a sample check only, not real security. Production tokens stay on the server.</div>
+  </div>
+ </section>
+ <section class="orbit" aria-hidden="true">
+  <div class="orbit-stage"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+   <div class="orbit-center">${icon("bolt")}</div>
+   ${orbs.map((o,i)=>`<div class="orb" style="left:${o[1]}px;top:${o[2]}px;animation-delay:${i*0.55}s">${icon(o[0])}</div>`).join("")}
+  </div>
+  <h2>Charge Better Everywhere</h2>
+  <p>Stations, banners, users and revenue for Zumm — one console.</p>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+ </section>`;
+ $("#li-pass").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+}
 function doLogin(){
- if(uid.value.trim()==='nishan'&&pwd.value==='zumm@123'){sessionStorage.zummAdmin='1';login.style.display='none';toast('Welcome back, Nishan')}
- else err.textContent='Wrong User ID or password';}
-pwd.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-function logout(){sessionStorage.removeItem('zummAdmin');location.reload()}
-if(sessionStorage.zummAdmin)login.style.display='none';
-
-const PAGES=[['home','Home','home'],['stations','Stations','bolt'],['ocpp','OCPI / OCPP','plug'],['banners','Banners','banner'],
- ['revenue','Revenue','rupee'],['users','Users','users'],['vehicles','Vehicles','car'],
- ['coupons','Coupons','coupon'],['reviews','Reviews','star'],['settings','Settings','gear']];
-nav.innerHTML=PAGES.map(p=>'<a data-p="'+p[0]+'" onclick="go(\''+p[0]+'\')">'+ic(p[2])+p[1]+'</a>').join('');
-bottomnav.innerHTML=PAGES.filter(p=>['home','stations','revenue','users','settings'].includes(p[0]))
- .map(p=>'<a data-p="'+p[0]+'" onclick="go(\''+p[0]+'\')">'+ic(p[2])+p[1]+'</a>').join('');
-let cur='home',query='';
-function go(p){cur=p;query='';
- document.querySelectorAll('[data-p]').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
- render();window.scrollTo(0,0)}
-function head(t,s,extra){return '<div class="topbar"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div><div>'+(extra||'')+'</div></div>'}
-function searchBar(ph,addLabel,addFn){
- return '<div class="toolbar"><input type="search" placeholder="'+ph+'" value="'+esc(query)+'" oninput="query=this.value;render(true)">'+
- (addLabel?'<button class="btn green" onclick="'+addFn+'">+ '+addLabel+'</button>':'')+'</div>'}
-const match=o=>!query||JSON.stringify(o).toLowerCase().includes(query.toLowerCase());
-const demoTag=o=>o&&o.demo?' <span class="tag">DEMO</span>':'';
-
-const SCHEMAS={
- stations:{title:'Station',fields:[['name','Name','text'],['city','City','text'],['address','Address','text'],['lat','Latitude','number'],['lng','Longitude','number'],['connectors','Connectors','number'],['available','Available','number'],['maxKw','Max kW','number'],['types','Connector types','text'],['price','Price ₹/kWh','number'],['operator','Operator','text'],['active','Active','checkbox']]},
- banners:{title:'Banner',fields:[['title','Title','text'],['subtitle','Subtitle','text'],['image','Image URL','text'],['active','Active','checkbox']]},
- users:{title:'User',fields:[['name','Name','text'],['city','City','text'],['vehicle','Vehicle','text'],['wallet','Wallet ₹','number'],['spent','Spent ₹','number'],['sessions','Sessions','number'],['active','Active','checkbox']]},
- vehicles:{title:'Vehicle',fields:[['owner','Owner','text'],['name','Vehicle name','text'],['type','Type','text'],['reg','Registration','text'],['connector','Connector','text'],['primary','Primary','checkbox']]},
- coupons:{title:'Coupon',fields:[['code','Code','text'],['bonus','Bonus ₹','number'],['redeemed','Redeemed','number'],['active','Active','checkbox']]},
- reviews:{title:'Review',fields:[['station','Station','text'],['user','User','text'],['stars','Stars (1-5)','number'],['text','Review','text']]},
- transactions:{title:'Transaction',fields:[['user','User','text'],['type','Type (Charging/Top-up/Refund)','text'],['station','Station','text'],['kwh','kWh','number'],['amount','Amount ₹ (+/-)','number'],['date','Date','date']]}};
-function openForm(coll,id){
- const sch=SCHEMAS[coll],item=id?DB[coll].find(x=>x.id===id):{};
- sheet.innerHTML='<h2>'+(id?'Edit ':'Add ')+sch.title+'</h2>'+sch.fields.map(f=>{
-  const v=item[f[0]]==null?'':item[f[0]];
-  if(f[2]==='checkbox')return '<div class="frow"><label><input type="checkbox" id="f_'+f[0]+'" style="width:auto" '+(id?(v?'checked':''):'checked')+'> '+f[1]+'</label></div>';
-  return '<div class="frow"><label>'+f[1]+'</label><input id="f_'+f[0]+'" type="'+f[2]+'" value="'+esc(v)+'"></div>'}).join('')+
- '<div style="display:flex;gap:10px;margin-top:18px"><button class="btn green" style="flex:1" onclick="saveForm(\''+coll+'\',\''+(id||'')+'\')">Save</button>'+
- '<button class="btn ghost" onclick="closeModal()">Cancel</button></div>';
- modal.classList.add('open')}
-function saveForm(coll,id){
- const sch=SCHEMAS[coll];let item=id?DB[coll].find(x=>x.id===id):{id:coll.slice(0,2)+'-'+Date.now()};
- sch.fields.forEach(f=>{const el=document.getElementById('f_'+f[0]);
-  item[f[0]]=f[2]==='checkbox'?el.checked:f[2]==='number'?(parseFloat(el.value)||0):el.value.trim()});
- if(!id)DB[coll].unshift(item);delete item.demo;save();closeModal();render(true);
- toast(sch.title+(id?' updated':' added'))}
-function delItem(coll,id){
- const item=DB[coll].find(x=>x.id===id);
- if(!confirm('Delete '+((item&&(item.name||item.title||item.code||item.user))||'this item')+'?'))return;
- DB[coll]=DB[coll].filter(x=>x.id!==id);save();render(true);toast('Deleted')}
-function closeModal(){modal.classList.remove('open')}
-modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
-function table(coll,cols,rows){
- if(!rows.length)return '<div class="empty">Nothing here yet.<br><br><button class="btn green" onclick="openForm(\''+coll+'\')">+ Add '+SCHEMAS[coll].title+'</button></div>';
- return '<div style="overflow:auto"><table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'<th></th></tr>'+
- rows.map(r=>'<tr>'+r.cells.map(c=>'<td>'+c+'</td>').join('')+
- '<td class="rowbtns"><button class="btn ghost small" onclick="openForm(\''+coll+'\',\''+r.id+'\')">Edit</button>'+
- '<button class="btn danger small" onclick="delItem(\''+coll+'\',\''+r.id+'\')">Delete</button></td></tr>').join('')+'</table></div>'}
-
-function download(name,text,type){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function exportJSON(){download('zumm-console-export.json',JSON.stringify(DB,null,2));toast('JSON exported')}
-function exportCSV(coll){
- const rows=DB[coll];if(!rows.length)return toast('Nothing to export');
- const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
- const csv=[keys.join(',')].concat(rows.map(r=>keys.map(k=>'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"').join(','))).join('\n');
- download('zumm-'+coll+'.csv',csv,'text/csv');toast('CSV exported')}
-function publishJSON(kind){
- const data=kind==='stations'
-  ?DB.stations.filter(s=>s.active!==false).map(s=>({id:s.id,name:s.name,city:s.city,address:s.address,lat:+s.lat,lng:+s.lng,connectors:+s.connectors,available:+s.available,maxKw:+s.maxKw,types:String(s.types||'').split(',').map(x=>x.trim()).filter(Boolean),price:+s.price||18,operator:s.operator,active:true}))
-  :DB.banners.map(b=>({id:b.id,title:b.title,subtitle:b.subtitle,image:b.image,active:b.active!==false}));
- const text=JSON.stringify(data,null,2);
- sheet.innerHTML='<h2>Publish '+kind+'.json</h2><div class="note">Copy or download this exact file. Stations/banners added in the Muse Space console auto-sync to the app within ~5 minutes. From this GitHub page, commit the file to the <b>zumm-updates</b> repo to publish.</div><pre>'+esc(text)+'</pre>'+
- '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="copyText()">Copy JSON</button>'+
- '<button class="btn" onclick="download(\''+kind+'.json\',window._pub)">Download '+kind+'.json</button>'+
- '<button class="btn ghost" onclick="closeModal()">Close</button></div>';
- window._pub=text;modal.classList.add('open')}
-function copyText(){if(navigator.clipboard)navigator.clipboard.writeText(window._pub).then(()=>toast('Copied'));else toast('Copy not available — use Download')}
-
-function kpi(t,v,d){return '<div class="card"><small>'+t+'</small><span class="pill">'+d+'</span><div class="num">'+v+'</div><small>Up this week</small></div>'}
-function render(keepFocus){
- const main=document.getElementById('main');
- const charging=DB.transactions.filter(t=>t.type==='Charging');
- const revenue=Math.abs(charging.reduce((a,t)=>a+(+t.amount||0),0));
- const topups=DB.transactions.filter(t=>t.type==='Top-up').reduce((a,t)=>a+(+t.amount||0),0);
- const kwh=charging.reduce((a,t)=>a+(+t.kwh||0),0);
- const liability=DB.users.reduce((a,u)=>a+(+u.wallet||0),0);
- if(cur==='home'){
-  const cities={};DB.stations.forEach(s=>cities[s.city]=(cities[s.city]||0)+1);
-  const top=[...DB.stations].sort((a,b)=>(b.available||0)-(a.available||0)).slice(0,4);
-  main.innerHTML=head('General metrics','Super Admin overview · app v'+esc(feedVersion)+' <span class="tag live">LIVE FEED</span> · revenue/users <span class="tag">DEMO</span>',
-   '<button class="pillbtn" onclick="loadFeed(true)">Refresh live data</button>')+
-  '<div class="grid">'+kpi('Revenue',inr(revenue),'+38%')+kpi('Sessions',charging.length,'+11%')+
-   kpi('Users',DB.users.length,'+7%')+kpi('Stations',DB.stations.length,'LIVE')+'</div>'+
-  '<div class="card" style="margin-top:14px"><small>Charging &amp; Top-ups</small>'+
-   '<span style="float:right"><small>Total</small> <b style="font-size:27px">'+inr(revenue+topups)+'</b> <span class="pill">+7%</span></span>'+
-   '<p style="color:#888">Charging revenue up, refunds down.</p>'+
-   '<svg viewBox="0 0 600 180" style="width:100%">'+[30,75,120,165].map(y=>'<line x1="0" y1="'+y+'" x2="600" y2="'+y+'" stroke="#eee" stroke-dasharray="4 5"/>').join('')+
-   '<polyline fill="none" stroke="#c9c9c9" stroke-width="3" points="0,150 90,135 180,145 270,110 360,120 450,85 600,95"/>'+
-   '<polyline fill="none" stroke="#1DD562" stroke-width="4" stroke-linecap="round" points="0,130 90,105 180,118 270,75 360,88 450,45 600,28"/>'+
-   '<circle cx="594" cy="29" r="6" fill="#1DD562"/></svg>'+
-   '<div style="display:flex;justify-content:space-between;color:#aaa;font-size:12.5px"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>'+
-  '<div class="grid" style="margin-top:14px">'+
-   '<div class="card"><small>Sessions</small><svg viewBox="0 0 200 112" style="width:100%"><path d="M20 102 A82 82 0 0 1 180 102" fill="none" stroke="#eee" stroke-width="14" stroke-linecap="round"/><path d="M20 102 A82 82 0 0 1 152 40" fill="none" stroke="#1DD562" stroke-width="14" stroke-linecap="round"/></svg><div class="num" style="text-align:center;margin-top:-38px">'+charging.length+'</div><p style="text-align:center;color:#888;margin:0">Charging sessions · '+kwh.toFixed(1)+' kWh</p></div>'+
-   '<div class="card"><small>Revenue sources</small><div class="seg"><div style="background:#1DD562;width:'+(revenue+topups?Math.round(revenue/(revenue+topups)*100):50)+'%"></div><div style="background:#111;flex:1"></div></div>'+
-    '<div class="legend"><span>Charging</span><b>'+inr(revenue)+'</b></div><div class="legend"><span>Top-ups</span><b>'+inr(topups)+'</b></div>'+
-    '<div class="legend"><span>Wallet liability</span><b>'+inr(liability)+'</b></div></div>'+
-   '<div class="card dark"><small>Conversion</small><span class="pillbtn" style="float:right;background:#222;color:#fff;border-color:#333">Last 7 days</span><div class="num">4%</div><p style="color:#aaa;font-size:13.5px">Opens → Station view → Start → Paid</p>'+
-    '<div style="display:flex;gap:4px;align-items:flex-end;height:92px">'+[92,84,76,62,47,39,26,18,12].map((h,i)=>'<div style="flex:1;height:'+h+'px;background:'+(i%3?'#3a3a3a':'#1DD562')+';border-radius:6px"></div>').join('')+'</div></div>'+
-   '<div class="card"><small>Stations by city</small>'+Object.entries(cities).map(e=>'<div class="legend"><span>'+esc(e[0])+'</span><b>'+e[1]+'</b></div>').join('')+
-    '<small style="display:block;margin-top:14px">Revenue by city</small><div class="legend"><span>Thrissur</span><b>'+inr(revenue)+'</b></div></div>'+
-   '<div class="card"><small>Top stations</small>'+top.map(s=>'<p style="margin:12px 0 5px;font-size:14px">'+esc(s.name)+'</p><div class="barwrap"><div class="bar" style="width:'+Math.min(100,(s.available||0)*30+20)+'%"></div></div>').join('')+'</div>'+
-  '</div>';
- }
- if(cur==='stations'){
-  const rows=DB.stations.filter(match).map(s=>({id:s.id,cells:['<b>'+esc(s.name)+'</b>'+demoTag(s),esc(s.city),esc(s.address),(s.available||0)+'/'+(s.connectors||0)+' free',(s.maxKw||0)+' kW',inr(s.price||18)+'/kWh',s.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
-  main.innerHTML=head('Stations','Console stations publish to the app · live feed has '+feedStations.length+' station(s)',
-   '<button class="btn ghost" onclick="exportCSV(\'stations\')">Export CSV</button> <button class="btn" onclick="publishJSON(\'stations\')">Publish to App</button>')+
-   searchBar('Search stations, city, operator…','Add Station',"openForm('stations')")+
-   table('stations',['Name','City','Address','Connectors','Power','Price','Status'],rows)+
-   '<div class="note">Add a station here, then <b>Publish to App</b> to copy/download <b>stations.json</b>. Stations added in the Muse Space console auto-sync to the app within ~5 minutes.</div>';
- }
- if(cur==='banners'){
-  const rows=DB.banners.filter(match).map(b=>({id:b.id,cells:['<b>'+esc(b.title)+'</b>'+demoTag(b),esc(b.subtitle),b.image?'<a href="'+esc(b.image)+'" target="_blank">Image</a>':'—',b.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
-  main.innerHTML=head('Banners','Home banner shown in the app · live feed has '+feedBanners.length+' banner(s)',
-   '<button class="btn" onclick="publishJSON(\'banners\')">Publish to App</button>')+
-   searchBar('Search banners…','Add Banner',"openForm('banners')")+
-   table('banners',['Title','Subtitle','Image','Status'],rows);
- }
- if(cur==='revenue'){
-  const rows=DB.transactions.filter(match).map(t=>({id:t.id,cells:[esc(t.date),esc(t.user),esc(t.type),esc(t.station||'—'),(t.kwh||0)+' kWh','<b style="color:'+(t.amount<0?'#111':'#067a34')+'">'+(t.amount>0?'+':'')+inr(t.amount)+'</b>']}));
-  main.innerHTML=head('Revenue','All money movement <span class="tag">DEMO</span> until payments backend is connected',
-   '<button class="btn ghost" onclick="exportCSV(\'transactions\')">Export CSV</button>')+
-   '<div class="grid" style="margin-bottom:14px">'+kpi('Charging revenue',inr(revenue),'+38%')+kpi('Top-ups',inr(topups),'+11%')+
-   kpi('Wallet liability',inr(liability),'')+kpi('Energy sold',kwh.toFixed(1)+' kWh','+7%')+'</div>'+
-   searchBar('Search transactions…','Add Transaction',"openForm('transactions')")+
-   table('transactions',['Date','User','Type','Station','Energy','Amount'],rows);
- }
- if(cur==='users'){
-  const rows=DB.users.filter(match).map(u=>({id:u.id,cells:['<b>'+esc(u.name)+'</b>'+demoTag(u),esc(u.city),esc(u.vehicle),inr(u.wallet),u.sessions||0,inr(u.spent),u.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
-  main.innerHTML=head('Users','Everyone on Zumm <span class="tag">DEMO</span>','<button class="btn ghost" onclick="exportCSV(\'users\')">Export CSV</button>')+
-   searchBar('Search users…','Add User',"openForm('users')")+
-   table('users',['User','City','Vehicle','Wallet','Sessions','Spent','Status'],rows);
- }
- if(cur==='vehicles'){
-  const rows=DB.vehicles.filter(match).map(v=>({id:v.id,cells:['<b>'+esc(v.name)+'</b>'+demoTag(v),esc(v.owner),esc(v.type),esc(v.reg||'—'),esc(v.connector),v.primary?'<span class="pill">Primary</span>':'']}));
-  main.innerHTML=head('Vehicles','Registered EVs','<button class="btn ghost" onclick="exportCSV(\'vehicles\')">Export CSV</button>')+
-   searchBar('Search vehicles…','Add Vehicle',"openForm('vehicles')")+
-   table('vehicles',['Vehicle','Owner','Type','Registration','Connector',''],rows);
- }
- if(cur==='coupons'){
-  const rows=DB.coupons.filter(match).map(c=>({id:c.id,cells:['<b>'+esc(c.code)+'</b>'+demoTag(c),inr(c.bonus)+' bonus',c.redeemed||0,c.active===false?'<span class="pill grey">Off</span>':'<span class="pill">Active</span>']}));
-  main.innerHTML=head('Coupons','Wallet bonus codes')+searchBar('Search coupons…','Add Coupon',"openForm('coupons')")+
-   table('coupons',['Code','Bonus','Redeemed','Status'],rows);
- }
- if(cur==='reviews'){
-  const rows=DB.reviews.filter(match).map(r=>({id:r.id,cells:[esc(r.station),esc(r.user),'★'.repeat(Math.max(1,Math.min(5,r.stars||5))),esc(r.text)+demoTag(r)]}));
-  main.innerHTML=head('Reviews','Station reviews — users can review after 2 charges at a station')+
-   searchBar('Search reviews…','Add Review',"openForm('reviews')")+
-   table('reviews',['Station','User','Stars','Review'],rows);
- }
-
- if(cur==='ocpp'){
-  const c=ocppCfg();
-  const rows=DB.stations.map(st=>{
-    const cpId=st.chargePointId||('ZUMM-'+String(st.id||st.name).toUpperCase().replace(/[^A-Z0-9]+/g,'-'));
-    const ep=ocppEndpoint(cpId);
-    return '<tr><td><b>'+esc(st.name)+'</b><br><small style="color:#888">'+esc(st.city||st.address||'')+'</small></td>'+
-    '<td><input id="cp-'+esc(st.id)+'" value="'+esc(cpId)+'" style="min-width:150px"></td>'+
-    '<td style="word-break:break-all;font-size:13px;color:#555">'+(ep?esc(ep):'<span style="color:#aaa">Enter server URL</span>')+'</td>'+
-    '<td>'+(st.connectors||2)+'</td>'+
-    '<td id="ocpp-status-'+esc(cpId)+'"><span class="pill grey">Not connected</span></td>'+
-    '<td style="white-space:nowrap"><button class="btn ghost small" onclick="copyText(ocppEndpoint(document.getElementById(\'cp-'+esc(st.id)+'\').value.trim()))">Copy endpoint</button> '+
-    '<button class="btn small" onclick="saveOcpp();testOcpp(document.getElementById(\'cp-'+esc(st.id)+'\').value.trim())">Test</button></td></tr>';
-  }).join('');
-  main.innerHTML=head('OCPI / OCPP Connection','Connect real charging stations to Zumm — OCPP for chargers, OCPI for roaming partners')+
-
-  '<h2 style="margin:6px 0 12px;font-size:20px">OCPI — Roaming partner API</h2>'+
-  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:22px">'+
-   '<div class="card"><small>Partner OCPI URL (versions endpoint base)</small>'+
-    '<input id="ocpi-url" placeholder="https://partner.example.com/ocpi" value="'+esc(ocpiCfg().url||'')+'" style="margin-top:10px">'+
-    '<small style="display:block;margin-top:8px;color:#888">Test calls GET {URL}/versions with your token.</small></div>'+
-   '<div class="card"><small>OCPI version</small>'+
-    '<select id="ocpi-version" style="margin-top:10px"><option '+(ocpiCfg().version!=='2.1.1'?'selected':'')+'>2.2.1</option><option '+(ocpiCfg().version==='2.1.1'?'selected':'')+'>2.1.1</option></select>'+
-    '<small style="display:block;margin-top:8px;color:#888">Modules: Locations, Sessions, CDRs, Tariffs, Tokens, Commands.</small></div>'+
-   '<div class="card"><small>Party ID / Country code</small>'+
-    '<div style="display:flex;gap:8px;margin-top:10px"><input id="ocpi-party" placeholder="ZUM" maxlength="3" value="'+esc(ocpiCfg().partyId||'ZUM')+'"><input id="ocpi-country" placeholder="IN" maxlength="2" value="'+esc(ocpiCfg().country||'IN')+'" style="max-width:80px"></div>'+
-    '<small style="display:block;margin-top:8px;color:#888">Your OCPI party identity, e.g. IN / ZUM.</small></div>'+
-   '<div class="card"><small>Credentials token</small>'+
-    '<input id="ocpi-token" type="password" placeholder="OCPI token" value="'+esc(ocpiCfg().token||'')+'" style="margin-top:10px">'+
-    '<small style="display:block;margin-top:8px;color:#888">Saved only in this browser, never published.</small></div>'+
-   '<div class="card"><small>Role</small>'+
-    '<select id="ocpi-role" style="margin-top:10px"><option '+(ocpiCfg().role!=='EMSP'?'selected':'')+'>CPO</option><option '+(ocpiCfg().role==='EMSP'?'selected':'')+'>EMSP</option></select>'+
-    '<small style="display:block;margin-top:8px;color:#888">CPO = your stations. EMSP = partner stations in Zumm app.</small></div>'+
-   '<div class="card"><small>Status</small><div id="ocpi-status" style="margin-top:12px"><style>#ocpi-status .pill{float:none}</style><span class="pill grey">Not connected</span></div>'+
-    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn green" onclick="saveOcpi()">Save OCPI setup</button><button class="btn" onclick="testOcpi()">Test connection</button></div></div>'+
-  '</div>'+
-  '<h2 style="margin:6px 0 12px;font-size:20px">OCPP — Charger connection</h2>'+
-  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">'+
-   '<div class="card"><small>Central system (server) URL</small>'+
-    '<input id="ocpp-url" placeholder="wss://ocpp.zumm.in/ocpp" value="'+esc(c.url||'')+'" style="margin-top:10px">'+
-    '<small style="display:block;margin-top:8px;color:#888">Your OCPP server address. Each charger connects to this URL + its Charge Point ID.</small></div>'+
-   '<div class="card"><small>OCPP version</small>'+
-    '<select id="ocpp-version" style="margin-top:10px"><option '+(c.version!=='2.0.1'?'selected':'')+'>1.6</option><option '+(c.version==='2.0.1'?'selected':'')+'>2.0.1</option></select>'+
-    '<small style="display:block;margin-top:8px;color:#888">Most chargers in India use OCPP 1.6J.</small></div>'+
-   '<div class="card"><small>Auth key (optional)</small>'+
-    '<input id="ocpp-auth" type="password" placeholder="Charger auth key" value="'+esc(c.authKey||'')+'" style="margin-top:10px">'+
-    '<small style="display:block;margin-top:8px;color:#888">Saved only in this browser. Set the same key in the charger.</small></div>'+
-   '<div class="card"><small>Heartbeat interval (seconds)</small>'+
-    '<input id="ocpp-heartbeat" type="number" value="'+esc(c.heartbeat||300)+'" style="margin-top:10px">'+
-    '<div style="margin-top:14px"><button class="btn green" onclick="saveOcpp()">Save OCPP setup</button></div></div>'+
-  '</div>'+
-  '<div class="card" style="margin-top:14px;padding:0;overflow:auto"><table><thead><tr><th>Station</th><th>Charge Point ID</th><th>Charger endpoint URL</th><th>Connectors</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="note" style="margin-top:14px"><b>How to connect a real charger:</b> 1) Enter your OCPP central system server URL above and Save. 2) Copy the station endpoint URL. 3) Paste it in the charger config (OCPP server / central system URL) with the same Charge Point ID. 4) Restart the charger — it sends BootNotification and appears online. <b>Note:</b> this console saves the setup and tests if the server is reachable. Live charger control (start/stop, status, meter values) needs the OCPP central system backend hosted on a server — GitHub Pages cannot receive charger connections.</div>';
- }
- if(cur==='settings'){
-  main.innerHTML=head('Settings','App, feed and console')+
-  '<div class="grid">'+
-   '<div class="card"><small>App version</small><div class="num">v'+esc(feedVersion)+'</div><span class="tag live">LIVE FEED</span></div>'+
-   '<div class="card"><small>Live feed stations</small><div class="num">'+feedStations.length+'</div><small>stations.json</small></div>'+
-   '<div class="card"><small>Live feed banners</small><div class="num">'+feedBanners.length+'</div><small>banners.json</small></div>'+
-   '<div class="card"><small>Login</small><div class="num" style="font-size:22px">nishan</div><small>Sample / testing password</small></div></div>'+
-  '<div class="card" style="margin-top:14px"><small>Links</small>'+
-   '<p><a href="pwa.html">Open Zumm PWA</a> · <a href="https://github.com/nishanpoppins/zumm-updates" target="_blank">GitHub repo</a></p>'+
-   '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'+
-   '<button class="btn ghost" onclick="loadFeed(true)">Refresh live data</button>'+
-   '<button class="btn ghost" onclick="exportJSON()">Export all JSON</button>'+
-   '<button class="btn danger" onclick="resetDemo()">Reset demo data</button>'+
-   '<button class="btn" onclick="logout()">Logout</button></div>'+
-   '<div class="note">Data edited here is saved in this browser (localStorage). Publish stations/banners to push them to the app feed. Real users, revenue and login security need the backend + payments + operator APIs.</div></div>';
- }
- if(keepFocus){const s=main.querySelector('input[type=search]');
-  if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}
+ const u=$("#li-user").value.trim(),p=$("#li-pass").value;
+ if(u==="nishan"&&p==="zumm@123"){
+   if($("#li-remember").checked)localStorage.zummAdminRemember="1";
+   sessionStorage.zummAdmin="1";enterApp();
+ }else $("#li-err").textContent="Wrong User ID or password.";
 }
-
-// ---- OCPP connection setup ----
-function ocppCfg(){try{return JSON.parse(localStorage.getItem('zummOcpp')||'{}')}catch(e){return{}}}
-function ocppEndpoint(cpId){const c=ocppCfg();const base=(c.url||'').trim().replace(/\/+$/,'');return base?base+'/'+encodeURIComponent(cpId):''}
-function saveOcpp(){
-  const cfg={url:document.getElementById('ocpp-url').value.trim(),version:document.getElementById('ocpp-version').value,
-    authKey:document.getElementById('ocpp-auth').value,heartbeat:document.getElementById('ocpp-heartbeat').value};
-  DB.stations.forEach(st=>{const el=document.getElementById('cp-'+st.id);if(el)st.chargePointId=el.value.trim()});
-  localStorage.setItem('zummOcpp',JSON.stringify(cfg));save();toast('OCPP setup saved');render(true);
+function logout(){sessionStorage.removeItem("zummAdmin");localStorage.removeItem("zummAdminRemember");location.reload()}
+function enterApp(){$("#login").style.display="none";$("#app").style.display="grid";renderShell();render();loadFeed()}
+async function loadFeed(){
+ try{const r=await fetch("https://nishanpoppins.github.io/zumm-updates/version.json?t="+Date.now(),{cache:"no-store"});
+  if(r.ok){const j=await r.json();DB.feedVersion=j.version||DB.feedVersion;save();renderShell();if(page==="home")render()}}catch(e){}
 }
-function copyText(t){if(!t){toast('Enter OCPP server URL first');return}navigator.clipboard&&navigator.clipboard.writeText(t);toast('Endpoint copied')}
-function testOcpp(cpId){
-  const url=ocppEndpoint(cpId);const st=document.getElementById('ocpp-status-'+cpId);
-  if(!url){toast('Enter OCPP server URL first');return}
-  if(st)st.innerHTML='<span class="pill grey">Testing…</span>';
-  const proto=ocppCfg().version==='2.0.1'?'ocpp2.0.1':'ocpp1.6';
-  let done=false;let ws;
-  try{ws=new WebSocket(url,proto)}catch(e){if(st)st.innerHTML='<span class="pill red">Invalid URL</span>';return}
-  const timer=setTimeout(()=>{if(done)return;done=true;try{ws.close()}catch(e){}if(st)st.innerHTML='<span class="pill red">No response</span>'},8000);
-  ws.onopen=()=>{if(done)return;done=true;clearTimeout(timer);if(st)st.innerHTML='<span class="pill">Reachable</span>';toast('OCPP server reachable');try{ws.close()}catch(e){}};
-  ws.onerror=()=>{if(done)return;done=true;clearTimeout(timer);if(st)st.innerHTML='<span class="pill red">Cannot connect</span>'};
+// ---------- shell ----------
+const NAV=[["home","Home","home"],["stations","Stations","bolt"],["ocpp","OCPI / OCPP","plug"],["banners","Banners","image"],["revenue","Revenue","wallet"],["users","Users","users"],["vehicles","Vehicles","car"],["coupons","Coupons","ticket"],["reviews","Reviews","star"]];
+function navCount(k){
+ if(k==="stations")return `<span class="count">${DB.stations.length}</span>`;
+ if(k==="banners")return `<span class="count">${DB.banners.filter(b=>b.active).length}</span>`;
+ if(k==="reviews"){const n=DB.reviews.filter(r=>r.status==="pending").length;return n?`<span class="count alert">${n}</span>`:""}
+ return "";
 }
-
-// ---- OCPI connection setup ----
-function ocpiCfg(){try{return JSON.parse(localStorage.getItem('zummOcpi')||'{}')}catch(e){return{}}}
-function saveOcpi(){
-  const cfg={url:document.getElementById('ocpi-url').value.trim(),version:document.getElementById('ocpi-version').value,
-    partyId:document.getElementById('ocpi-party').value.trim(),country:document.getElementById('ocpi-country').value.trim(),
-    token:document.getElementById('ocpi-token').value,role:document.getElementById('ocpi-role').value};
-  localStorage.setItem('zummOcpi',JSON.stringify(cfg));toast('OCPI setup saved');render(true);
+function renderShell(){
+ $("#sidebar").innerHTML=`
+  <div class="logo">${LOGO}</div><div class="tagline">Charge. Zumm. Go.</div>
+  <nav class="nav">${NAV.map(n=>`<button class="${page===n[0]?"on":""}" onclick="go('${n[0]}')">${icon(n[2])}${n[1]}${navCount(n[0])}</button>`).join("")}</nav>
+  <div class="nav nav-foot">
+   <button class="${page==="help"?"on":""}" onclick="go('help')">${icon("help")}Help &amp; Support</button>
+   <button class="${page==="settings"?"on":""}" onclick="go('settings')">${icon("gear")}Settings</button>
+  </div>
+  <div class="admin-card"><b>Super Admin</b><small>Nishan<br>App feed <span class="mono">${esc(DB.feedVersion)}</span> <span class="pill">LIVE</span></small></div>`;
+ $("#topbar").innerHTML=`
+  <button class="icon-btn drawer-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">${icon("menu")}</button>
+  <div class="search">${icon("search")}<input placeholder="Search stations, users…" value="${esc(query)}" oninput="query=this.value;render()"></div>
+  <button class="btn sm hide-m" onclick="loadFeed();toast('Live feed refreshed')">${icon("refresh")} Refresh live</button>
+  <span class="badge">Super Admin</span>
+  <button class="btn sm hide-m" onclick="logout()">Logout</button>
+  <button class="btn green sm" onclick="openPublish()">Publish to App</button>`;
+ $("#bottomnav").innerHTML=[["home","Home","home"],["stations","Stations","bolt"],["revenue","Revenue","wallet"]].map(n=>
+  `<button class="${page===n[0]?"on":""}" onclick="go('${n[0]}')">${icon(n[2])}${n[1]}</button>`).join("")+
+  `<button onclick="document.getElementById('sidebar').classList.toggle('open')">${icon("menu")}Menu</button>`;
 }
+function go(p){page=p;$("#sidebar").classList.remove("open");renderShell();render();window.scrollTo(0,0)}
+function head(title,sub,extra=""){return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div style="display:flex;gap:9px;flex-wrap:wrap">${extra}</div></div>`}
+function matches(o){return !query||JSON.stringify(o).toLowerCase().includes(query.toLowerCase())}
+// ---------- charts ----------
+function lineChart(series,w=640,h=190){
+ const max=Math.max(...series.flatMap(s=>s.data))*1.15,min=0;
+ const pts=d=>d.map((v,i)=>`${(i/(d.length-1))*w},${h-((v-min)/(max-min))*h}`).join(" ");
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+  ${[0,.25,.5,.75,1].map(f=>`<line x1="0" x2="${w}" y1="${h*f}" y2="${h*f}" stroke="#eef1ee"/>`).join("")}
+  ${series.map(s=>`<polyline points="${pts(s.data)}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+ </svg><div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`;
+}
+function barChart(data,color="#1dd562",h=150){
+ const max=Math.max(...data.map(d=>d[1]))||1;
+ return `<div style="display:flex;align-items:flex-end;gap:8px;height:${h}px;padding-top:8px">
+  ${data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end">
+   <div title="${esc(d[0])}: ${d[1]}" style="width:100%;max-width:44px;height:${Math.max(4,d[1]/max*(h-34))}px;background:${d[2]||color};border-radius:9px 9px 4px 4px"></div>
+   <small style="color:var(--muted);font-size:11px;text-align:center">${esc(d[0])}</small></div>`).join("")}</div>`;
+}
+function donut(parts,size=170){
+ const total=parts.reduce((a,p)=>a+p[1],0)||1;let acc=0;const r=64,c=2*Math.PI*r;
+ const segs=parts.map(p=>{const f=p[1]/total;const s=`<circle cx="85" cy="85" r="${r}" fill="none" stroke="${p[2]}" stroke-width="24" stroke-dasharray="${f*c} ${c}" stroke-dashoffset="${-acc*c}" transform="rotate(-90 85 85)"/>`;acc+=f;return s}).join("");
+ return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg width="${size}" height="${size}" viewBox="0 0 170 170">${segs}</svg>
+ <div class="legend" style="flex-direction:column;gap:8px;margin:0">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${esc(p[0])} · <b>${p[1]}</b></span>`).join("")}</div></div>`;
+}
+function gauge(pct,label){
+ const r=70,c=Math.PI*r;
+ return `<div style="text-align:center"><svg viewBox="0 0 180 105" style="width:210px;max-width:100%">
+  <path d="M20 95 A70 70 0 0 1 160 95" fill="none" stroke="#eef1ee" stroke-width="17" stroke-linecap="round"/>
+  <path d="M20 95 A70 70 0 0 1 160 95" fill="none" stroke="#1dd562" stroke-width="17" stroke-linecap="round" stroke-dasharray="${pct/100*c} ${c}"/>
+  <text x="90" y="82" text-anchor="middle" font-size="28" font-weight="500" letter-spacing="-0.7">${pct}%</text></svg>
+  <div style="color:var(--muted);font-size:12px;line-height:16px">${label}</div></div>`;
+}
+function download(name,text,type="text/plain"){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportCSV(name,rows){
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ download(name,csv,"text/csv");toast(name+" downloaded");
+}
+// ---------- home ----------
+function kpi(label,val,delta,down=false,badge=""){
+ return `<div class="card kpi"><small>${label}${badge}</small><div class="val">${val}</div><span class="delta ${down?"down":""}">${delta}</span> <small style="color:var(--muted)">vs previous ${range} days</small></div>`;
+}
+function renderHome(){
+ const days=range, sess=Array.from({length:days},(_,i)=>Math.round(38+22*Math.sin(i/2.4)+i*1.6));
+ const tops=sess.map((v,i)=>Math.round(v*.62+((i*7)%9)));
+ const totalSess=sess.reduce((a,b)=>a+b,0), revenue=totalSess*286;
+ const cities=[["Thrissur",46],["Kochi",27],["Kozhikode",15],["Palakkad",12]];
+ const top=[...DB.stations].map((s,i)=>({...s,sessions:148-i*13,rev:(148-i*13)*286})).sort((a,b)=>b.sessions-a.sessions).slice(0,5);
+ $("#main").innerHTML=head("General metrics","Stations and app feed are live. Users and revenue are demo data until the backend is connected.",
+  `<button class="btn sm" onclick="exportCSV('zumm-users.csv',[['Name','City','Vehicle','Wallet','Status'],...DB.users.map(u=>[u.name,u.city,u.vehicle,u.wallet,u.status])])">Export users CSV</button>
+   <button class="btn sm" onclick="exportCSV('zumm-transactions.csv',[['ID','User','Station','Type','kWh','Amount','Status','Date'],...DB.transactions.map(t=>[t.id,t.user,t.station,t.type,t.kwh,t.amount,t.status,t.date])])">Export transactions CSV</button>
+   <div class="tabs">${[7,14,30].map(d=>`<button class="${range===d?"on":""}" onclick="range=${d};render()">${d} days</button>`).join("")}</div>`)
+ +`<div class="grid g4">
+   ${kpi("Charging sessions",totalSess.toLocaleString("en-IN"),"▲ 12.4%",false,'<span class="pill demo">DEMO</span>')}
+   ${kpi("Revenue",inr(revenue),"▲ 9.1%",false,'<span class="pill demo">DEMO</span>')}
+   ${kpi("Stations live",DB.stations.filter(s=>s.active).length,"▲ 2 new",false,'<span class="pill">LIVE</span>')}
+   ${kpi("App feed version",esc(DB.feedVersion),"published",false,'<span class="pill">LIVE</span>')}
+  </div>
+  <div class="grid g4" style="margin-top:16px">
+   ${[["Energy delivered",(totalSess*17.4/1000).toFixed(1)+" MWh"],["Active users","1,284"],["New users","96"],["Wallet top-ups",inr(Math.round(revenue*.58))],
+      ["Avg session","38 min"],["Avg kWh / session","17.4"],["Connector uptime","96.2%"],["Repeat users","61%"]]
+     .map(x=>`<div class="card kpi"><small>${x[0]}<span class="pill demo">DEMO</span></small><div class="val" style="font-size:18px">${x[1]}</div></div>`).join("")}
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h3>Charging &amp; Top-ups</h3><p class="sub">Daily sessions vs wallet top-ups · last ${days} days <span class="pill demo">DEMO</span></p>
+    ${lineChart([{name:"Charging sessions",color:"#0c8a3e",data:sess},{name:"Top-ups",color:"#9fd8ae",data:tops}])}</div>
+   <div class="card"><h3>Sessions target</h3><p class="sub">Progress to ${days}-day goal <span class="pill demo">DEMO</span></p>${gauge(72,totalSess.toLocaleString("en-IN")+" sessions")}</div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Revenue sources</h3><p class="sub">Where demo revenue comes from <span class="pill demo">DEMO</span></p>
+   <div class="seg"><i style="width:58%;background:#0c8a3e"></i><i style="width:27%;background:#1dd562"></i><i style="width:15%;background:#b9efcb"></i></div>
+   <div class="legend"><span><i style="background:#0c8a3e"></i>Charging 58%</span><span><i style="background:#1dd562"></i>Top-ups 27%</span><span><i style="background:#b9efcb"></i>Coupons / other 15%</span></div></div>
+  <div class="dark-panel" style="margin-top:16px"><h3>Conversion insights</h3><p class="sub">App open → first charge funnel, and revenue by city <span class="pill demo">DEMO</span></p>
+   <div class="grid g2">
+    <div>${[["App opens",100],["Station viewed",68],["Connector selected",44],["Charge started",31],["Charge completed",27]].map(f=>
+      `<div class="funnel-row"><span>${f[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${f[1]}%"></div></div><b>${f[1]}%</b></div>`).join("")}</div>
+    <div>${cities.map(c=>`<div class="funnel-row"><span>${c[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${c[1]*2}%"></div></div><b>${c[1]}%</b></div>`).join("")}</div>
+   </div></div>
+  <div class="grid g3" style="margin-top:16px">
+   <div class="card"><h3>Sessions by day</h3><p class="sub">Last 7 days <span class="pill demo">DEMO</span></p>${barChart([["Mon",42],["Tue",55],["Wed",49],["Thu",63],["Fri",71],["Sat",88],["Sun",79]])}</div>
+   <div class="card"><h3>Energy delivered</h3><p class="sub">kWh per day <span class="pill demo">DEMO</span></p>${barChart([["Mon",720],["Tue",940],["Wed",860],["Thu",1080],["Fri",1240],["Sat",1510],["Sun",1360]],"#0c8a3e")}</div>
+   <div class="card"><h3>User growth</h3><p class="sub">New users per week <span class="pill demo">DEMO</span></p>${lineChart([{name:"New users",color:"#0c8a3e",data:[22,31,28,40,47,55,63,72]}],420,150)}</div>
+   <div class="card"><h3>Revenue split</h3><p class="sub">By payment type <span class="pill demo">DEMO</span></p>${donut([["Wallet",58,"#0c8a3e"],["UPI",27,"#1dd562"],["Card",15,"#b9efcb"]])}</div>
+   <div class="card"><h3>Connector status</h3><p class="sub">Across live stations <span class="pill">LIVE</span></p>${donut([["Available",DB.stations.reduce((a,s)=>a+s.available,0),"#1dd562"],["Busy / faulted",DB.stations.reduce((a,s)=>a+(s.connectors-s.available),0),"#d8ddd8"]])}</div>
+   <div class="card"><h3>Sessions by city</h3><p class="sub">Share of sessions <span class="pill demo">DEMO</span></p>${barChart(cities.map(c=>[c[0],c[1]]))}</div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h3>Station leaderboard</h3><p class="sub">Top stations by sessions <span class="pill demo">DEMO</span></p>
+    <div class="tbl-wrap"><table><tr><th>#</th><th>Station</th><th>Sessions</th><th>Revenue</th></tr>
+    ${top.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td>${s.sessions}</td><td>${inr(s.rev)}</td></tr>`).join("")}</table></div></div>
+   <div class="card"><h3>Version adoption</h3><p class="sub">Users by app version <span class="pill demo">DEMO</span></p>
+    ${[["v"+esc(DB.feedVersion),64],["v2.6.2",21],["v2.6.1",9],["Older",6]].map(v=>`<div class="funnel-row" style="grid-template-columns:110px 1fr 52px"><span class="mono">${v[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${v[1]}%"></div></div><b>${v[1]}%</b></div>`).join("")}
+    <h3 style="margin-top:20px">Coupons · Banners · Reviews</h3><p class="sub">Quick summary</p>
+    <p style="margin:0;line-height:2;font-size:14px">Active coupons <b>${DB.coupons.filter(c=>c.active).length}</b> · Active banners <b>${DB.banners.filter(b=>b.active).length}</b> · Pending reviews <b>${DB.reviews.filter(r=>r.status==="pending").length}</b></p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>All users</h3><p class="sub"><span class="pill demo">DEMO</span> Sample users until backend login is connected</p>${usersTable(DB.users)}</div>
+  <div class="card" style="margin-top:16px"><h3>All transactions</h3><p class="sub"><span class="pill demo">DEMO</span> Sample transactions</p>${txTable(DB.transactions.slice(0,10))}</div>`;
+}
+function usersTable(list){
+ return `<div class="tbl-wrap"><table><tr><th>Name</th><th>City</th><th>Vehicle</th><th>Wallet</th><th>Status</th><th></th></tr>
+ ${list.filter(matches).map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.city)}</td><td>${esc(u.vehicle)}</td><td>${inr(u.wallet)}</td>
+ <td><span class="pill ${u.status==="blocked"?"red":""}">${esc(u.status)}</span></td>
+ <td style="white-space:nowrap"><button class="icon-btn" onclick="editItem('users','${u.id}')">Edit</button>
+ <button class="icon-btn" onclick="toggleUser('${u.id}')">${u.status==="blocked"?"Unblock":"Block"}</button></td></tr>`).join("")}</table></div>`;
+}
+function txTable(list){
+ return `<div class="tbl-wrap"><table><tr><th>ID</th><th>User</th><th>Station</th><th>Type</th><th>kWh</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+ ${list.filter(matches).map(t=>`<tr><td>${t.id}</td><td>${esc(t.user)}</td><td>${esc(t.station)}</td><td>${t.type}</td><td>${t.kwh||"—"}</td><td>${inr(t.amount)}</td>
+ <td><span class="pill ${t.status==="Failed"?"red":""}">${t.status}</span></td><td>${t.date}</td></tr>`).join("")}</table></div>`;
+}
+function toggleUser(id){const u=DB.users.find(x=>x.id===id);u.status=u.status==="blocked"?"active":"blocked";save();render();toast(u.name+" "+u.status)}
+// ---------- generic CRUD modal ----------
+const FIELDS={
+ stations:[["name","Station name"],["operator","Operator"],["address","Address"],["lat","Latitude"],["lng","Longitude"],["kw","Power kW"],["connectors","Connectors"],["available","Available"],["chargePointId","Charge Point ID"]],
+ banners:[["title","Title"],["subtitle","Subtitle"],["image","Image URL"],["order","Order"]],
+ coupons:[["code","Code"],["title","Title"],["amount","Amount ₹"],["redeemed","Redeemed"]],
+ users:[["name","Name"],["city","City"],["vehicle","Vehicle"],["wallet","Wallet ₹"]],
+ vehicles:[["owner","Owner"],["model","Model"],["plate","Plate"],["type","Type"]],
+};
+let editing=null;
+function openModal(html){$("#modal").innerHTML=html;$("#modalbg").style.display="flex"}
+function closeModal(){$("#modalbg").style.display="none"}
+$("#modalbg").addEventListener("click",e=>{if(e.target.id==="modalbg")closeModal()});
+function editItem(coll,id){
+ const item=id?DB[coll].find(x=>x.id===id):{};
+ editing={coll,id};
+ openModal(`<h2>${id?"Edit":"Add"} ${coll.slice(0,-1)}</h2><p class="sub">Saved in this browser. Use Publish to App to export stations/banners JSON for the repo.</p>
+ ${FIELDS[coll].map(f=>`<div class="field"><label>${f[1]}</label><div class="wrap"><input id="f-${f[0]}" value="${esc(item[f[0]]??"")}"></div></div>`).join("")}
+ <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:6px">
+ <button class="btn" onclick="closeModal()">Cancel</button>
+ <button class="btn green" onclick="saveItem()">Save</button></div>`);
+}
+function saveItem(){
+ const {coll,id}=editing;const item=id?DB[coll].find(x=>x.id===id):{id:coll.slice(0,2)+Date.now(),active:true,status:"active"};
+ FIELDS[coll].forEach(f=>{let v=$("#f-"+f[0]).value.trim();if(!isNaN(v)&&v!==""&&["lat","lng","kw","connectors","available","order","amount","redeemed","wallet"].includes(f[0]))v=Number(v);item[f[0]]=v});
+ if(!id)DB[coll].push(item);
+ save();closeModal();renderShell();render();toast("Saved");
+}
+function delItem(coll,id){if(!confirm("Delete this item?"))return;DB[coll]=DB[coll].filter(x=>x.id!==id);save();renderShell();render();toast("Deleted")}
+function toggleActive(coll,id){const i=DB[coll].find(x=>x.id===id);i.active=!i.active;save();renderShell();render()}
+// ---------- pages ----------
+function renderStations(){
+ $("#main").innerHTML=head("Stations","Live station list published to the app. <span class='pill'>LIVE</span>",
+  `<button class="btn green sm" onclick="editItem('stations')">+ Add station</button>`)
+ +`<div class="card"><div class="tbl-wrap"><table><tr><th>Station</th><th>Operator</th><th>Address</th><th>Power</th><th>Connectors</th><th>Active</th><th></th></tr>
+ ${DB.stations.filter(matches).map(s=>`<tr><td><b>${esc(s.name)}</b><br><small style="color:var(--muted)">${s.lat}, ${s.lng}</small></td>
+ <td>${esc(s.operator)}</td><td>${esc(s.address)}</td><td>${s.kw} kW</td>
+ <td>${s.available}/${s.connectors} available</td>
+ <td><button class="switch ${s.active?"on":""}" aria-label="Toggle active" onclick="toggleActive('stations','${s.id}')"></button></td>
+ <td style="white-space:nowrap"><button class="icon-btn" onclick="editItem('stations','${s.id}')">Edit</button>
+ <button class="icon-btn danger" onclick="delItem('stations','${s.id}')">Delete</button></td></tr>`).join("")}</table></div></div>`;
+}
+function renderBanners(){
+ $("#main").innerHTML=head("Banners","Home banners shown in the app.",
+  `<button class="btn green sm" onclick="editItem('banners')">+ Add banner</button>`)
+ +`<div class="grid g2">${DB.banners.filter(matches).map(b=>`<div class="card">
+   ${b.image?`<img src="${esc(b.image)}" alt="" style="width:100%;border-radius:14px;margin-bottom:14px">`:
+   `<div class="banner-ph" style="height:130px;border-radius:14px;background:linear-gradient(140deg,#d9f7e3,#a9e9bf);display:flex;align-items:center;justify-content:center;color:var(--accent-dark);margin-bottom:14px">${icon("image")}</div>`}
+   <h3>${esc(b.title)}</h3><p class="sub">${esc(b.subtitle)}</p>
+   <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+    <span class="pill ${b.active?"":"grey"}">${b.active?"Active":"Inactive"}</span>
+    <button class="switch ${b.active?"on":""}" aria-label="Toggle banner" onclick="toggleActive('banners','${b.id}')"></button>
+    <button class="icon-btn" onclick="editItem('banners','${b.id}')">Edit</button>
+    <button class="icon-btn danger" onclick="delItem('banners','${b.id}')">Delete</button></div>
+   <p class="sub" style="margin:12px 0 0">Banner image upload needs the server console — on this GitHub page, paste an image URL in Edit.</p>
+  </div>`).join("")}</div>`;
+}
+function renderRevenue(){
+ const rev=DB.transactions.filter(t=>t.status==="Success").reduce((a,t)=>a+t.amount,0);
+ $("#main").innerHTML=head("Revenue","Wallet and transaction overview. <span class='pill demo'>DEMO</span>")
+ +`<div class="grid g4">
+   ${kpi("Console wallet",inr(DB.wallet.balance),"balance")}
+   ${kpi("Demo revenue (listed)",inr(rev),"▲ 9.1%")}
+   ${kpi("Transactions",DB.transactions.length,"listed")}
+   ${kpi("Success rate",Math.round(DB.transactions.filter(t=>t.status==="Success").length/DB.transactions.length*100)+"%","▲ 1.2%")}
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Wallet</h3><p class="sub">Adjust the console wallet balance (browser-local on this page)</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input id="wallet-amt" type="number" value="${DB.wallet.balance}" style="border:1.5px solid var(--line);border-radius:14px;padding:12px 15px">
+    <button class="btn green" onclick="DB.wallet.balance=Number(document.getElementById('wallet-amt').value)||0;save();render();toast('Wallet updated')">Update wallet</button></div></div>
+  <div class="card" style="margin-top:16px"><h3>All transactions</h3><p class="sub"><span class="pill demo">DEMO</span></p>${txTable(DB.transactions)}</div>`;
+}
+function renderUsers(){
+ $("#main").innerHTML=head("Users","App users. <span class='pill demo'>DEMO</span> until backend login is connected.",
+  `<button class="btn green sm" onclick="editItem('users')">+ Add user</button>`)
+ +`<div class="card">${usersTable(DB.users)}</div>`;
+}
+function renderVehicles(){
+ $("#main").innerHTML=head("Vehicles","Registered EVs. <span class='pill demo'>DEMO</span>",
+  `<button class="btn green sm" onclick="editItem('vehicles')">+ Add vehicle</button>`)
+ +`<div class="card"><div class="tbl-wrap"><table><tr><th>Model</th><th>Owner</th><th>Plate</th><th>Type</th><th>Primary</th><th></th></tr>
+ ${DB.vehicles.filter(matches).map(v=>`<tr><td><b>${esc(v.model)}</b></td><td>${esc(v.owner)}</td><td class="mono">${esc(v.plate)}</td><td>${esc(v.type)}</td>
+ <td>${v.primary?'<span class="pill">Primary</span>':""}</td>
+ <td style="white-space:nowrap"><button class="icon-btn" onclick="editItem('vehicles','${v.id}')">Edit</button>
+ <button class="icon-btn danger" onclick="delItem('vehicles','${v.id}')">Delete</button></td></tr>`).join("")}</table></div></div>`;
+}
+function renderCoupons(){
+ $("#main").innerHTML=head("Coupons","Wallet and charging offers.",
+  `<button class="btn green sm" onclick="editItem('coupons')">+ Add coupon</button>`)
+ +`<div class="grid g3">${DB.coupons.filter(matches).map(c=>`<div class="card">
+   <small style="color:var(--muted);font-weight:500">COUPON</small>
+   <div class="mono" style="font-size:20px;font-weight:500;margin:8px 0 4px">${esc(c.code)}</div>
+   <p class="sub">${esc(c.title)} · redeemed <b>${c.redeemed}</b></p>
+   <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+    <span class="pill ${c.active?"":"grey"}">${c.active?"Active":"Inactive"}</span>
+    <button class="switch ${c.active?"on":""}" aria-label="Toggle coupon" onclick="toggleActive('coupons','${c.id}')"></button>
+    <button class="icon-btn" onclick="editItem('coupons','${c.id}')">Edit</button>
+    <button class="icon-btn danger" onclick="delItem('coupons','${c.id}')">Delete</button></div></div>`).join("")}</div>`;
+}
+function renderReviews(){
+ $("#main").innerHTML=head("Reviews","Station reviews from app users. <span class='pill demo'>DEMO</span>")
+ +`<div class="grid g2">${DB.reviews.filter(matches).map(r=>`<div class="card">
+   <div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(r.user)}</b>
+   <span class="pill ${r.status==="pending"?"demo":""}">${r.status}</span></div>
+   <p class="sub" style="margin:6px 0">${esc(r.station)} · <span style="color:#e8a13a">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span></p>
+   <p style="margin:0 0 16px;line-height:1.6">${esc(r.text)}</p>
+   <div style="display:flex;gap:9px">
+    ${r.status==="pending"?`<button class="btn green sm" onclick="reviewAction('${r.id}','approved')">Approve</button>`:""}
+    <button class="btn sm" onclick="reviewAction('${r.id}','rejected')">Reject</button>
+    <button class="icon-btn danger" onclick="delItem('reviews','${r.id}')">Delete</button></div></div>`).join("")}</div>`;
+}
+function reviewAction(id,st){DB.reviews.find(r=>r.id===id).status=st;save();renderShell();render();toast("Review "+st)}
+function renderHelp(){
+ $("#main").innerHTML=head("Help &amp; Support","Console help and support channels.")
+ +`<div class="grid g2">
+  <div class="card"><h3>Publishing to the app</h3><p class="sub" style="line-height:1.7">Edit stations or banners here, tap <b>Publish to App</b>, copy or download <span class="mono">stations.json</span> / <span class="mono">banners.json</span>, and paste them into the <span class="mono">nishanpoppins/zumm-updates</span> repo. The app syncs daily.</p></div>
+  <div class="card"><h3>Real stations (OCPI / OCPP)</h3><p class="sub" style="line-height:1.7">Use the <b>OCPI / OCPP</b> page for partner and charger connection setup. Live charger control needs the hosted backend — production tokens stay on the server only.</p>
+   <button class="btn green sm" onclick="go('ocpp')">Open OCPI / OCPP</button></div>
+  <div class="card"><h3>Demo vs live data</h3><p class="sub" style="line-height:1.7"><span class="pill">LIVE</span> stations and app feed version. <span class="pill demo">DEMO</span> users, revenue, transactions and reviews until the backend is connected.</p></div>
+  <div class="card"><h3>Support</h3><p class="sub" style="line-height:1.7">In-app help centre, SOS and charging help are in the Zumm app. Console edits on this GitHub page save in this browser only.</p></div>
+ </div>`;
+}
+function renderSettings(){
+ const s=DB.settings;
+ $("#main").innerHTML=head("Settings","App settings and feature switches.")
+ +`<div class="grid g2">
+  <div class="card"><h3>App info</h3><p class="sub">Shown in the app and store listing</p>
+   ${[["appName","App name"],["tagline","Tagline"],["pricePerKwh","Price ₹ per kWh"],["supportEmail","Support email"]].map(f=>
+    `<div class="field"><label>${f[1]}</label><div class="wrap"><input id="set-${f[0]}" value="${esc(s[f[0]])}"></div></div>`).join("")}
+   <label class="check" style="margin-bottom:16px"><input type="checkbox" id="set-gst" ${s.gstIncluded?"checked":""}> GST included in price</label><br>
+   <label class="check" style="margin-bottom:20px"><input type="checkbox" id="set-maint" ${s.maintenance?"checked":""}> Maintenance mode</label><br>
+   <button class="btn green" onclick="saveSettings()">Save settings</button>
+   <p class="sub" style="margin-top:14px">Feed version <span class="mono">${esc(DB.feedVersion)}</span> <span class="pill">LIVE</span></p></div>
+  <div class="card"><h3>Features</h3><p class="sub">App feature switches (browser-local on this page)</p>
+   ${DB.features.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0f2f0">
+    <span>${esc(f.name)}</span><button class="switch ${f.active?"on":""}" aria-label="Toggle ${esc(f.name)}" onclick="toggleActive('features','${f.id}')"></button></div>`).join("")}
+   <button class="btn sm" style="margin-top:18px" onclick="if(confirm('Reset console demo data?')){localStorage.removeItem('zummConsoleV2');location.reload()}">Reset demo data</button></div>
+ </div>`;
+}
+function saveSettings(){
+ ["appName","tagline","supportEmail"].forEach(k=>DB.settings[k]=$("#set-"+k).value.trim());
+ DB.settings.pricePerKwh=Number($("#set-pricePerKwh").value)||18;
+ DB.settings.gstIncluded=$("#set-gst").checked;DB.settings.maintenance=$("#set-maint").checked;
+ save();toast("Settings saved");
+}
+// ---------- publish ----------
+function stationsJSON(){return JSON.stringify(DB.stations.filter(s=>s.active).map(s=>({id:s.id,name:s.name,operator:s.operator,address:s.address,lat:s.lat,lng:s.lng,kw:s.kw,connectors:s.connectors,available:s.available})),null,2)}
+function bannersJSON(){return JSON.stringify(DB.banners.map(b=>({id:b.id,title:b.title,subtitle:b.subtitle,image:b.image||"",active:!!b.active,order:b.order||0})),null,2)}
+function openPublish(){
+ openModal(`<h2>Publish to App</h2><p class="sub">Copy or download each JSON, then paste it into the <span class="mono">nishanpoppins/zumm-updates</span> repo as <span class="mono">stations.json</span> and <span class="mono">banners.json</span>. The app syncs daily. This GitHub page cannot write to the repo by itself.</p>
+ <div class="field"><label>stations.json</label><textarea id="pub-stations" readonly>${esc(stationsJSON())}</textarea></div>
+ <div style="display:flex;gap:9px;margin-bottom:18px"><button class="btn sm" onclick="copyText(document.getElementById('pub-stations').value)">Copy</button>
+ <button class="btn sm" onclick="download('stations.json',stationsJSON(),'application/json')">Download</button></div>
+ <div class="field"><label>banners.json</label><textarea id="pub-banners" readonly>${esc(bannersJSON())}</textarea></div>
+ <div style="display:flex;gap:9px"><button class="btn sm" onclick="copyText(document.getElementById('pub-banners').value)">Copy</button>
+ <button class="btn sm" onclick="download('banners.json',bannersJSON(),'application/json')">Download</button>
+ <button class="btn green sm" style="margin-left:auto" onclick="closeModal()">Done</button></div>`);
+}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Copied"))}
+// ---------- OCPI / OCPP (preserved from GitHub console, same shell) ----------
+function ocpiCfg(){try{return JSON.parse(localStorage.getItem("zummOcpi")||"{}")}catch(e){return{}}}
+function ocppCfg(){try{return JSON.parse(localStorage.getItem("zummOcpp")||"{}")}catch(e){return{}}}
+function readOcpi(){return{url:$("#ocpi-url").value.trim(),version:$("#ocpi-version").value,partyId:$("#ocpi-party").value.trim(),country:$("#ocpi-country").value.trim(),token:$("#ocpi-token").value,role:$("#ocpi-role").value}}
+function saveOcpi(){localStorage.setItem("zummOcpi",JSON.stringify(readOcpi()));toast("OCPI setup saved in this browser")}
 async function testOcpi(){
-  saveOcpiSilent();
-  const c=ocpiCfg();const st=document.getElementById('ocpi-status');
-  if(!c.url){toast('Enter OCPI partner URL first');return}
-  if(st)st.innerHTML='<span class="pill grey">Testing…</span>';
-  try{
-    const r=await fetch(c.url.replace(/\/+$/,'')+'/versions',{headers:{'Authorization':'Token '+c.token}});
-    if(st)st.innerHTML=r.ok?'<span class="pill">Connected</span>':'<span class="pill red">HTTP '+r.status+'</span>';
-  }catch(e){if(st)st.innerHTML='<span class="pill red">Cannot connect</span>'}
+ saveOcpi();const c=ocpiCfg(),st=$("#ocpi-status");
+ if(!c.url){toast("Enter OCPI partner URL first");return}
+ st.innerHTML='<span class="pill grey">Testing…</span>';
+ try{const r=await fetch(c.url.replace(/\/+$/,"")+"/versions",{headers:{Authorization:"Token "+c.token}});
+  st.innerHTML=r.ok?'<span class="pill">Connected</span>':'<span class="pill red">HTTP '+r.status+"</span>";
+ }catch(e){st.innerHTML='<span class="pill red">Cannot connect</span>'}
 }
-function saveOcpiSilent(){
-  const el=document.getElementById('ocpi-url');if(!el)return;
-  localStorage.setItem('zummOcpi',JSON.stringify({url:el.value.trim(),version:document.getElementById('ocpi-version').value,
-    partyId:document.getElementById('ocpi-party').value.trim(),country:document.getElementById('ocpi-country').value.trim(),
-    token:document.getElementById('ocpi-token').value,role:document.getElementById('ocpi-role').value}));
+function ocppEndpoint(cpId){const base=(ocppCfg().url||"").replace(/\/+$/,"");return base?base+"/"+encodeURIComponent(cpId):""}
+function readOcpp(){return{url:$("#ocpp-url").value.trim(),version:$("#ocpp-version").value,auth:$("#ocpp-auth").value,heartbeat:$("#ocpp-heartbeat").value}}
+function saveOcpp(){localStorage.setItem("zummOcpp",JSON.stringify(readOcpp()));render();toast("OCPP setup saved in this browser")}
+function testOcpp(cpId){
+ const url=ocppEndpoint(cpId),st=document.getElementById("ocpp-st-"+cpId);
+ if(!url){toast("Enter OCPP server URL and save first");return}
+ let ws;try{ws=new WebSocket(url,(ocppCfg().version||"1.6")==="2.0.1"?"ocpp2.0.1":"ocpp1.6")}catch(e){st.innerHTML='<span class="pill red">Invalid URL</span>';return}
+ st.innerHTML='<span class="pill grey">Testing…</span>';
+ const timer=setTimeout(()=>{try{ws.close()}catch(e){}st.innerHTML='<span class="pill red">No response</span>'},8000);
+ ws.onopen=()=>{clearTimeout(timer);st.innerHTML='<span class="pill">Reachable</span>';ws.close()};
+ ws.onerror=()=>{clearTimeout(timer);st.innerHTML='<span class="pill red">Cannot connect</span>'};
 }
-function resetDemo(){if(!confirm('Reset console to demo seed data?'))return;
- DB=JSON.parse(JSON.stringify(SEED));save();render(true);toast('Demo data restored')}
-
-async function loadFeed(announce){
- const bust='?t='+Date.now();
- try{const v=await(await fetch('version.json'+bust)).json();feedVersion=v.version||v.appVersion||'—'}catch(e){}
- try{const s=await(await fetch('stations.json'+bust)).json();if(Array.isArray(s))feedStations=s}catch(e){}
- try{const b=await(await fetch('banners.json'+bust)).json();if(Array.isArray(b))feedBanners=b}catch(e){}
- let changed=false;
- feedStations.forEach(s=>{if(s&&s.name&&!DB.stations.some(x=>x.id===s.id||x.name===s.name)){
-  DB.stations.push(Object.assign({},s,{types:Array.isArray(s.types)?s.types.join(', '):(s.types||'')}));changed=true}});
- feedBanners.forEach(b=>{if(b&&b.title&&!DB.banners.some(x=>x.id===b.id||x.title===b.title)){
-  DB.banners.push(b);changed=true}});
- if(changed)save();
- render(true);if(announce)toast('Live data refreshed · app v'+feedVersion)}
-go('home');loadFeed(false);
+function saveChargePoint(id,val){const s=DB.stations.find(x=>x.id===id);s.chargePointId=val.trim();save();render()}
+function renderOcpp(){
+ const o=ocpiCfg(),p=ocppCfg();
+ $("#main").innerHTML=head("OCPI / OCPP Connection","Connect real charging stations to Zumm — OCPP for chargers, OCPI for roaming partners.")
+ +`<h2 style="margin:2px 2px 14px;font-size:16px;font-weight:500">OCPI — Roaming partner API</h2>
+ <div class="grid g3">
+  <div class="card"><h3>Partner OCPI URL</h3><p class="sub">Versions endpoint base. Test calls GET {URL}/versions with your token.</p>
+   <div class="field"><div class="wrap"><input id="ocpi-url" placeholder="https://partner.example.com/ocpi" value="${esc(o.url||"")}"></div></div></div>
+  <div class="card"><h3>OCPI version</h3><p class="sub">Modules: Locations, Sessions, CDRs, Tariffs, Tokens, Commands.</p>
+   <div class="field"><div class="wrap"><select id="ocpi-version"><option ${o.version!=="2.1.1"?"selected":""}>2.2.1</option><option ${o.version==="2.1.1"?"selected":""}>2.1.1</option></select></div></div></div>
+  <div class="card"><h3>Party ID / Country code</h3><p class="sub">Your OCPI party identity, e.g. IN / ZUM.</p>
+   <div style="display:flex;gap:9px"><div class="field" style="flex:1"><div class="wrap"><input id="ocpi-party" maxlength="3" value="${esc(o.partyId||"ZUM")}"></div></div>
+   <div class="field" style="width:90px"><div class="wrap"><input id="ocpi-country" maxlength="2" value="${esc(o.country||"IN")}"></div></div></div></div>
+  <div class="card"><h3>Credentials token</h3><p class="sub">Saved only in this browser, never published. Production token belongs on the backend server only.</p>
+   <div class="field"><div class="wrap"><input id="ocpi-token" type="password" placeholder="OCPI token" value="${esc(o.token||"")}"></div></div></div>
+  <div class="card"><h3>Role</h3><p class="sub">CPO = your stations. EMSP = partner stations in Zumm app.</p>
+   <div class="field"><div class="wrap"><select id="ocpi-role"><option ${o.role!=="EMSP"?"selected":""}>CPO</option><option ${o.role==="EMSP"?"selected":""}>EMSP</option></select></div></div></div>
+  <div class="card"><h3>Status</h3><p class="sub" id="ocpi-status"><span class="pill grey">Not connected</span></p>
+   <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn green" onclick="saveOcpi()">Save OCPI setup</button>
+   <button class="btn dark" onclick="testOcpi()">Test connection</button></div></div>
+ </div>
+ <h2 style="margin:26px 2px 14px;font-size:16px;font-weight:500">OCPP — Charger connection</h2>
+ <div class="grid g3">
+  <div class="card"><h3>Central system (server) URL</h3><p class="sub">Your OCPP server address. Each charger connects to this URL + its Charge Point ID.</p>
+   <div class="field"><div class="wrap"><input id="ocpp-url" placeholder="wss://ocpp.zumm.in/ocpp" value="${esc(p.url||"")}"></div></div></div>
+  <div class="card"><h3>OCPP version</h3><p class="sub">Most chargers in India use OCPP 1.6J.</p>
+   <div class="field"><div class="wrap"><select id="ocpp-version"><option ${p.version!=="2.0.1"?"selected":""}>1.6</option><option ${p.version==="2.0.1"?"selected":""}>2.0.1</option></select></div></div></div>
+  <div class="card"><h3>Auth key (optional)</h3><p class="sub">Saved only in this browser. Set the same key in the charger.</p>
+   <div class="field"><div class="wrap"><input id="ocpp-auth" type="password" placeholder="Charger auth key" value="${esc(p.auth||"")}"></div></div></div>
+  <div class="card"><h3>Heartbeat interval</h3><p class="sub">Seconds between charger heartbeats.</p>
+   <div class="field"><div class="wrap"><input id="ocpp-heartbeat" type="number" value="${esc(p.heartbeat||300)}"></div></div></div>
+  <div class="card"><h3>Save setup</h3><p class="sub">Saves in this browser and refreshes endpoints below.</p>
+   <button class="btn green" onclick="saveOcpp()">Save OCPP setup</button></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Station endpoints</h3><p class="sub">Copy the endpoint into each charger config with the same Charge Point ID, then restart the charger — it sends BootNotification.</p>
+  <div class="tbl-wrap"><table><tr><th>Station</th><th>Charge Point ID</th><th>Charger endpoint URL</th><th>Connectors</th><th>Status</th><th></th></tr>
+  ${DB.stations.map(s=>{const cp=s.chargePointId||("ZUMM-"+s.id.toUpperCase());const ep=ocppEndpoint(cp);
+   return `<tr><td><b>${esc(s.name)}</b></td>
+   <td><input value="${esc(cp)}" onchange="saveChargePoint('${s.id}',this.value)" style="border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:150px"></td>
+   <td class="mono" style="font-size:12px;line-height:16px">${ep?esc(ep):'<span style="color:var(--muted)">Enter server URL</span>'}</td>
+   <td>${s.available}/${s.connectors}</td>
+   <td id="ocpp-st-${esc(cp)}"><span class="pill grey">Not connected</span></td>
+   <td style="white-space:nowrap"><button class="icon-btn" onclick="copyText('${esc(ep)}')">Copy endpoint</button>
+   <button class="icon-btn" onclick="testOcpp('${esc(cp)}')">Test</button></td></tr>`}).join("")}</table></div>
+  <p class="sub" style="margin:16px 0 0;line-height:1.65">Honest note: this console saves the setup and tests reachability. Live charger control needs an OCPP central system backend hosted on a server — GitHub Pages cannot receive charger connections. Production OCPI tokens stay on that server only.</p></div>`;
+}
+// ---------- render dispatch ----------
+function render(){
+ ({home:renderHome,stations:renderStations,ocpp:renderOcpp,banners:renderBanners,revenue:renderRevenue,
+   users:renderUsers,vehicles:renderVehicles,coupons:renderCoupons,reviews:renderReviews,
+   help:renderHelp,settings:renderSettings}[page]||renderHome)();
+}
+// ---------- init ----------
+renderLogin();
+if(sessionStorage.zummAdmin==="1"||localStorage.zummAdminRemember==="1")enterApp();
 </script></body></html>
